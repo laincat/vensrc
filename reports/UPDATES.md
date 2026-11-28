@@ -1,6 +1,6 @@
 # 上游变更与待审阅候选
 
-检查时间：2026-11-28T10:16:24.646778+00:00（UTC）。
+检查时间：2026-11-28T18:53:48.644754+00:00（UTC）。
 检查 73 个已登记仓库；发现 509 个未审阅源码构建。
 
 发现阶段只下载计算哈希、读取声明字段和主机名，不通过 list、init 或巡检执行。待审构建分三条通道：
@@ -9,7 +9,7 @@
 - **试跑但不收录**（400 个）：新增目的地、凭据能力或重复来源等情况照常隔离试跑，结果见 [候选试跑短名单](CANDIDATES.md)，收录仍需人工审阅。
 - **不执行**（3 个文件）：未登记仓库只列出，不下载、不执行。
 
-每轮最多试跑 40 个候选，自动收录通道优先；本轮安排 5 个。
+每轮最多试跑 40 个候选，自动收录通道优先；本轮安排 38 个。
 
 候选排除官方原版、转引，以及未严格高于官方版本的社区同 key 源。
 
@@ -562,15 +562,21 @@
 
 仅列本次 GitHub 更新排序搜索第一页的未登记仓库，尚未认定为漫画源，不代表全网穷尽。
 
-- `gallhall/venera-v`：venera-v：支持漫画和视频的开源阅读器，基于 venera，支持 Android、iOS、Windows、macOS、Linux。漫画源列表：github.com/gallhall/venerav-configs · 更新频道：t.me/VeneraV_Updates
-- `xl1222/VeneraLite`：
-- `YearnMoonh/venera-ios`：Venera comic reader optimized for iOS
+- `amke79/venerastudios-site`：
+- `haukuen/venera`：仅自用 ／ For personal use only
+- `AKILBEK-UR/venera`：
+- `venerahome/venerahome.github.io`：Venera Hasanova · Imoti Premier · Property in Greece
+- `Arteiimis/venera-lean`：Windows 与 Android 上的本地漫画阅读器
+- `venera-app/venera-prime`：A comic app,but prime
 - `CyrilPeng/Venera-Next`：VeneraNext 是一个跨平台漫画阅读器，支持本地漫画、WebDAV 漫画源、第三方网络漫画源，支持 Android、iOS、Windows、Linux、macOS 平台。
+- `xl1222/VeneraLite`：
+- `Venera0207/venera-portfolio`：
+- `gallhall/venera-v`：venera-v：支持漫画和视频的开源阅读器，基于 venera，支持 Android、iOS、Windows、macOS、Linux。漫画源列表：github.com/gallhall/venerav-configs · 更新频道：t.me/VeneraV_Updates
+- `YearnMoonh/venera-ios`：Venera comic reader optimized for iOS
 - `vibub/Venera-Source`：
 - `Kyosee/VeneraX`：基于 Venera 增强的跨平台漫画阅读器，支持 AI 翻译、鸿蒙系统及更多功能。 ／ An enhanced, cross-platform comic reader based on Venera, featuring AI translation, HarmonyOS support, and more.
 - `Taototo/ManComic`：A Flutter comic reader app based on Venera
 - `333135/venera-comic-sources`：
-- `venerahome/venerahome.github.io`：Venera Hasanova · Imoti Premier · Property in Greece
 - `Venera-Works/Venera-Plus`：VeneraPlus 是一个跨平台漫画阅读器。
 - `Yo1sing/Venera-Edge`：A comic app, but built with FRB (Flutter Rust Bridge).
 - `vrs17/Venera-ai`：
@@ -585,7 +591,6 @@
 - `wxcdxmn/toontop`：TOONTOP (toontop.io) Venera 漫画源
 - `wxcdxmn/manga18fx`：MANGA18FX (manga18fx.com) comic source for Venera
 - `noelle-silva/Venera`：
-- `amke79/venerastudios-site`：
 - `laincat/Nekophage`：Nekularity 的桌面端：Venera 兼容源阅读与视频播放（Go + MyGo）
 - `laincat/VeneraCat-Core`：Shared Go core for the Nekularity (iOS) and Nekophage (desktop) clients: Venera-compatible comic sources, video plugins, .venera backups. GPL-3.0
 - `huangjun7hb/venera-next-sources`：
@@ -594,7 +599,6 @@
 - `opaiopaio/Venera-Nas`：Venera 漫画阅读器 - SMB/NAS 定制版，支持访问NAS保存的漫画，支持将漫画下载到NAS存储中
 - `w13630039663-bit/venera-miuix`：一款支持漫画阅读器（支持picacg 禁漫 nh ex和其他正常 混合）漫画和图库功能——采用Miuix风格重构的Venera。
 - `AXmishell/veneraGo`：veneraGo，基于venera1.6.3开发
-- `Arteiimis/venera-lean`：Windows 与 Android 上的本地漫画阅读器
 - `xswlsbhhh/venera-comic-sources`：Venera 漫画源（由阅读/Legado 书源改写）
 - `lc2024924478-del/venera-all-in-one`：
 - `Aezir/venera-sources`：VeneraX 漫画源订阅与实测清单
@@ -607,7 +611,6 @@
 - `saber1008611/venera-configs`：Venera ?????(??)
 - `Walter498/Venera-Max`：以 VeneraX 為基礎、按我們自己閱讀習慣深度改裝的漫畫閱讀器（栗子漫畫源優先）。加了什麼、修了什麼，全部寫在 README。
 - `liucunlin86-coder/venera-sources`：Venera source repository
-- `haukuen/venera`：仅自用 ／ For personal use only
 - `HHHHia/venera-mine`：my Venera comic-source mirror with local patches
 - `sbajtl/massage-web-site`：Venera Massage Center - Built site
 - `Nakami003/Fujyoshi-VeneraNext`：Fujyoshi's VeneraNext Comic Sources
@@ -645,4 +648,4 @@
 - `Kiastr/Venera-SSR`：A manga viewer.support realtime Coloring  and Anime4kSR and OCR translation.All running locally./ 一个支持不同漫画源,阅读实时,本地黑白漫画上色，anime4k超分辨率，本地ocr翻译的改版漫画阅读器
 - `Jieless55/venera-megacomicxadult`：R18漫画源
 
-另有 37 个搜索结果既没有漫画源索引 index.json，也没有 ComicSource 脚本，已从名单滤掉；无法判断的仓库照常列出。
+另有 36 个搜索结果既没有漫画源索引 index.json，也没有 ComicSource 脚本，已从名单滤掉；无法判断的仓库照常列出。
