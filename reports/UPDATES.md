@@ -1,6 +1,6 @@
 # 上游变更与待审阅候选
 
-检查时间：2026-11-28T18:53:48.644754+00:00（UTC）。
+检查时间：2026-11-29T00:32:40.792385+00:00（UTC）。
 检查 73 个已登记仓库；发现 509 个未审阅源码构建。
 
 发现阶段只下载计算哈希、读取声明字段和主机名，不通过 list、init 或巡检执行。待审构建分三条通道：
@@ -9,7 +9,7 @@
 - **试跑但不收录**（400 个）：新增目的地、凭据能力或重复来源等情况照常隔离试跑，结果见 [候选试跑短名单](CANDIDATES.md)，收录仍需人工审阅。
 - **不执行**（3 个文件）：未登记仓库只列出，不下载、不执行。
 
-每轮最多试跑 40 个候选，自动收录通道优先；本轮安排 38 个。
+每轮最多试跑 40 个候选，自动收录通道优先；本轮安排 36 个。
 
 候选排除官方原版、转引，以及未严格高于官方版本的社区同 key 源。
 
@@ -562,10 +562,11 @@
 
 仅列本次 GitHub 更新排序搜索第一页的未登记仓库，尚未认定为漫画源，不代表全网穷尽。
 
+- `huangjun7hb/venera-next-sources`：
+- `venerahome/venerahome.github.io`：Venera Hasanova · Imoti Premier · Property in Greece
 - `amke79/venerastudios-site`：
 - `haukuen/venera`：仅自用 ／ For personal use only
 - `AKILBEK-UR/venera`：
-- `venerahome/venerahome.github.io`：Venera Hasanova · Imoti Premier · Property in Greece
 - `Arteiimis/venera-lean`：Windows 与 Android 上的本地漫画阅读器
 - `venera-app/venera-prime`：A comic app,but prime
 - `CyrilPeng/Venera-Next`：VeneraNext 是一个跨平台漫画阅读器，支持本地漫画、WebDAV 漫画源、第三方网络漫画源，支持 Android、iOS、Windows、Linux、macOS 平台。
@@ -593,7 +594,6 @@
 - `noelle-silva/Venera`：
 - `laincat/Nekophage`：Nekularity 的桌面端：Venera 兼容源阅读与视频播放（Go + MyGo）
 - `laincat/VeneraCat-Core`：Shared Go core for the Nekularity (iOS) and Nekophage (desktop) clients: Venera-compatible comic sources, video plugins, .venera backups. GPL-3.0
-- `huangjun7hb/venera-next-sources`：
 - `laincat/VeneraCat-Sources`：Shared cross-platform source collection and converters for VeneraCat
 - `JIEQCH/my-venera-configs`：
 - `opaiopaio/Venera-Nas`：Venera 漫画阅读器 - SMB/NAS 定制版，支持访问NAS保存的漫画，支持将漫画下载到NAS存储中
