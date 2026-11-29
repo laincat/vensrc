@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-11-29T08:59:51.445703+00:00",
-  "runUrl": "https://github.com/laincat/vensrc/actions/runs/46243655278",
+  "checkedAt": "2026-11-29T17:58:19.706568+00:00",
+  "runUrl": "https://github.com/laincat/vensrc/actions/runs/46291147476",
   "trialLimit": 40,
-  "testedThisRound": 36,
+  "testedThisRound": 3,
   "untested": 0,
   "results": {
     "926ea5a941994d321df046149a91220244ba710e3dde52356939d7af1d19d67a": {
@@ -4874,40 +4874,6 @@
         }
       },
       "outcome": "failed"
-    },
-    "5b184613d62ca2d8406dd3f8a675cddf23c4e0b72a776dc49ee83fc754aadd6c": {
-      "key": "baozi",
-      "name": "包子漫画",
-      "version": "1.1.9",
-      "repository": "maplessovo/venera-configs",
-      "url": "https://raw.githubusercontent.com/maplessovo/venera-configs/31e7f6d7994146c0dc038ca378feccb3c8aa32d9/baozi.js",
-      "lane": "trial",
-      "reason": "new_hosts",
-      "detail": "新增主机名：cdn.jsdelivr.net",
-      "newHosts": [
-        "cdn.jsdelivr.net"
-      ],
-      "baselineVersion": "1.1.7",
-      "reviewVersion": 3,
-      "checkedAt": "2026-11-23T01:14:09.597361+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/45090862327",
-      "profiles": {
-        "venerax": {
-          "core": true,
-          "status": "partial",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
-        },
-        "venera-next": {
-          "core": true,
-          "status": "partial",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
-        }
-      },
-      "outcome": "passed"
     },
     "0b46486c286186793bae97a926ef3d0446d9e02d6b024f3151dd342346ff16fa": {
       "key": "mh1234",
@@ -10401,7 +10367,7 @@
       "name": "SoraRaw",
       "version": "1.1.0",
       "repository": "LX7kM9/venera-configs",
-      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/c4cfdc2c6dfdc6961aca03a07b3d3a101076da1b/soraraw.js",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/e5f2ba31fbc97c8fc660d44e66d803848b965ab9/soraraw.js",
       "lane": "auto",
       "reason": "new_key",
       "detail": "登记仓库的新 key，使用匿名样本",
@@ -10415,8 +10381,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-26T15:28:19.008964+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/45844988008",
+      "checkedAt": "2026-11-29T17:58:19.706568+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46291147476",
       "profiles": {
         "venerax": {
           "core": false,
@@ -10440,32 +10406,32 @@
       "name": "yande.re",
       "version": "5.0.0",
       "repository": "LX7kM9/venera-configs",
-      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/c4cfdc2c6dfdc6961aca03a07b3d3a101076da1b/yandere.js",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/e5f2ba31fbc97c8fc660d44e66d803848b965ab9/yandere.js",
       "lane": "auto",
       "reason": "auto",
-      "detail": "4.9.3 → 5.0.0，未新增主机名",
+      "detail": "试跑访问新增主机名：assets.yande.re、files.yande.re",
       "newHosts": [],
       "baselineVersion": "4.9.3",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-26T15:28:19.008964+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/45844988008",
+      "checkedAt": "2026-11-29T17:58:19.706568+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46291147476",
       "profiles": {
         "venerax": {
-          "core": false,
+          "core": true,
           "status": "failed",
-          "breakAt": "search.load",
-          "category": "请求超时",
-          "reason": "网络请求超时"
+          "breakAt": "",
+          "category": "",
+          "reason": ""
         },
         "venera-next": {
-          "core": false,
+          "core": true,
           "status": "failed",
-          "breakAt": "search.load",
-          "category": "请求超时",
-          "reason": "网络请求超时"
+          "breakAt": "",
+          "category": "",
+          "reason": ""
         }
       },
-      "outcome": "failed"
+      "outcome": "rejected"
     },
     "a2a515bde9bb5c7b7c1b22417559e7d4db03e872523cef4053b9808c11cf93de": {
       "key": "kuaikan",
@@ -16915,6 +16881,40 @@
           "breakAt": "explore[0].load",
           "category": "前置能力未通过",
           "reason": "Source setup or initialization did not complete"
+        }
+      },
+      "outcome": "failed"
+    },
+    "b317e8b08b33db6a18f5216cf9012fec19af63528d30b5472af6b28e712f5d1d": {
+      "key": "baozi",
+      "name": "包子漫画",
+      "version": "1.1.10",
+      "repository": "maplessovo/venera-configs",
+      "url": "https://raw.githubusercontent.com/maplessovo/venera-configs/213fa29faff51e446a85fc2b737f439921cd05dc/baozi.js",
+      "lane": "trial",
+      "reason": "new_hosts",
+      "detail": "新增主机名：cdn.jsdelivr.net",
+      "newHosts": [
+        "cdn.jsdelivr.net"
+      ],
+      "baselineVersion": "1.1.7",
+      "reviewVersion": 3,
+      "checkedAt": "2026-11-29T17:58:19.706568+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46291147476",
+      "profiles": {
+        "venerax": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "comic.loadInfo",
+          "category": "源配置错误",
+          "reason": "Cannot read properties of null (reading 'text')"
+        },
+        "venera-next": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "comic.loadInfo",
+          "category": "源配置错误",
+          "reason": "Cannot read properties of null (reading 'text')"
         }
       },
       "outcome": "failed"

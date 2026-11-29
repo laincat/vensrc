@@ -1,6 +1,6 @@
 # 上游变更与待审阅候选
 
-检查时间：2026-11-29T08:41:53.958273+00:00（UTC）。
+检查时间：2026-11-29T17:45:07.207112+00:00（UTC）。
 检查 73 个已登记仓库；发现 510 个未审阅源码构建。
 
 发现阶段只下载计算哈希、读取声明字段和主机名，不通过 list、init 或巡检执行。待审构建分三条通道：
@@ -9,7 +9,7 @@
 - **试跑但不收录**（400 个）：新增目的地、凭据能力或重复来源等情况照常隔离试跑，结果见 [候选试跑短名单](CANDIDATES.md)，收录仍需人工审阅。
 - **不执行**（3 个文件）：未登记仓库只列出，不下载、不执行。
 
-每轮最多试跑 40 个候选，自动收录通道优先；本轮安排 36 个。
+每轮最多试跑 40 个候选，自动收录通道优先；本轮安排 3 个。
 
 候选排除官方原版、转引，以及未严格高于官方版本的社区同 key 源。
 
@@ -297,7 +297,7 @@
 | 再漫画 | zaimanhua | 1.0.3 | Magentadots/venera-configs | 1.0.0 | 试跑但不收录 | 同 key 同版本有多个不同构建，需人工选择 | fba4d1b36b85cb03e0517a0f84ca209f1fd04ff7646f859d33cc76411af7425c |
 | 漫画源聚合与全量导入器 | sources_hub | 1.0.0 | Magentadots/venera-configs | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 7b55eb6a9c010618b3265862d89359152d443de33b13fc2c994e04507fd7a850 |
 | 拷贝漫画 | copy_manga | 1.4.4 | maplessovo/venera-configs | 1.6.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | d6f574c13a37a262d90d964305bf4e86fe9f8454206c1bf0528a0ff868502a0e |
-| 包子漫画 | baozi | 1.1.9 | maplessovo/venera-configs | 1.0.0 | 试跑但不收录 | 新增主机名：cdn.jsdelivr.net | 5b184613d62ca2d8406dd3f8a675cddf23c4e0b72a776dc49ee83fc754aadd6c |
+| 包子漫画 | baozi | 1.1.10 | maplessovo/venera-configs | 1.0.0 | 试跑但不收录 | 新增主机名：cdn.jsdelivr.net | b317e8b08b33db6a18f5216cf9012fec19af63528d30b5472af6b28e712f5d1d |
 | zero搬运网 | zerobyw33 | 1.0.3 | maplessovo/venera-configs | 1.6.0 | 试跑但不收录 | 版本 1.0.3 未严格高于清单现有版本 1.2.0 | bf72c59f97acd82c6d7bf07a41ed6b6b538e2d4f65e44221db917588031fbded |
 | 禁漫天堂 | jm | 1.4.1 | maplessovo/venera-configs | 1.5.0 | 试跑但不收录 | 版本 1.4.1 未严格高于清单现有版本 1.9.3 | b11273a9bab54a07a2e2296fac839d25d27cdbd0d15c473c779ce8ef94916be8 |
 | 少年ジャンプ＋ | shonen_jump_plus | 1.2.0 | maplessovo/venera-configs | 1.2.1 | 试跑但不收录 | 版本 1.2.0 未严格高于清单现有版本 1.2.0 | f8ae55635af3fb49cfa424053f948169c317a8b131df3eabbacb9edab69d284d |
@@ -563,12 +563,14 @@
 
 仅列本次 GitHub 更新排序搜索第一页的未登记仓库，尚未认定为漫画源，不代表全网穷尽。
 
-- `lwtor/venera-native`：Android 原生漫画阅读器，使用 Kotlin 与 Jetpack Compose 构建，兼容 Venera 漫画源生态。
+- `CyrilPeng/Venera-Next`：VeneraNext 是一个跨平台漫画阅读器，支持本地漫画、WebDAV 漫画源、第三方网络漫画源，支持 Android、iOS、Windows、鸿蒙、Linux、macOS 平台。
+- `Yo1sing/Venera-Edge`：A comic app, but built with FRB (Flutter Rust Bridge).
+- `venerahome/venerahome.github.io`：Venera Hasanova · Imoti Premier · Property in Greece
 - `Kyosee/VeneraX`：基于 Venera 增强的跨平台漫画阅读器，支持 AI 翻译、鸿蒙系统及更多功能。 ／ An enhanced, cross-platform comic reader based on Venera, featuring AI translation, HarmonyOS support, and more.
-- `CyrilPeng/Venera-Next`：VeneraNext 是一个跨平台漫画阅读器，支持本地漫画、WebDAV 漫画源、第三方网络漫画源，支持 Android、iOS、Windows、Linux、macOS 平台。
+- `lwtor/venera-native`：Android 原生漫画阅读器，使用 Kotlin 与 Jetpack Compose 构建，兼容 Venera 漫画源生态。
+- `HALFFMWY/Venera-duo`：
 - `bandcomic/RESTful-venera-source`：
 - `huangjun7hb/venera-next-sources`：
-- `venerahome/venerahome.github.io`：Venera Hasanova · Imoti Premier · Property in Greece
 - `amke79/venerastudios-site`：
 - `haukuen/venera`：仅自用 ／ For personal use only
 - `AKILBEK-UR/venera`：
@@ -582,12 +584,10 @@
 - `Taototo/ManComic`：A Flutter comic reader app based on Venera
 - `333135/venera-comic-sources`：
 - `Venera-Works/Venera-Plus`：VeneraPlus 是一个跨平台漫画阅读器。
-- `Yo1sing/Venera-Edge`：A comic app, but built with FRB (Flutter Rust Bridge).
 - `vrs17/Venera-ai`：
 - `3176289965f-ai/my-venera-sources`：
 - `vonhezhou/mansou`：漫搜：支持多源聚合搜索与下载的自托管漫画工具，兼容 Venera 漫画源插件，适用于 NAS / VPS 部署。
 - `yuxuanmian/venera`：A comic app
-- `advace808-eng/great-love-venerable`：prs_3cf9c6
 - `Dilnazochka/Venera_vizazh`：
 - `Walter498/manwa-source`：漫蛙 (manwa) comic source for Venera
 - `wxcdxmn/venera-sources`：Venera comic sources: TOONTOP + MANGA18FX
@@ -622,8 +622,6 @@
 - `will040124-ctrl/LightReader`：轻阅：Kotlin / Jetpack Compose 小说、漫画与文档阅读器，支持 Venera 风格漫画源
 - `ikun5200/venera-prime-server`：
 - `zmf678/venera-sources`：Venera 漫画源整合：148 个去重源，index.json 一键订阅
-- `venera-tropnikova/Alexs-Amazing-Garage-play`：Test play build of Alex's Amazing Garage (dist only). Source stays private.
-- `yemaoziben/venera-sources`：Venera 漫画源（44 个，含检测报告）
 - `qhu91it/h3r0-venera-configs`：My custom config for venera
 - `wnzmb/venera-configs-wujiajun`：Venera 漫画源：nhentai / e-hentai / hitomi，指向自建 Cloudflare Worker 反代
 - `ACGNnsj/venera-unified-configs`：Self-hosted source catalog and configs for venera-unified (B4)
@@ -632,6 +630,7 @@
 - `Day-Day-S-t-u-d-y/venera-configs-custom`：
 - `clxin43/venera-my-configs`：public
 - `StevenSun121/venera-configs`：
+- `yemaoziben/venera-sources`：Venera 漫画源（44 个，含检测报告）
 - `liuhuahuaaa/venera-sources`：Venera 漫画源列表：42 个源，含自制动漫啦源
 - `yanyi05/venera-sources`：Personal JavaScript sources for VeneraNext
 - `fuluoydebende/venera-manga-sources`：Venera manga sources (fixed) - 33 sources + index.json, ready to import in Venera
@@ -649,4 +648,4 @@
 - `Kiastr/Venera-SSR`：A manga viewer.support realtime Coloring  and Anime4kSR and OCR translation.All running locally./ 一个支持不同漫画源,阅读实时,本地黑白漫画上色，anime4k超分辨率，本地ocr翻译的改版漫画阅读器
 - `Jieless55/venera-megacomicxadult`：R18漫画源
 
-另有 36 个搜索结果既没有漫画源索引 index.json，也没有 ComicSource 脚本，已从名单滤掉；无法判断的仓库照常列出。
+另有 38 个搜索结果既没有漫画源索引 index.json，也没有 ComicSource 脚本，已从名单滤掉；无法判断的仓库照常列出。
