@@ -1,6 +1,6 @@
 # 反爬、网络限制与人工处理清单
 
-来源巡检时间：2026-11-29T00:49:16.863089+00:00（UTC）。
+来源巡检时间：2026-11-29T08:59:51.445703+00:00（UTC）。
 anti_bot 表示检测到人机验证或反爬特征，未单凭 403 就认定 Cloudflare。
 auth_required 也可能是权限、地区或站点拒绝，不能据此认定密码错误。
 正常浏览器可访问不代表 CLI 阅读链路通过，本报告不修改主／扩展订阅。
@@ -75,6 +75,7 @@ CLI 检测到反爬的源 key：`aiman`、`asura_scans`、`bakamh`、`batcavebiz
 | ExHentai (fangliding 镜像) | ex_fangliding | 1.2.0 | zakkida/venera-sources | venerax | 未通过 | search.loadNext；explore[0].loadNext；explore[1].loadNext；categoryComics.ranking.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | FoamGirl | foamgirl | 1.2.1 | meaninglesslyy/venera-config | venerax | 未通过 | search.load；explore[0].load；explore[1].load；categoryComics.load；comic.loadInfo；comic.loadEp | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | GMANHUA | gmanhua_59_ee9658 | 0.2.0 | KadishJoey/venera-json | venerax | 未通过 | search.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
+| GravureGalaxy | gravuregalaxy | 2.0.1 | LX7kM9/venera-configs | venerax | 通过（其他能力受限） | search.load | 限流：降低频率并按站点要求延迟 |
 | 国漫吧 | guoman8 | 1.0.2 | token1008/venera-cn-64bit | venerax | 未通过 | search.load；explore[0].load；explore[1].load；explore[2].load；explore[3].load；explore[4].load；explore[5].load；explore[6].load；explore[7].load；explore[8].load；explore[9].load；explore[10].load；explore[11].load；explore[12].load；explore[13].load；explore[14].load；explore[15].load；explore[16].load；explore[1 | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | 花火漫画 | hanabimanga | 1.0.0 | xiaoxingmian/venera-configs | venerax | 未通过 | comic.loadEp | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | 好看漫画 | haokan_txt | 1.0.4 | Junkrat9527/venera-sources | venerax | 未通过 | search.load；explore[0].load；categoryComics.load；comic.loadInfo；comic.loadEp | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
@@ -96,9 +97,8 @@ CLI 检测到反爬的源 key：`aiman`、`asura_scans`、`bakamh`、`batcavebiz
 | Mitaku | mitaku | 1.0.0 | meaninglesslyy/venera-config | venerax | 未通过 | search.load；explore[0].load；categoryComics.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | NoyACG | noyacg | 1.4.0 | zetriumyx/noyacg-source-venera | venerax | 未通过 | explore[0].load；categoryComics.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | Ososedki | ososedki | 1.1.1 | meaninglesslyy/venera-config | venerax | 未通过 | search.load；explore[0].load；categoryComics.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
-| Aitoda · Nao Kanzaki | photo_deck_aitoda | 0.1.3 | tide23333-max/venera-photo-sources | venerax | 未通过 | comic.loadInfo | 限流：降低频率并按站点要求延迟 |
 | Pixiv | pixiv | 1.9.0 | Junkrat9527/venera-sources | venerax | 未通过 | search.loadNext；explore[0].loadNext；explore[1].loadNext；explore[3].loadNext；explore[4].loadNext；explore[5].loadNext；explore[6].loadNext；categoryComics.load；categoryComics.ranking.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
-| 奇漫屋 | qimanwu | 1.0.0 | token1008/venera-cn-64bit | venerax | 未通过 | explore[13].load；explore[14].load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
+| 奇漫屋 | qimanwu | 1.0.0 | token1008/venera-cn-64bit | venerax | 未通过 | explore[4].load；explore[10].load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | ☄️ 最次元 | source_07_49effa | 0.2.0 | KadishJoey/venera-json | venerax | 未通过 | search.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | 中国人能飞 | source_19_50ee2a | 0.2.0 | KadishJoey/venera-json | venerax | 未通过 | search.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | 看漫畫 | source_44_fed97a | 0.2.0 | KadishJoey/venera-json | venerax | 未通过 | search.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
@@ -158,9 +158,8 @@ CLI 检测到反爬的源 key：`aiman`、`asura_scans`、`bakamh`、`batcavebiz
 | Mitaku | mitaku | 1.0.0 | meaninglesslyy/venera-config | venera-next | 未通过 | search.load；explore[0].load；categoryComics.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | NoyACG | noyacg | 1.4.0 | zetriumyx/noyacg-source-venera | venera-next | 未通过 | explore[0].load；categoryComics.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | Ososedki | ososedki | 1.1.1 | meaninglesslyy/venera-config | venera-next | 未通过 | search.load；explore[0].load；categoryComics.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
-| Aitoda · Nao Kanzaki | photo_deck_aitoda | 0.1.3 | tide23333-max/venera-photo-sources | venera-next | 未通过 | comic.loadInfo | 限流：降低频率并按站点要求延迟 |
 | Pixiv | pixiv | 1.9.0 | Junkrat9527/venera-sources | venera-next | 未通过 | search.loadNext；explore[0].loadNext；explore[1].loadNext；explore[3].loadNext；explore[4].loadNext；explore[5].loadNext；explore[6].loadNext；categoryComics.load；categoryComics.ranking.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
-| 奇漫屋 | qimanwu | 1.0.0 | token1008/venera-cn-64bit | venera-next | 未通过 | search.load；explore[0].load；explore[2].load；explore[4].load；explore[8].load；explore[11].load；explore[14].load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
+| 奇漫屋 | qimanwu | 1.0.0 | token1008/venera-cn-64bit | venera-next | 未通过 | search.load；explore[1].load；explore[3].load；explore[5].load；explore[11].load；explore[14].load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | ☄️ 最次元 | source_07_49effa | 0.2.0 | KadishJoey/venera-json | venera-next | 未通过 | search.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | 中国人能飞 | source_19_50ee2a | 0.2.0 | KadishJoey/venera-json | venera-next | 未通过 | search.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | 看漫畫 | source_44_fed97a | 0.2.0 | KadishJoey/venera-json | venera-next | 未通过 | search.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
@@ -180,4 +179,4 @@ CLI 检测到反爬的源 key：`aiman`、`asura_scans`、`bakamh`、`batcavebiz
 - [Cloudflare 官方通行说明](https://developers.cloudflare.com/cloudflare-challenges/concepts/clearance/)：通行 Cookie 绑定访问者和设备，不能保证跨机器复用。
 - [挑战限制](https://developers.cloudflare.com/cloudflare-challenges/concepts/how-challenges-work/)：不同 IP 发起挑战和完成验证可能导致循环。
 
-浏览器诊断 Actions：https://github.com/laincat/vensrc/actions/runs/46208254289
+浏览器诊断 Actions：https://github.com/laincat/vensrc/actions/runs/46245247423
