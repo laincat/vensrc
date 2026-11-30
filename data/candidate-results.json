@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-11-30T00:17:44.963261+00:00",
-  "runUrl": "https://github.com/laincat/vensrc/actions/runs/46326444862",
+  "checkedAt": "2026-11-30T08:15:29.673175+00:00",
+  "runUrl": "https://github.com/laincat/vensrc/actions/runs/46378006141",
   "trialLimit": 40,
-  "testedThisRound": 0,
+  "testedThisRound": 4,
   "untested": 0,
   "results": {
     "926ea5a941994d321df046149a91220244ba710e3dde52356939d7af1d19d67a": {
@@ -16915,6 +16915,140 @@
           "breakAt": "comic.loadInfo",
           "category": "源配置错误",
           "reason": "Cannot read properties of null (reading 'text')"
+        }
+      },
+      "outcome": "failed"
+    },
+    "bdcf93623c86b5d43e189bc8be448eba29366b8732b15e2b455dd5fcbe496eb5": {
+      "key": "zaimanhua",
+      "name": "再漫画",
+      "version": "1.3.1",
+      "repository": "LX7kM9/venera-configs",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/6df9e6cf709608bb916674312996e723add60ef7/zaimanhua.js",
+      "lane": "trial",
+      "reason": "new_hosts",
+      "detail": "新增主机名：m.zaimanhua.com、www.zaimanhua.com、zaimanhua.com",
+      "newHosts": [
+        "m.zaimanhua.com",
+        "www.zaimanhua.com",
+        "zaimanhua.com"
+      ],
+      "baselineVersion": "1.0.2",
+      "reviewVersion": 3,
+      "checkedAt": "2026-11-30T08:15:29.673175+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46378006141",
+      "profiles": {
+        "venerax": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "comic.loadInfo",
+          "category": "源配置错误",
+          "reason": "漫画不存在或已被删除"
+        },
+        "venera-next": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "comic.loadInfo",
+          "category": "源配置错误",
+          "reason": "漫画不存在或已被删除"
+        }
+      },
+      "outcome": "failed"
+    },
+    "8ba7bc8197d13076244692ef8058b59ddd7ed2ecfa7ca4a7f82959d9cb43d8d2": {
+      "key": "lanraragi",
+      "name": "Lanraragi",
+      "version": "1.3.1",
+      "repository": "LX7kM9/venera-configs",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/6df9e6cf709608bb916674312996e723add60ef7/lanraragi.js",
+      "lane": "trial",
+      "reason": "new_hosts",
+      "detail": "新增主机名：127.0.0.1",
+      "newHosts": [
+        "127.0.0.1"
+      ],
+      "baselineVersion": "1.2.1",
+      "reviewVersion": 3,
+      "checkedAt": "2026-11-30T08:15:29.673175+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46378006141",
+      "profiles": {
+        "venerax": {
+          "core": true,
+          "status": "failed",
+          "breakAt": "",
+          "category": "",
+          "reason": ""
+        },
+        "venera-next": {
+          "core": true,
+          "status": "failed",
+          "breakAt": "",
+          "category": "",
+          "reason": ""
+        }
+      },
+      "outcome": "passed"
+    },
+    "3ba60d665d68b18a88c43ce2e3255d5f751fa8c3b8afbc1d722ebb195ebc5478": {
+      "key": "wenku8",
+      "name": "轻小说文库",
+      "version": "2.3.1",
+      "repository": "LX7kM9/venera-configs",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/6df9e6cf709608bb916674312996e723add60ef7/wenku8.js",
+      "lane": "trial",
+      "reason": "credentials",
+      "detail": "新 key 涉及凭据能力：account、deletecookies、getcookies、login、login_page、loginkeep、password",
+      "newHosts": [],
+      "baselineVersion": "",
+      "reviewVersion": 3,
+      "checkedAt": "2026-11-30T08:15:29.673175+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46378006141",
+      "profiles": {
+        "venerax": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "search.load",
+          "category": "需要登录",
+          "reason": "该页面需要登录轻小说文库账号（站点把首页、列表、排行、搜索都锁在登录后），请先在源设置里登录。"
+        },
+        "venera-next": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "search.load",
+          "category": "需要登录",
+          "reason": "该页面需要登录轻小说文库账号（站点把首页、列表、排行、搜索都锁在登录后），请先在源设置里登录。"
+        }
+      },
+      "outcome": "failed"
+    },
+    "8e4dab3082c9f8983915941dae612c3eea93d020bfdf785e860f4c3cd0b0d451": {
+      "key": "novelia",
+      "name": "轻小说机翻机器人",
+      "version": "1.1.4",
+      "repository": "LX7kM9/venera-configs",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/6df9e6cf709608bb916674312996e723add60ef7/novelia.js",
+      "lane": "trial",
+      "reason": "credentials",
+      "detail": "新 key 涉及凭据能力：account、authorization、login、password、refreshtoken",
+      "newHosts": [],
+      "baselineVersion": "",
+      "reviewVersion": 3,
+      "checkedAt": "2026-11-30T08:15:29.673175+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46378006141",
+      "profiles": {
+        "venerax": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "comic.loadEp",
+          "category": "源配置错误",
+          "reason": "分卷已变化，请刷新详情"
+        },
+        "venera-next": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "comic.loadEp",
+          "category": "源配置错误",
+          "reason": "分卷已变化，请刷新详情"
         }
       },
       "outcome": "failed"

@@ -1,15 +1,15 @@
 # 上游变更与待审阅候选
 
-检查时间：2026-11-30T00:04:25.530138+00:00（UTC）。
-检查 73 个已登记仓库；发现 510 个未审阅源码构建。
+检查时间：2026-11-30T08:01:37.204734+00:00（UTC）。
+检查 73 个已登记仓库；发现 514 个未审阅源码构建。
 
 发现阶段只下载计算哈希、读取声明字段和主机名，不通过 list、init 或巡检执行。待审构建分三条通道：
 
 - **自动收录**（110 个）：已登记仓库的新 key 或已有 key 的严格升级；复核来源、排除规则、重复源和两端同轮匿名阅读后写入清单。
-- **试跑但不收录**（400 个）：新增目的地、凭据能力或重复来源等情况照常隔离试跑，结果见 [候选试跑短名单](CANDIDATES.md)，收录仍需人工审阅。
+- **试跑但不收录**（404 个）：新增目的地、凭据能力或重复来源等情况照常隔离试跑，结果见 [候选试跑短名单](CANDIDATES.md)，收录仍需人工审阅。
 - **不执行**（3 个文件）：未登记仓库只列出，不下载、不执行。
 
-每轮最多试跑 40 个候选，自动收录通道优先；本轮安排 0 个。
+每轮最多试跑 40 个候选，自动收录通道优先；本轮安排 4 个。
 
 候选排除官方原版、转引，以及未严格高于官方版本的社区同 key 源。
 
@@ -126,7 +126,7 @@
 | 爱看漫 | ikmmh | 3.0.1 | Junkrat9527/venera-sources | 1.0.0 | 试跑但不收录 | 同 key 有更高版本的候选 3.0.2 | 78cc44bb2c9a69225a3446698005d3d33080dedb67ff9d9e7cc43052e14190f8 |
 | 禁漫天堂 | jm | 1.4.3 | VComic-org/venera-comic-source | 1.5.0 | 试跑但不收录 | 版本 1.4.3 未严格高于清单现有版本 1.9.3 | eb059a5ae6ad528bbcbfcfb2296a4b3945405bb5cab1faab326f1b374450d0b7 |
 | 来漫画（分流） | laimanhua_split | 1.2.2 | Junkrat9527/venera-sources | 1.0.0 | 试跑但不收录 | 新增主机名：cdn.jsdelivr.net | ed9c0d8a088d31aa8b45d311a7280c35d4b971c728c74b9fe3eead94e08cbb9b |
-| Lanraragi | lanraragi | 1.2.3 | LX7kM9/venera-configs | 1.4.0 | 试跑但不收录 | 新增主机名：127.0.0.1 | 55bc1f431f9e26af5a20a38cc26fc233595df10a00916ca519afc042f33ef8ad |
+| Lanraragi | lanraragi | 1.2.3 | Junkrat9527/venera-sources | 1.4.0 | 试跑但不收录 | 新增主机名：127.0.0.1 | 55bc1f431f9e26af5a20a38cc26fc233595df10a00916ca519afc042f33ef8ad |
 | 51漫画 | manga51 | 1.3.0 | Junkrat9527/venera-sources | 1.6.0 | 试跑但不收录 | 新增主机名：cdn.jsdelivr.net | edaebdf2b61473888cce47c9d2cf58cb0cfc49c6d2d2ae88bbba2314c851a82c |
 | MangaDex | manga_dex | 1.9.4 | Junkrat9527/venera-sources | 1.4.0 | 试跑但不收录 | 新增凭据能力：accesstoken、authorization、cookie、loginrequiredmessage、refreshtoken | c1fda4f7542327ea9c35a485250b7f97ba51c65b831407a4f1474ee51728ae97 |
 | Mangabz | mangabz | 1.0.0 | YHQY-Dev/venera-sources | 1.0.0 | 试跑但不收录 | 版本 1.0.0 未严格高于清单现有版本 1.0.0 | 45ea62f02ef64fa0ad1f176fe125572b78d326060d06bf2964c7f8bc5dd63192 |
@@ -152,7 +152,7 @@
 | 野蛮漫画 | yemancomic | 1.3.8 | LX7kM9/venera-configs | 1.6.0 | 试跑但不收录 | 新增主机名：cdn.jsdelivr.net | 42b53d66e34198ec4d1cacb31808e9386ac0392e305016d87c98a703f608c25e |
 | 优酷漫画 | ykmh | 1.1.0 | Junkrat9527/venera-sources | 1.4.0 | 试跑但不收录 | 新增主机名：cdn.jsdelivr.net | effa08b818616a670bfe5ff5e1abc42e5da925fe767dec86c84d9ea51016e861 |
 | 优酷漫画 | ykmh | 1.0.1 | zhimouzhou/venera-manga-sources | 1.4.0 | 试跑但不收录 | 版本 1.0.1 未严格高于清单现有版本 1.0.7 | d0eb522a8fe55d322cca2c27c1a8f7e27dd0bf5b24fe80eab9032dead0f8bde6 |
-| 再漫画 | zaimanhua | 1.2.6 | LX7kM9/venera-configs | 1.0.0 | 试跑但不收录 | 新增主机名：www.zaimanhua.com、zaimanhua.com | ecef4acbb4548e999cda545931cd71f5951a5b9231a10e8f23d04156064279de |
+| 再漫画 | zaimanhua | 1.2.6 | Junkrat9527/venera-sources | 1.0.0 | 试跑但不收录 | 新增主机名：www.zaimanhua.com、zaimanhua.com | ecef4acbb4548e999cda545931cd71f5951a5b9231a10e8f23d04156064279de |
 | 再漫画 | zaimanhua | 1.0.3 | zhimouzhou/venera-manga-sources | 1.0.0 | 试跑但不收录 | 同 key 同版本有多个不同构建，需人工选择 | 2d9e8d071b2cd1cd5b6c5cd5d06716c2f0aa941ebe9da8c9d96c27c1c2a17273 |
 | zero搬运网 | zerobyw | 1.2.0 | Junkrat9527/venera-sources | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 348f7334f1ff01af56b1414ac22bd9a5f34203dd22fd103b64976690abcc057a |
 | 包子漫画 | source_02_e3ec7f | 0.2.0 | KadishJoey/venera-json | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 67f2790696e4269db2248dd60b1bb720a68d2790d208ac453e0e3776c3bd249c |
@@ -253,9 +253,11 @@
 | 顶漫画 | dingmanhua | 1.8.2 | LX7kM9/venera-configs | 1.0.0 | 自动收录 | 1.0.5 → 1.8.2，未新增主机名 | a28e0791774440b1f03b0afb31ccdd7a5c66e293489b953bd5c4cb92e2bdc281 |
 | 国漫网 | guomanwang | 2.2.0 | LX7kM9/venera-configs | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | a2f0094fc2cbfca90fc9e77665084015dcd3bdaddb7433131800a981879661e8 |
 | 包子漫画 | baozi | 1.2.6 | LX7kM9/venera-configs | 1.0.0 | 试跑但不收录 | 新增主机名：as2.baozimh.com、cdn.jsdelivr.net、cn.baozimhcn.com、cn.bzmgcn.com、cn.dinnerku.com、cn.kukuc.co、cn.twmanga.com、cn.webmota.com、cnbzmg.com、dzmanga.com、s1.bzcdn.net、s2.bzcdn.net、static-tw.bzmgcn.com、tw.baozimhcn.com、tw.bzmgcn.com、tw.dinnerku.com、tw.kukuc.co、tw.twmanga.com、tw.webmota.com、twbzmg.com | 1d7b108c51ad63a56641b9e22e3fc3f825c5509a369103552212995ca4b1ae36 |
+| 再漫画 | zaimanhua | 1.3.1 | LX7kM9/venera-configs | 1.0.0 | 试跑但不收录 | 新增主机名：m.zaimanhua.com、www.zaimanhua.com、zaimanhua.com | bdcf93623c86b5d43e189bc8be448eba29366b8732b15e2b455dd5fcbe496eb5 |
 | 漫画人 | manhuaren | 2.0.1 | LX7kM9/venera-configs | 1.6.0 | 试跑但不收录 | 新增主机名：cdn.jsdelivr.net | a13a85540e57ee3ae4a8ccdcf0f4c83fd8d396dd678afa04ba5dc0260533e70e |
 | NonHentai | nonhentai | 1.4.0 | LX7kM9/venera-configs | 1.5.3 | 试跑但不收录 | 新 key 涉及凭据能力：account、cookie、deletecookies、getcookies、login、loginwithcookies、loginwithwebview、setcookies | 36bce9db637fd705379399cacd0c927e8c0f962fcbcef54aa0b2c052d6458a93 |
 | CCC追漫台 | ccc | 1.0.9 | LX7kM9/venera-configs | 1.6.0 | 试跑但不收录 | 同 key 同版本有多个不同构建，需人工选择 | 42a220ca017e01b5cd45d53ec9f70e3a20b8453f0c68870f42de7762a4ffe95b |
+| Lanraragi | lanraragi | 1.3.1 | LX7kM9/venera-configs | 1.4.0 | 试跑但不收录 | 新增主机名：127.0.0.1 | 8ba7bc8197d13076244692ef8058b59ddd7ed2ecfa7ca4a7f82959d9cb43d8d2 |
 | Non禁天堂 | nonjm | 1.9.6 | LX7kM9/venera-configs | 1.16.0 | 试跑但不收录 | 新 key 涉及凭据能力：account、authorization、cookie、deletecookies、login、password | b0fa2b806c6b0f9d45f668ee06ea7ea404e970661514c64e16e7fd84997fdf29 |
 | 漫画狗 | dogemanga | 1.0.6 | LX7kM9/venera-configs | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | f823b84756dc7048dda5c280fce381fcd4f2ae408f76fe5d983582652b39c557 |
 | Project Gutenberg | project_gutenberg | 5.0.0 | LX7kM9/venera-configs | 1.6.3 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 0b6e3d9c10acd166be0e59a649be68fc7f05855998f21e1b7a7d83ad2507dca4 |
@@ -266,6 +268,8 @@
 | Komiic | Komiic | 1.8.3 | LX7kM9/venera-configs | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | cbb3ac23c4389fb73c341bd14d169c011a81913957fa284e321a86df513ebc8f |
 | Pixiv | pixiv | 1.9.6 | LX7kM9/venera-configs | 1.6.0 | 自动收录 | 1.9.0 → 1.9.6，未新增主机名 | 896e14af63537b25f87b2e6aea6847f6b78f737e918384da4765d875e6b410e1 |
 | yande.re | yandere | 5.0.0 | LX7kM9/venera-configs | 1.6.0 | 自动收录 | 4.9.3 → 5.0.0，未新增主机名 | 97caee8a010ae57a553642a95cba56e90b221023ebdad6b5bf5abb794cc124b8 |
+| 轻小说文库 | wenku8 | 2.3.1 | LX7kM9/venera-configs | 1.6.3 | 试跑但不收录 | 新 key 涉及凭据能力：account、deletecookies、getcookies、login、login_page、loginkeep、password | 3ba60d665d68b18a88c43ce2e3255d5f751fa8c3b8afbc1d722ebb195ebc5478 |
+| 轻小说机翻机器人 | novelia | 1.1.4 | LX7kM9/venera-configs | 1.6.3 | 试跑但不收录 | 新 key 涉及凭据能力：account、authorization、login、password、refreshtoken | 8e4dab3082c9f8983915941dae612c3eea93d020bfdf785e860f4c3cd0b0d451 |
 | 少年ジャンプ＋ | shonen_jump_plus | 1.4.0 | LX7kM9/venera-configs | 1.6.0 | 试跑但不收录 | 新增主机名：cdn.jsdelivr.net | b7a3564421242b44a7004ece5bdc439624a97b840a31a55d581e1cf8cbdd1b74 |
 | カドコミ | comic_walker | 1.3.2 | LX7kM9/venera-configs | 1.6.0 | 试跑但不收录 | 新增主机名：comic-walker.com | 342c1d84bebeed6a118878e4ef71f82e21780c32b1ae80c15df48a306932a6ff |
 | 百合会 | baihehui | 1.0.1 | Magentadots/venera-configs | 1.4.0 | 试跑但不收录 | 同 key 有更高版本的候选 1.0.2 | a8ee1645dbe486e6bcda2309b729873ed2557675226b908604cf07b6dca229c9 |
@@ -563,10 +567,17 @@
 
 仅列本次 GitHub 更新排序搜索第一页的未登记仓库，尚未认定为漫画源，不代表全网穷尽。
 
-- `Yo1sing/Venera-Edge`：A comic app, but built with FRB (Flutter Rust Bridge).
 - `CyrilPeng/Venera-Next`：VeneraNext 是一个跨平台漫画阅读器，支持本地漫画、WebDAV 漫画源、第三方网络漫画源，支持 Android、iOS、Windows、鸿蒙、Linux、macOS 平台。
-- `venerahome/venerahome.github.io`：Venera Hasanova · Imoti Premier · Property in Greece
+- `noelle-silva/Venera`：
+- `Suuunyh/venera-direct-sources`：
 - `Kyosee/VeneraX`：基于 Venera 增强的跨平台漫画阅读器，支持 AI 翻译、鸿蒙系统及更多功能。 ／ An enhanced, cross-platform comic reader based on Venera, featuring AI translation, HarmonyOS support, and more.
+- `Yo1sing/Venera-Edge`：A comic app, but built with FRB (Flutter Rust Bridge).
+- `3176289965f-ai/my-venera-sources`：
+- `laincat/VeneraCat-Sources`：Shared cross-platform source collection and converters for VeneraCat
+- `laincat/VeneraCat-Core`：Shared Go core for the Nekularity (iOS) and Nekophage (desktop) clients: Venera-compatible comic sources, video plugins, .venera backups. GPL-3.0
+- `laincat/Nekophage`：Nekularity 的桌面端：Venera 兼容源阅读与视频播放（Go + MyGo）
+- `vibub/Venera-Source`：
+- `venerahome/venerahome.github.io`：Venera Hasanova · Imoti Premier · Property in Greece
 - `lwtor/venera-native`：Android 原生漫画阅读器，使用 Kotlin 与 Jetpack Compose 构建，兼容 Venera 漫画源生态。
 - `HALFFMWY/Venera-duo`：
 - `bandcomic/RESTful-venera-source`：
@@ -580,12 +591,10 @@
 - `Venera0207/venera-portfolio`：
 - `gallhall/venera-v`：venera-v：支持漫画和视频的开源阅读器，基于 venera，支持 Android、iOS、Windows、macOS、Linux。漫画源列表：github.com/gallhall/venerav-configs · 更新频道：t.me/VeneraV_Updates
 - `YearnMoonh/venera-ios`：Venera comic reader optimized for iOS
-- `vibub/Venera-Source`：
 - `Taototo/ManComic`：A Flutter comic reader app based on Venera
 - `333135/venera-comic-sources`：
 - `Venera-Works/Venera-Plus`：VeneraPlus 是一个跨平台漫画阅读器。
 - `vrs17/Venera-ai`：
-- `3176289965f-ai/my-venera-sources`：
 - `vonhezhou/mansou`：漫搜：支持多源聚合搜索与下载的自托管漫画工具，兼容 Venera 漫画源插件，适用于 NAS / VPS 部署。
 - `yuxuanmian/venera`：A comic app
 - `Dilnazochka/Venera_vizazh`：
@@ -593,10 +602,6 @@
 - `wxcdxmn/venera-sources`：Venera comic sources: TOONTOP + MANGA18FX
 - `wxcdxmn/toontop`：TOONTOP (toontop.io) Venera 漫画源
 - `wxcdxmn/manga18fx`：MANGA18FX (manga18fx.com) comic source for Venera
-- `noelle-silva/Venera`：
-- `laincat/Nekophage`：Nekularity 的桌面端：Venera 兼容源阅读与视频播放（Go + MyGo）
-- `laincat/VeneraCat-Core`：Shared Go core for the Nekularity (iOS) and Nekophage (desktop) clients: Venera-compatible comic sources, video plugins, .venera backups. GPL-3.0
-- `laincat/VeneraCat-Sources`：Shared cross-platform source collection and converters for VeneraCat
 - `JIEQCH/my-venera-configs`：
 - `opaiopaio/Venera-Nas`：Venera 漫画阅读器 - SMB/NAS 定制版，支持访问NAS保存的漫画，支持将漫画下载到NAS存储中
 - `w13630039663-bit/venera-miuix`：一款支持漫画阅读器（支持picacg 禁漫 nh ex和其他正常 混合）漫画和图库功能——采用Miuix风格重构的Venera。
@@ -620,7 +625,6 @@
 - `alexanderabigail050-maker/venerable-adrian`：
 - `daodao0326/venera`：漫画源
 - `will040124-ctrl/LightReader`：轻阅：Kotlin / Jetpack Compose 小说、漫画与文档阅读器，支持 Venera 风格漫画源
-- `ikun5200/venera-prime-server`：
 - `zmf678/venera-sources`：Venera 漫画源整合：148 个去重源，index.json 一键订阅
 - `qhu91it/h3r0-venera-configs`：My custom config for venera
 - `wnzmb/venera-configs-wujiajun`：Venera 漫画源：nhentai / e-hentai / hitomi，指向自建 Cloudflare Worker 反代
