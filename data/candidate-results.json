@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-11-30T08:15:29.673175+00:00",
-  "runUrl": "https://github.com/laincat/vensrc/actions/runs/46378006141",
+  "checkedAt": "2026-11-30T21:33:07.331848+00:00",
+  "runUrl": "https://github.com/laincat/vensrc/actions/runs/46515242191",
   "trialLimit": 40,
   "testedThisRound": 4,
   "untested": 0,
@@ -16919,42 +16919,6 @@
       },
       "outcome": "failed"
     },
-    "bdcf93623c86b5d43e189bc8be448eba29366b8732b15e2b455dd5fcbe496eb5": {
-      "key": "zaimanhua",
-      "name": "再漫画",
-      "version": "1.3.1",
-      "repository": "LX7kM9/venera-configs",
-      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/6df9e6cf709608bb916674312996e723add60ef7/zaimanhua.js",
-      "lane": "trial",
-      "reason": "new_hosts",
-      "detail": "新增主机名：m.zaimanhua.com、www.zaimanhua.com、zaimanhua.com",
-      "newHosts": [
-        "m.zaimanhua.com",
-        "www.zaimanhua.com",
-        "zaimanhua.com"
-      ],
-      "baselineVersion": "1.0.2",
-      "reviewVersion": 3,
-      "checkedAt": "2026-11-30T08:15:29.673175+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46378006141",
-      "profiles": {
-        "venerax": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "comic.loadInfo",
-          "category": "源配置错误",
-          "reason": "漫画不存在或已被删除"
-        },
-        "venera-next": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "comic.loadInfo",
-          "category": "源配置错误",
-          "reason": "漫画不存在或已被删除"
-        }
-      },
-      "outcome": "failed"
-    },
     "8ba7bc8197d13076244692ef8058b59ddd7ed2ecfa7ca4a7f82959d9cb43d8d2": {
       "key": "lanraragi",
       "name": "Lanraragi",
@@ -17049,6 +17013,144 @@
           "breakAt": "comic.loadEp",
           "category": "源配置错误",
           "reason": "分卷已变化，请刷新详情"
+        }
+      },
+      "outcome": "failed"
+    },
+    "a828c45b51eb188ee4708ccdd4c73f6449a1cb6cd2bff62df2e61a132fa654f4": {
+      "key": "update_notice",
+      "name": "源更新提醒",
+      "version": "1.0.9",
+      "repository": "LX7kM9/venera-configs",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/08fc5fa8aa9f936179b90f4dd3ef33dda82d8ed6/update.js",
+      "lane": "auto",
+      "reason": "new_key",
+      "detail": "登记仓库的新 key，使用匿名样本",
+      "newHosts": [
+        "cdn.jsdelivr.net",
+        "ghfast.top",
+        "raw.githubusercontent.com"
+      ],
+      "baselineVersion": "",
+      "reviewVersion": 3,
+      "checkedAt": "2026-11-30T21:33:07.331848+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46515242191",
+      "profiles": {
+        "venerax": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "search.load",
+          "category": "返回结构或样本不满足契约",
+          "reason": "当前关键词或列表为空，需复核样本或解析规则"
+        },
+        "venera-next": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "search.load",
+          "category": "返回结构或样本不满足契约",
+          "reason": "当前关键词或列表为空，需复核样本或解析规则"
+        }
+      },
+      "outcome": "failed"
+    },
+    "c2d96007e3f40f28ff1810228d35fb624b1354503cfb1fdedaa7d49ef1a3ce3e": {
+      "key": "test",
+      "name": "测试源",
+      "version": "1.0.0",
+      "repository": "LX7kM9/venera-configs",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/08fc5fa8aa9f936179b90f4dd3ef33dda82d8ed6/test.js",
+      "lane": "auto",
+      "reason": "new_key",
+      "detail": "登记仓库的新 key，使用匿名样本",
+      "newHosts": [
+        "cdn.jsdelivr.net"
+      ],
+      "baselineVersion": "",
+      "reviewVersion": 3,
+      "checkedAt": "2026-11-30T21:33:07.331848+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46515242191",
+      "profiles": {
+        "venerax": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "search.load",
+          "category": "返回结构或样本不满足契约",
+          "reason": "当前关键词或列表为空，需复核样本或解析规则"
+        },
+        "venera-next": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "search.load",
+          "category": "返回结构或样本不满足契约",
+          "reason": "当前关键词或列表为空，需复核样本或解析规则"
+        }
+      },
+      "outcome": "failed"
+    },
+    "e69074a5204c2f03532f37b85a2f3056bc6a17fe3d616a1a9cfacd51539fadf1": {
+      "key": "foamgirl",
+      "name": "FoamGirl",
+      "version": "1.2.2",
+      "repository": "meaninglesslyy/venera-config",
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/eb8d4cf23b2466d29023fb02489e9da9f6e43de9/real_person_photo_book/foamgirl.js",
+      "lane": "auto",
+      "reason": "auto",
+      "detail": "1.2.1 → 1.2.2，未新增主机名",
+      "newHosts": [],
+      "baselineVersion": "1.2.1",
+      "reviewVersion": 3,
+      "checkedAt": "2026-11-30T21:33:07.331848+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46515242191",
+      "profiles": {
+        "venerax": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "search.load",
+          "category": "反爬拦截",
+          "reason": "Cloudflare challenge requires browser verification"
+        },
+        "venera-next": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "search.load",
+          "category": "反爬拦截",
+          "reason": "Cloudflare challenge requires browser verification"
+        }
+      },
+      "outcome": "failed"
+    },
+    "a43d0b0807ef929934259eb695958f11a128769a69b0b91078469f9becc15a62": {
+      "key": "zaimanhua",
+      "name": "再漫画",
+      "version": "1.3.2",
+      "repository": "LX7kM9/venera-configs",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/08fc5fa8aa9f936179b90f4dd3ef33dda82d8ed6/zaimanhua.js",
+      "lane": "trial",
+      "reason": "new_hosts",
+      "detail": "新增主机名：m.zaimanhua.com、www.zaimanhua.com、zaimanhua.com",
+      "newHosts": [
+        "m.zaimanhua.com",
+        "www.zaimanhua.com",
+        "zaimanhua.com"
+      ],
+      "baselineVersion": "1.0.2",
+      "reviewVersion": 3,
+      "checkedAt": "2026-11-30T21:33:07.331848+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46515242191",
+      "profiles": {
+        "venerax": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "comic.loadInfo",
+          "category": "源配置错误",
+          "reason": "漫画不存在或已被删除"
+        },
+        "venera-next": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "comic.loadInfo",
+          "category": "源配置错误",
+          "reason": "漫画不存在或已被删除"
         }
       },
       "outcome": "failed"
