@@ -1,6 +1,6 @@
 # 反爬、网络限制与人工处理清单
 
-来源巡检时间：2026-11-30T08:15:29.673175+00:00（UTC）。
+来源巡检时间：2026-11-30T21:33:07.331848+00:00（UTC）。
 anti_bot 表示检测到人机验证或反爬特征，未单凭 403 就认定 Cloudflare。
 auth_required 也可能是权限、地区或站点拒绝，不能据此认定密码错误。
 正常浏览器可访问不代表 CLI 阅读链路通过，本报告不修改主／扩展订阅。
@@ -42,7 +42,7 @@ Actions 使用无界面 Chromium；其 IP、浏览器身份和 VeneraX WebView �
 - `wnacg_ru`（https://www.wnacg.ru/users-login.html）：登录页加载滑块验证模块，需本人完成交互；这与 CF 挑战分别记录，未执行账号登录。
 - `wnacg_003`（https://www.wn003.cfd/users-login.html）：登录页加载滑块验证模块，需本人完成交互；这与 CF 挑战分别记录，未执行账号登录。
 
-CLI 检测到反爬的源 key：`aiman`、`asura_scans`、`bakamh`、`batcavebiz`、`bilimanga`、`buondua`、`ex_fangliding`、`foamgirl`、`goda`、`guoman8`、`haokan_txt`、`hentaiclub`、`jmanga`、`laimanhua_split`、`legacy_bdido`、`manhuaba`、`manhuapi`、`manwang`、`mh03`、`mh18`、`mh4399`、`miaoqu`、`mitaku`、`mycomic`、`ososedki`、`rawkuma`、`shonen_jump_plus`、`source_19_50ee2a`、`source_44_fed97a`、`source_45_d76464`、`source_65_8717b6`、`sunday_webry`、`weebcentral`、`ykmh`。
+CLI 检测到反爬的源 key：`aiman`、`asura_scans`、`bakamh`、`batcavebiz`、`bilimanga`、`bilinovel`、`buondua`、`ex_810114_xyz`、`ex_fangliding`、`foamgirl`、`goda`、`guoman8`、`haokan_txt`、`hentaiclub`、`jmanga`、`laimanhua_split`、`legacy_bdido`、`manhuaba`、`manhuapi`、`manwang`、`mh03`、`mh18`、`mh4399`、`miaoqu`、`mitaku`、`mycomic`、`ososedki`、`rawkuma`、`shonen_jump_plus`、`source_19_50ee2a`、`source_44_fed97a`、`source_45_d76464`、`source_65_8717b6`、`sunday_webry`、`v2ph`、`weebcentral`、`ykmh`。
 未纳入首页浏览器对照的源仍未完成人工验证；首页诊断成功也不代表正文接口通过。
 
 ## 逐构建处理清单
@@ -73,12 +73,14 @@ CLI 检测到反爬的源 key：`aiman`、`asura_scans`、`bakamh`、`batcavebiz
 | 巴卡漫画 | bakamh | 1.0.1 | Magentadots/venera-configs | venerax | 未通过 | search.load；explore[0].load；explore[1].load；explore[2].load；explore[3].load；categoryComics.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | 包子漫画（重制版） | baozi_recode | 1.1.7 | Micqiyue/venera-sources | venerax | 未通过 | search.load；explore[0].load；categoryComics.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | BatCave.biz | batcavebiz | 1.0.5 | F22822/22822 | venerax | 未通过 | search.load；explore[0].load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
+| 哔哩轻小说 | bilinovel | 1.2.0 | LX7kM9/venera-configs | venerax | 未通过 | search.load；explore[0].load；explore[1].load；explore[2].load；explore[3].load；categoryComics.load；comic.loadInfo；comic.loadEp | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | Buon Dua | buondua | 1.2.0 | meaninglesslyy/venera-config | venerax | 未通过 | search.load；explore[0].load；explore[1].load；categoryComics.load；comic.loadInfo；comic.loadEp | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | 次元漫画 | cycomic | 1.0.3 | Junkrat9527/venera-sources | venerax | 未通过 | search.load；explore[0].load；explore[1].load；categoryComics.load；categoryComics.ranking.load；comic.loadInfo；comic.loadEp | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
+| 810114 漫画源 | ex_810114_xyz | 1.0.0 | xuzhen2905-pixel/venera-source | venerax | 未通过 | explore[0].load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | ExHentai (fangliding 镜像) | ex_fangliding | 1.2.0 | zakkida/venera-sources | venerax | 未通过 | search.loadNext；explore[0].loadNext；explore[1].loadNext；categoryComics.ranking.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | FoamGirl | foamgirl | 1.2.1 | meaninglesslyy/venera-config | venerax | 未通过 | search.load；explore[0].load；explore[1].load；categoryComics.load；comic.loadInfo；comic.loadEp | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | GMANHUA | gmanhua_59_ee9658 | 0.2.0 | KadishJoey/venera-json | venerax | 未通过 | search.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
-| GravureGalaxy | gravuregalaxy | 2.0.1 | LX7kM9/venera-configs | venerax | 未通过 | search.load；explore[0].load；categoryComics.load；comic.loadInfo；comic.loadEp | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
+| GravureGalaxy | gravuregalaxy | 2.0.1 | LX7kM9/venera-configs | venerax | 通过（其他能力受限） | search.load | 限流：降低频率并按站点要求延迟 |
 | 瓜子漫画 | guazi_manhua_v2 | 1.0.1 | ChenTeea/veneresource | venerax | 未通过 | search.load；comic.loadInfo；comic.loadEp | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | 国漫吧 | guoman8 | 1.0.2 | token1008/venera-cn-64bit | venerax | 未通过 | search.load；explore[0].load；explore[1].load；explore[2].load；explore[3].load；explore[4].load；explore[5].load；explore[6].load；explore[7].load；explore[8].load；explore[9].load；explore[10].load；explore[11].load；explore[12].load；explore[13].load；explore[14].load；explore[15].load；explore[16].load；explore[1 | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | 花火漫画 | hanabimanga | 1.0.0 | xiaoxingmian/venera-configs | venerax | 未通过 | comic.loadEp | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
@@ -109,6 +111,7 @@ CLI 检测到反爬的源 key：`aiman`、`asura_scans`、`bakamh`、`batcavebiz
 | 漫畫狗 | source_45_d76464 | 0.2.0 | KadishJoey/venera-json | venerax | 未通过 | search.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | 龙王传说网 | source_65_8717b6 | 0.2.0 | KadishJoey/venera-json | venerax | 未通过 | search.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | 腾讯动漫 | tencentcomics | 1.0.0 | xiaoxingmian/venera-configs | venerax | 通过（其他能力受限） | search.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
+| V2PH | v2ph | 1.2.0 | meaninglesslyy/venera-config | venerax | 未通过 | search.load；explore[0].load；explore[1].load；categoryComics.load；comic.loadInfo；comic.loadEp | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | vomic | vomic | 1.2.1 | LX7kM9/venera-configs | venerax | 未通过 | comic.loadEp | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | WEBTOON | webtoon | 1.0.0 | cattoldme/venera-configs | venerax | 未通过 | thumbnail.download | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | WeebCentral | weebcentral | 1.0.0 | yelongyue197-svg/venera-sources | venerax | 未通过 | search.load；explore[0].load；explore[1].load；explore[2].load；categoryComics.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
@@ -137,12 +140,14 @@ CLI 检测到反爬的源 key：`aiman`、`asura_scans`、`bakamh`、`batcavebiz
 | 巴卡漫画 | bakamh | 1.0.1 | Magentadots/venera-configs | venera-next | 未通过 | search.load；explore[0].load；explore[1].load；explore[2].load；explore[3].load；categoryComics.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | 包子漫画（重制版） | baozi_recode | 1.1.7 | Micqiyue/venera-sources | venera-next | 未通过 | search.load；explore[0].load；categoryComics.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | BatCave.biz | batcavebiz | 1.0.5 | F22822/22822 | venera-next | 未通过 | search.load；explore[0].load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
+| 哔哩轻小说 | bilinovel | 1.2.0 | LX7kM9/venera-configs | venera-next | 未通过 | search.load；explore[0].load；explore[1].load；explore[2].load；explore[3].load；categoryComics.load；comic.loadInfo；comic.loadEp | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | Buon Dua | buondua | 1.2.0 | meaninglesslyy/venera-config | venera-next | 未通过 | search.load；explore[0].load；explore[1].load；categoryComics.load；comic.loadInfo；comic.loadEp | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | 次元漫画 | cycomic | 1.0.3 | Junkrat9527/venera-sources | venera-next | 未通过 | search.load；explore[0].load；explore[1].load；categoryComics.load；categoryComics.ranking.load；comic.loadInfo；comic.loadEp | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
+| 810114 漫画源 | ex_810114_xyz | 1.0.0 | xuzhen2905-pixel/venera-source | venera-next | 未通过 | explore[0].load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | ExHentai (fangliding 镜像) | ex_fangliding | 1.2.0 | zakkida/venera-sources | venera-next | 未通过 | search.loadNext；explore[0].loadNext；explore[1].loadNext；categoryComics.ranking.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | FoamGirl | foamgirl | 1.2.1 | meaninglesslyy/venera-config | venera-next | 未通过 | search.load；explore[0].load；explore[1].load；categoryComics.load；comic.loadInfo；comic.loadEp | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | GMANHUA | gmanhua_59_ee9658 | 0.2.0 | KadishJoey/venera-json | venera-next | 未通过 | search.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
-| GravureGalaxy | gravuregalaxy | 2.0.1 | LX7kM9/venera-configs | venera-next | 未通过 | search.load；explore[0].load；categoryComics.load；comic.loadInfo；comic.loadEp | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
+| GravureGalaxy | gravuregalaxy | 2.0.1 | LX7kM9/venera-configs | venera-next | 通过（其他能力受限） | search.load | 限流：降低频率并按站点要求延迟 |
 | 瓜子漫画 | guazi_manhua_v2 | 1.0.1 | ChenTeea/veneresource | venera-next | 未通过 | search.load；comic.loadInfo；comic.loadEp | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | 国漫吧 | guoman8 | 1.0.2 | token1008/venera-cn-64bit | venera-next | 未通过 | search.load；explore[0].load；explore[1].load；explore[2].load；explore[3].load；explore[4].load；explore[5].load；explore[6].load；explore[7].load；explore[8].load；explore[9].load；explore[10].load；explore[11].load；explore[12].load；explore[13].load；explore[14].load；explore[15].load；explore[16].load；explore[1 | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | 花火漫画 | hanabimanga | 1.0.0 | xiaoxingmian/venera-configs | venera-next | 未通过 | comic.loadEp | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
@@ -151,10 +156,10 @@ CLI 检测到反爬的源 key：`aiman`、`asura_scans`、`bakamh`、`batcavebiz
 | 爱看漫 | ikmmh | 1.0.6 | venera-app/venera-configs | venera-next | 未通过 | search.load；explore[0].load；categoryComics.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | jmanga(生肉) | jmanga | 1.0.3 | yuyuyu529/venera | venera-next | 通过（其他能力受限） | thumbnail.download | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | Komiic 多账号 | komiic_multi | 1.6.2 | snowf14k3/venera-komiic-multi | venera-next | 未通过 | comic.loadEp | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
-| 乐成漫画 | lcmhx | 1.0.1 | coldnighten/venera-configs | venera-next | 未通过 | image.download；thumbnail.download | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
+| 乐成漫画 | lcmhx | 1.0.1 | coldnighten/venera-configs | venera-next | 通过（其他能力受限） | thumbnail.download | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | 1359漫画网 | legacy_bdido | 0.1.0 | wuliaoe/venera-extra-sources | venera-next | 未通过 | search.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | 搜动漫 | legacy_soudongman | 0.1.0 | wuliaoe/venera-extra-sources | venera-next | 未通过 | search.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
-| 六漫画 | liumanhua | 1.0.0 | token1008/venera-cn-64bit | venera-next | 未通过 | explore[1].load；explore[14].load；explore[33].load；explore[34].load；comic.loadEp | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误；限流：降低频率并按站点要求延迟 |
+| 六漫画 | liumanhua | 1.0.0 | token1008/venera-cn-64bit | venera-next | 未通过 | explore[1].load；comic.loadEp | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | 漫本 | manben | 1.1.0 | Junkrat9527/venera-sources | venera-next | 未通过 | search.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | MangaDex | manga_dex | 1.2.0 | venera-app/venera-configs | venera-next | 未通过 | search.load；explore[0].load；comic.loadInfo；comic.loadEp；comic.loadComments；comic.loadChapterComments | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | MANGA Plus | manga_plus | 1.0.2 | WEP-56/EZvenera-config | venera-next | 未通过 | search.load；categoryComics.load；categoryComics.ranking.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
@@ -173,6 +178,7 @@ CLI 检测到反爬的源 key：`aiman`、`asura_scans`、`bakamh`、`batcavebiz
 | 漫畫狗 | source_45_d76464 | 0.2.0 | KadishJoey/venera-json | venera-next | 未通过 | search.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | 龙王传说网 | source_65_8717b6 | 0.2.0 | KadishJoey/venera-json | venera-next | 未通过 | search.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | 腾讯动漫 | tencentcomics | 1.0.0 | xiaoxingmian/venera-configs | venera-next | 通过（其他能力受限） | search.load | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
+| V2PH | v2ph | 1.2.0 | meaninglesslyy/venera-config | venera-next | 未通过 | search.load；explore[0].load；explore[1].load；categoryComics.load；comic.loadInfo；comic.loadEp | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
 | vomic | vomic | 1.2.1 | LX7kM9/venera-configs | venera-next | 未通过 | comic.loadEp | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | WEBTOON | webtoon | 1.0.0 | cattoldme/venera-configs | venera-next | 未通过 | thumbnail.download | 权限／访问拒绝：核对登录、会员权限和网络限制；不能断言密码错误 |
 | WeebCentral | weebcentral | 1.0.0 | yelongyue197-svg/venera-sources | venera-next | 未通过 | search.load；explore[0].load；explore[1].load；explore[2].load；categoryComics.load | 人机验证／反爬：先在 VeneraX 验证窗口处理，再同环境重试 |
@@ -185,4 +191,4 @@ CLI 检测到反爬的源 key：`aiman`、`asura_scans`、`bakamh`、`batcavebiz
 - [Cloudflare 官方通行说明](https://developers.cloudflare.com/cloudflare-challenges/concepts/clearance/)：通行 Cookie 绑定访问者和设备，不能保证跨机器复用。
 - [挑战限制](https://developers.cloudflare.com/cloudflare-challenges/concepts/how-challenges-work/)：不同 IP 发起挑战和完成验证可能导致循环。
 
-浏览器诊断 Actions：https://github.com/laincat/vensrc/actions/runs/46380179577
+浏览器诊断 Actions：https://github.com/laincat/vensrc/actions/runs/46517987291

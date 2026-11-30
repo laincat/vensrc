@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-11-30T08:15:29.673175+00:00",
+  "checkedAt": "2026-11-30T21:33:07.331848+00:00",
   "cli": {
     "repository": "Gandum2077/venera-patrol-cli",
     "commit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
     "version": "1.0.0",
     "packageLockSha256": "7ea394a32e59776dfb39647d0434c106283ae3f275e7329b694f660b771974de",
-    "checkedAt": "2026-11-30T08:00:20.297053+00:00",
+    "checkedAt": "2026-11-30T21:18:21.207000+00:00",
     "patches": [
       {
         "file": "patches/venera-patrol-cli-maxpage-null.patch",
@@ -51,7 +51,7 @@
     },
     "image": "venera-patrol:dd6ded39844e56902d3880b1fc1c201a6d1d1fda-p15078f08",
     "nodeVersion": "v22.23.5",
-    "imageId": "sha256:b99dc60a15cc88414fa7188b35236bfb075fde37e22f78144211d86180534d7d"
+    "imageId": "sha256:11583eeb84ea1194848ec86df86e93993d9a58d87ad4d2d29917192e6563de76"
   },
   "catalogSha256": "409b24ba1839aa28070e92cf4f5376d080e3d37a6e809ed22ef462279fe6f52a",
   "rows": [
@@ -644,6 +644,49 @@
       ]
     },
     {
+      "id": "e3872c66c3752e316ab6682b9ff68bb47f4cfdacf40edf1398b2c4f6e59bc358",
+      "key": "bilinovel",
+      "name": "哔哩轻小说",
+      "repository": "LX7kM9/venera-configs",
+      "version": "1.2.0",
+      "runtimeProfile": "venerax",
+      "corePassed": false,
+      "failures": [
+        {
+          "stage": "search.load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "explore[0].load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "explore[1].load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "explore[2].load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "explore[3].load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "categoryComics.load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "comic.loadInfo",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "comic.loadEp",
+          "category": "anti_bot"
+        }
+      ]
+    },
+    {
       "id": "2cba3e6205a4e09059de879a6891a16f1b660f44bd7c54614ddd3966923493b3",
       "key": "buondua",
       "name": "Buon Dua",
@@ -714,6 +757,21 @@
         {
           "stage": "comic.loadEp",
           "category": "auth_required"
+        }
+      ]
+    },
+    {
+      "id": "9e66fbc18688bdab5ce08370de7480acbe8830456a43366019ab7805937b83bb",
+      "key": "ex_810114_xyz",
+      "name": "810114 漫画源",
+      "repository": "xuzhen2905-pixel/venera-source",
+      "version": "1.0.0",
+      "runtimeProfile": "venerax",
+      "corePassed": false,
+      "failures": [
+        {
+          "stage": "explore[0].load",
+          "category": "anti_bot"
         }
       ]
     },
@@ -801,27 +859,11 @@
       "repository": "LX7kM9/venera-configs",
       "version": "2.0.1",
       "runtimeProfile": "venerax",
-      "corePassed": false,
+      "corePassed": true,
       "failures": [
         {
           "stage": "search.load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[0].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "categoryComics.load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "comic.loadInfo",
-          "category": "auth_required"
-        },
-        {
-          "stage": "comic.loadEp",
-          "category": "auth_required"
+          "category": "rate_limited"
         }
       ]
     },
@@ -1864,6 +1906,41 @@
         {
           "stage": "search.load",
           "category": "auth_required"
+        }
+      ]
+    },
+    {
+      "id": "e78bf6e69d4afcaa4b72085276a1c2ab94473f69ba11e52e5bd1455173d28e5d",
+      "key": "v2ph",
+      "name": "V2PH",
+      "repository": "meaninglesslyy/venera-config",
+      "version": "1.2.0",
+      "runtimeProfile": "venerax",
+      "corePassed": false,
+      "failures": [
+        {
+          "stage": "search.load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "explore[0].load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "explore[1].load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "categoryComics.load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "comic.loadInfo",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "comic.loadEp",
+          "category": "anti_bot"
         }
       ]
     },
@@ -2532,6 +2609,49 @@
       ]
     },
     {
+      "id": "e3872c66c3752e316ab6682b9ff68bb47f4cfdacf40edf1398b2c4f6e59bc358",
+      "key": "bilinovel",
+      "name": "哔哩轻小说",
+      "repository": "LX7kM9/venera-configs",
+      "version": "1.2.0",
+      "runtimeProfile": "venera-next",
+      "corePassed": false,
+      "failures": [
+        {
+          "stage": "search.load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "explore[0].load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "explore[1].load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "explore[2].load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "explore[3].load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "categoryComics.load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "comic.loadInfo",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "comic.loadEp",
+          "category": "anti_bot"
+        }
+      ]
+    },
+    {
       "id": "2cba3e6205a4e09059de879a6891a16f1b660f44bd7c54614ddd3966923493b3",
       "key": "buondua",
       "name": "Buon Dua",
@@ -2602,6 +2722,21 @@
         {
           "stage": "comic.loadEp",
           "category": "auth_required"
+        }
+      ]
+    },
+    {
+      "id": "9e66fbc18688bdab5ce08370de7480acbe8830456a43366019ab7805937b83bb",
+      "key": "ex_810114_xyz",
+      "name": "810114 漫画源",
+      "repository": "xuzhen2905-pixel/venera-source",
+      "version": "1.0.0",
+      "runtimeProfile": "venera-next",
+      "corePassed": false,
+      "failures": [
+        {
+          "stage": "explore[0].load",
+          "category": "anti_bot"
         }
       ]
     },
@@ -2689,27 +2824,11 @@
       "repository": "LX7kM9/venera-configs",
       "version": "2.0.1",
       "runtimeProfile": "venera-next",
-      "corePassed": false,
+      "corePassed": true,
       "failures": [
         {
           "stage": "search.load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[0].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "categoryComics.load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "comic.loadInfo",
-          "category": "auth_required"
-        },
-        {
-          "stage": "comic.loadEp",
-          "category": "auth_required"
+          "category": "rate_limited"
         }
       ]
     },
@@ -3096,12 +3215,8 @@
       "repository": "coldnighten/venera-configs",
       "version": "1.0.1",
       "runtimeProfile": "venera-next",
-      "corePassed": false,
+      "corePassed": true,
       "failures": [
-        {
-          "stage": "image.download",
-          "category": "auth_required"
-        },
         {
           "stage": "thumbnail.download",
           "category": "auth_required"
@@ -3150,18 +3265,6 @@
         {
           "stage": "explore[1].load",
           "category": "auth_required"
-        },
-        {
-          "stage": "explore[14].load",
-          "category": "rate_limited"
-        },
-        {
-          "stage": "explore[33].load",
-          "category": "rate_limited"
-        },
-        {
-          "stage": "explore[34].load",
-          "category": "rate_limited"
         },
         {
           "stage": "comic.loadEp",
@@ -3772,6 +3875,41 @@
       ]
     },
     {
+      "id": "e78bf6e69d4afcaa4b72085276a1c2ab94473f69ba11e52e5bd1455173d28e5d",
+      "key": "v2ph",
+      "name": "V2PH",
+      "repository": "meaninglesslyy/venera-config",
+      "version": "1.2.0",
+      "runtimeProfile": "venera-next",
+      "corePassed": false,
+      "failures": [
+        {
+          "stage": "search.load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "explore[0].load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "explore[1].load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "categoryComics.load",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "comic.loadInfo",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "comic.loadEp",
+          "category": "anti_bot"
+        }
+      ]
+    },
+    {
       "id": "b9c3012e15005aa533062f45c0c553e32af0dfa71706df1b7a3f70b1abeb38a9",
       "key": "vomic",
       "name": "vomic",
@@ -3848,7 +3986,7 @@
       ]
     }
   ],
-  "patrolRunUrl": "https://github.com/laincat/vensrc/actions/runs/46378006141",
+  "patrolRunUrl": "https://github.com/laincat/vensrc/actions/runs/46515242191",
   "browser": [
     {
       "key": "bakamh",
@@ -3939,5 +4077,5 @@
     }
   ],
   "browserCliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
-  "diagnosticRunUrl": "https://github.com/laincat/vensrc/actions/runs/46380179577"
+  "diagnosticRunUrl": "https://github.com/laincat/vensrc/actions/runs/46517987291"
 }
