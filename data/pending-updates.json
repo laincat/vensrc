@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-11-29T17:45:07.207112+00:00",
+  "checkedAt": "2026-11-30T00:04:25.530138+00:00",
   "updates": [
     {
       "id": "fdab1f9f87c055e33fdf069a744ef1ed60c1f421c4c85806b5e69412be9a6ee3",
@@ -6903,7 +6903,7 @@
         "www.soraraw.com",
         "www.soraraw.net"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "b1bdba83c70a5b60247944d4a6d55785462da9db1c284c3b21dd8f351c5d9c44",
@@ -7438,7 +7438,7 @@
         "repository": "Junkrat9527/venera-sources"
       },
       "newHosts": [],
-      "trial": true
+      "trial": false
     },
     {
       "id": "b7a3564421242b44a7004ece5bdc439624a97b840a31a55d581e1cf8cbdd1b74",
@@ -8400,7 +8400,7 @@
       "newHosts": [
         "cdn.jsdelivr.net"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "bf72c59f97acd82c6d7bf07a41ed6b6b538e2d4f65e44221db917588031fbded",
@@ -15411,13 +15411,13 @@
   ],
   "newRepositories": [
     {
-      "repository": "CyrilPeng/Venera-Next",
-      "description": "VeneraNext 是一个跨平台漫画阅读器，支持本地漫画、WebDAV 漫画源、第三方网络漫画源，支持 Android、iOS、Windows、鸿蒙、Linux、macOS 平台。",
+      "repository": "Yo1sing/Venera-Edge",
+      "description": "A comic app, but built with FRB (Flutter Rust Bridge).",
       "foundBy": "venera in:name,description"
     },
     {
-      "repository": "Yo1sing/Venera-Edge",
-      "description": "A comic app, but built with FRB (Flutter Rust Bridge).",
+      "repository": "CyrilPeng/Venera-Next",
+      "description": "VeneraNext 是一个跨平台漫画阅读器，支持本地漫画、WebDAV 漫画源、第三方网络漫画源，支持 Android、iOS、Windows、鸿蒙、Linux、macOS 平台。",
       "foundBy": "venera in:name,description"
     },
     {
@@ -15703,7 +15703,7 @@
     {
       "repository": "zmf678/venera-sources",
       "description": "Venera 漫画源整合：148 个去重源，index.json 一键订阅",
-      "foundBy": "venera in:name,description"
+      "foundBy": "topic:venera"
     },
     {
       "repository": "qhu91it/h3r0-venera-configs",
@@ -15856,6 +15856,10 @@
     }
   ],
   "filteredRepositories": [
+    {
+      "repository": "v1cferr/macos-on-arc",
+      "reason": "文件列表中没有 index.json 或 JavaScript"
+    },
     {
       "repository": "include-windowsh/localcomic",
       "reason": "文件列表中没有 index.json 或 JavaScript"
@@ -16011,14 +16015,20 @@
   ],
   "repositoryChecks": [
     {
-      "repository": "CyrilPeng/Venera-Next",
-      "pushedAt": "2026-11-29T16:17:33Z",
-      "relevant": true,
-      "reason": "文件列表含索引或脚本线索"
+      "repository": "v1cferr/macos-on-arc",
+      "pushedAt": "2026-11-29T21:45:17Z",
+      "relevant": false,
+      "reason": "文件列表中没有 index.json 或 JavaScript"
     },
     {
       "repository": "Yo1sing/Venera-Edge",
       "pushedAt": "2026-11-29T17:18:12Z",
+      "relevant": true,
+      "reason": "文件列表含索引或脚本线索"
+    },
+    {
+      "repository": "CyrilPeng/Venera-Next",
+      "pushedAt": "2026-11-29T16:17:33Z",
       "relevant": true,
       "reason": "文件列表含索引或脚本线索"
     },
@@ -16715,6 +16725,6 @@
   ],
   "trial": {
     "limit": 40,
-    "selected": 3
+    "selected": 0
   }
 }
