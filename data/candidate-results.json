@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-11-30T21:33:07.331848+00:00",
-  "runUrl": "https://github.com/laincat/vensrc/actions/runs/46515242191",
+  "checkedAt": "2026-12-01T11:03:55.618094+00:00",
+  "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
   "trialLimit": 40,
-  "testedThisRound": 4,
+  "testedThisRound": 10,
   "untested": 0,
   "results": {
     "926ea5a941994d321df046149a91220244ba710e3dde52356939d7af1d19d67a": {
@@ -15412,15 +15412,15 @@
       "name": "顶漫画",
       "version": "1.8.2",
       "repository": "LX7kM9/venera-configs",
-      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/656b9af3d7d5d6fa6af2ee8fcc1b539e27ff5526/dingmanhua.js",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/2a6b4638926e60b0c9fef886c5150d48e64158ed/dingmanhua.js",
       "lane": "auto",
       "reason": "auto",
       "detail": "试跑访问新增主机名：image1.dingmanhua.com",
       "newHosts": [],
       "baselineVersion": "1.0.5",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T02:20:32.988978+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46095455737",
+      "checkedAt": "2026-12-01T11:03:55.618094+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
       "profiles": {
         "venerax": {
           "core": true,
@@ -15444,7 +15444,7 @@
       "name": "国漫网",
       "version": "2.2.0",
       "repository": "LX7kM9/venera-configs",
-      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/656b9af3d7d5d6fa6af2ee8fcc1b539e27ff5526/guomanwang.js",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/2a6b4638926e60b0c9fef886c5150d48e64158ed/guomanwang.js",
       "lane": "auto",
       "reason": "new_key",
       "detail": "登记仓库的新 key，使用匿名样本",
@@ -15457,8 +15457,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T02:20:32.988978+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46095455737",
+      "checkedAt": "2026-12-01T11:03:55.618094+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
       "profiles": {
         "venerax": {
           "core": false,
@@ -16570,15 +16570,15 @@
       "name": "爱看漫",
       "version": "3.0.2",
       "repository": "LX7kM9/venera-configs",
-      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/7575b0b3dcbbc473a84f6b3d001ba4544467eeee/ikmmh.js",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/2a6b4638926e60b0c9fef886c5150d48e64158ed/ikmmh.js",
       "lane": "auto",
       "reason": "auto",
       "detail": "1.0.6 → 3.0.2，未新增主机名",
       "newHosts": [],
       "baselineVersion": "1.0.6",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T10:32:39.059941+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46134242628",
+      "checkedAt": "2026-12-01T11:03:55.618094+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
       "profiles": {
         "venerax": {
           "core": false,
@@ -16953,38 +16953,6 @@
       },
       "outcome": "passed"
     },
-    "3ba60d665d68b18a88c43ce2e3255d5f751fa8c3b8afbc1d722ebb195ebc5478": {
-      "key": "wenku8",
-      "name": "轻小说文库",
-      "version": "2.3.1",
-      "repository": "LX7kM9/venera-configs",
-      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/6df9e6cf709608bb916674312996e723add60ef7/wenku8.js",
-      "lane": "trial",
-      "reason": "credentials",
-      "detail": "新 key 涉及凭据能力：account、deletecookies、getcookies、login、login_page、loginkeep、password",
-      "newHosts": [],
-      "baselineVersion": "",
-      "reviewVersion": 3,
-      "checkedAt": "2026-11-30T08:15:29.673175+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46378006141",
-      "profiles": {
-        "venerax": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "search.load",
-          "category": "需要登录",
-          "reason": "该页面需要登录轻小说文库账号（站点把首页、列表、排行、搜索都锁在登录后），请先在源设置里登录。"
-        },
-        "venera-next": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "search.load",
-          "category": "需要登录",
-          "reason": "该页面需要登录轻小说文库账号（站点把首页、列表、排行、搜索都锁在登录后），请先在源设置里登录。"
-        }
-      },
-      "outcome": "failed"
-    },
     "8e4dab3082c9f8983915941dae612c3eea93d020bfdf785e860f4c3cd0b0d451": {
       "key": "novelia",
       "name": "轻小说机翻机器人",
@@ -17013,42 +16981,6 @@
           "breakAt": "comic.loadEp",
           "category": "源配置错误",
           "reason": "分卷已变化，请刷新详情"
-        }
-      },
-      "outcome": "failed"
-    },
-    "a828c45b51eb188ee4708ccdd4c73f6449a1cb6cd2bff62df2e61a132fa654f4": {
-      "key": "update_notice",
-      "name": "源更新提醒",
-      "version": "1.0.9",
-      "repository": "LX7kM9/venera-configs",
-      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/08fc5fa8aa9f936179b90f4dd3ef33dda82d8ed6/update.js",
-      "lane": "auto",
-      "reason": "new_key",
-      "detail": "登记仓库的新 key，使用匿名样本",
-      "newHosts": [
-        "cdn.jsdelivr.net",
-        "ghfast.top",
-        "raw.githubusercontent.com"
-      ],
-      "baselineVersion": "",
-      "reviewVersion": 3,
-      "checkedAt": "2026-11-30T21:33:07.331848+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46515242191",
-      "profiles": {
-        "venerax": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "search.load",
-          "category": "返回结构或样本不满足契约",
-          "reason": "当前关键词或列表为空，需复核样本或解析规则"
-        },
-        "venera-next": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "search.load",
-          "category": "返回结构或样本不满足契约",
-          "reason": "当前关键词或列表为空，需复核样本或解析规则"
         }
       },
       "outcome": "failed"
@@ -17119,12 +17051,115 @@
       },
       "outcome": "failed"
     },
-    "a43d0b0807ef929934259eb695958f11a128769a69b0b91078469f9becc15a62": {
+    "e548c815217f123586faa5bd67a0f30d381f91d65dedef3bc074b5a750d923a1": {
+      "key": "update_notice",
+      "name": "源更新提醒",
+      "version": "1.1.0",
+      "repository": "LX7kM9/venera-configs",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/2a6b4638926e60b0c9fef886c5150d48e64158ed/update.js",
+      "lane": "auto",
+      "reason": "new_key",
+      "detail": "登记仓库的新 key，使用匿名样本",
+      "newHosts": [
+        "cdn.jsdelivr.net",
+        "ghfast.top",
+        "raw.githubusercontent.com"
+      ],
+      "baselineVersion": "",
+      "reviewVersion": 3,
+      "checkedAt": "2026-12-01T11:03:55.618094+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
+      "profiles": {
+        "venerax": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "search.load",
+          "category": "返回结构或样本不满足契约",
+          "reason": "当前关键词或列表为空，需复核样本或解析规则"
+        },
+        "venera-next": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "search.load",
+          "category": "返回结构或样本不满足契约",
+          "reason": "当前关键词或列表为空，需复核样本或解析规则"
+        }
+      },
+      "outcome": "failed"
+    },
+    "299b7326c6974c32f29b80f91ebc3f7219b1ff8a48ddbce746f78bc090641cba": {
+      "key": "private_rungesc",
+      "name": "香香漫画（18+）",
+      "version": "1.0.0",
+      "repository": "Taototo/venera-comic-sources",
+      "url": "https://raw.githubusercontent.com/Taototo/venera-comic-sources/09612b3dc074f65b0470d9e9db992e431f317858/sources/private/rungesc.js",
+      "lane": "auto",
+      "reason": "new_key",
+      "detail": "登记仓库的新 key，使用匿名样本",
+      "newHosts": [
+        "raw.githubusercontent.com",
+        "www.rungesc.com"
+      ],
+      "baselineVersion": "",
+      "reviewVersion": 3,
+      "checkedAt": "2026-12-01T11:03:55.618094+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
+      "profiles": {
+        "venerax": {
+          "core": true,
+          "status": "passed",
+          "breakAt": "",
+          "category": "",
+          "reason": ""
+        },
+        "venera-next": {
+          "core": true,
+          "status": "passed",
+          "breakAt": "",
+          "category": "",
+          "reason": ""
+        }
+      },
+      "outcome": "queued"
+    },
+    "d6f5fbaff90113ca450685f6e9fd0547f83bf3627c896edc9a83921a5f943a04": {
+      "key": "cxc",
+      "name": "CxC",
+      "version": "1.0.3",
+      "repository": "ZhiLin-Sam/venera-sources",
+      "url": "https://raw.githubusercontent.com/ZhiLin-Sam/venera-sources/cfa87d83b41ed02886d9da7b0832265487644bc1/sources/mirror/venera_comic_source/cxc.js",
+      "lane": "trial",
+      "reason": "version",
+      "detail": "版本 1.0.3 未严格高于清单现有版本 1.0.4",
+      "newHosts": [],
+      "baselineVersion": "1.0.4",
+      "reviewVersion": 3,
+      "checkedAt": "2026-12-01T11:03:55.618094+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
+      "profiles": {
+        "venerax": {
+          "core": true,
+          "status": "partial",
+          "breakAt": "",
+          "category": "",
+          "reason": ""
+        },
+        "venera-next": {
+          "core": true,
+          "status": "partial",
+          "breakAt": "",
+          "category": "",
+          "reason": ""
+        }
+      },
+      "outcome": "passed"
+    },
+    "a377c1d81bd7f3ac70cf08655da4d39530bb3223bad954a54c0bba4948d4b6b6": {
       "key": "zaimanhua",
       "name": "再漫画",
-      "version": "1.3.2",
+      "version": "1.3.3",
       "repository": "LX7kM9/venera-configs",
-      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/08fc5fa8aa9f936179b90f4dd3ef33dda82d8ed6/zaimanhua.js",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/2a6b4638926e60b0c9fef886c5150d48e64158ed/zaimanhua.js",
       "lane": "trial",
       "reason": "new_hosts",
       "detail": "新增主机名：m.zaimanhua.com、www.zaimanhua.com、zaimanhua.com",
@@ -17135,8 +17170,8 @@
       ],
       "baselineVersion": "1.0.2",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-30T21:33:07.331848+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46515242191",
+      "checkedAt": "2026-12-01T11:03:55.618094+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
       "profiles": {
         "venerax": {
           "core": false,
@@ -17154,6 +17189,102 @@
         }
       },
       "outcome": "failed"
+    },
+    "b2e46a8fee35e575dae429fcbaafb9d87f09de944900e910a3484936760ae1a8": {
+      "key": "wenku8",
+      "name": "轻小说文库",
+      "version": "2.4.1",
+      "repository": "LX7kM9/venera-configs",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/2a6b4638926e60b0c9fef886c5150d48e64158ed/wenku8.js",
+      "lane": "trial",
+      "reason": "credentials",
+      "detail": "新 key 涉及凭据能力：account、deletecookies、getcookies、login、login_page、loginkeep、password",
+      "newHosts": [],
+      "baselineVersion": "",
+      "reviewVersion": 3,
+      "checkedAt": "2026-12-01T11:03:55.618094+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
+      "profiles": {
+        "venerax": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "search.load",
+          "category": "需要登录",
+          "reason": "该页面需要登录轻小说文库账号（站点把首页、列表、排行、搜索都锁在登录后），请先在源设置里登录。"
+        },
+        "venera-next": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "search.load",
+          "category": "需要登录",
+          "reason": "该页面需要登录轻小说文库账号（站点把首页、列表、排行、搜索都锁在登录后），请先在源设置里登录。"
+        }
+      },
+      "outcome": "failed"
+    },
+    "95f12c032580b53e0f7f950f3574a586b1229b0f0b32cf214f286421f04c08d6": {
+      "key": "private_haokantxt",
+      "name": "好看漫画",
+      "version": "1.0.0",
+      "repository": "Taototo/venera-comic-sources",
+      "url": "https://raw.githubusercontent.com/Taototo/venera-comic-sources/09612b3dc074f65b0470d9e9db992e431f317858/sources/private/haokantxt.js",
+      "lane": "trial",
+      "reason": "ambiguous",
+      "detail": "与清单现有源重名或属于已合并的 key",
+      "newHosts": [],
+      "baselineVersion": "",
+      "reviewVersion": 3,
+      "checkedAt": "2026-12-01T11:03:55.618094+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
+      "profiles": {
+        "venerax": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "search.load",
+          "category": "反爬拦截",
+          "reason": "Cloudflare challenge requires browser verification"
+        },
+        "venera-next": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "search.load",
+          "category": "反爬拦截",
+          "reason": "Cloudflare challenge requires browser verification"
+        }
+      },
+      "outcome": "failed"
+    },
+    "1ee6cd9ca0b9508da4e0b008e93ecf959c5475c8a5ccae371f86c4a2f54d44ad": {
+      "key": "private_guazimanhua",
+      "name": "瓜子漫画",
+      "version": "1.0.0",
+      "repository": "Taototo/venera-comic-sources",
+      "url": "https://raw.githubusercontent.com/Taototo/venera-comic-sources/09612b3dc074f65b0470d9e9db992e431f317858/sources/private/guazimanhua.js",
+      "lane": "trial",
+      "reason": "ambiguous",
+      "detail": "与清单现有源重名或属于已合并的 key",
+      "newHosts": [],
+      "baselineVersion": "",
+      "reviewVersion": 3,
+      "checkedAt": "2026-12-01T11:03:55.618094+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
+      "profiles": {
+        "venerax": {
+          "core": true,
+          "status": "passed",
+          "breakAt": "",
+          "category": "",
+          "reason": ""
+        },
+        "venera-next": {
+          "core": true,
+          "status": "passed",
+          "breakAt": "",
+          "category": "",
+          "reason": ""
+        }
+      },
+      "outcome": "passed"
     }
   }
 }

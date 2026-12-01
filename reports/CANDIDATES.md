@@ -1,13 +1,14 @@
 # 上游候选试跑短名单
 
-核验时间：2026-11-30T21:33:07.331848+00:00（UTC）。本轮试跑 4 个候选（每轮上限 40 个），还有 0 个等待首次试跑。
-待审构建 517 个：自动收录通道 113 个，试跑但不收录 404 个；未登记仓库的 3 个文件只列出、不下载执行（见 UPDATES.md）。
+核验时间：2026-12-01T11:03:55.618094+00:00（UTC）。本轮试跑 10 个候选（每轮上限 40 个），还有 0 个等待首次试跑。
+待审构建 521 个：自动收录通道 114 个，试跑但不收录 407 个；未登记仓库的 3 个文件只列出、不下载执行（见 UPDATES.md）。
 试跑与已审阅构建使用同一隔离容器，VeneraX 与 Venera-Next 各跑一次；「通过」指核心阅读链路通过，不代表其他能力可用。
 
 ## 已排入自动收录（下一轮开始时再次复核并写入清单）
 
 | key | 名称 | 现有版本 → 新版本 | 仓库 |
 | --- | --- | --- | --- |
+| private_rungesc | 香香漫画（18+） | 首次收录 → 1.0.0 | Taototo/venera-comic-sources |
 
 ## 自动收录观察期
 
@@ -15,14 +16,10 @@
 
 | key | 新版本 | 旧版本 | 本轮订阅选中 | 连续选中轮数 | 起算时间 |
 | --- | --- | --- | --- | --- | --- |
-| ManHuaGui | 1.2.3 | 1.2.1 | 新构建 | 24 | 2026-11-22T12:40:13.675696+00:00 |
-| comick | 1.3.0 | 1.2.0 | 新构建 | 23 | 2026-11-22T13:00:58.753361+00:00 |
-| cxc | 1.0.4 | 1.0.3 | 新构建 | 24 | 2026-11-22T12:40:13.675696+00:00 |
-| hcomic | 1.0.1 | 1.0.0 | 新构建 | 24 | 2026-11-22T12:40:13.675696+00:00 |
-| jm | 1.9.3 | 1.9.2 | 新构建 | 3 | 2026-11-30T00:17:44.963261+00:00 |
-| lanraragi | 1.2.1 | 1.2.0 | 新构建 | 23 | 2026-11-22T13:00:58.753361+00:00 |
-| mycomic | 1.2.0 | 1.1.0 | 未选中新构建（保留旧构建） | 0 |  |
-| nhentai | 1.1.1 | 1.1.0 | 新构建 | 24 | 2026-11-22T12:40:13.675696+00:00 |
+| comick | 1.3.0 | 1.2.0 | 新构建 | 24 | 2026-11-22T13:00:58.753361+00:00 |
+| jm | 1.9.3 | 1.9.2 | 未选中新构建（保留旧构建） | 0 |  |
+| lanraragi | 1.2.1 | 1.2.0 | 新构建 | 24 | 2026-11-22T13:00:58.753361+00:00 |
+| mycomic | 1.2.0 | 1.1.0 | 新构建 | 1 | 2026-12-01T11:03:55.618094+00:00 |
 
 ## 试跑通过、等待人工确认
 
@@ -50,6 +47,7 @@
 | ccc | CCC追漫台 | 1.0.9 | lldaydayhappy/venera-sources | 新增主机名：raw.githubusercontent.com | raw.githubusercontent.com | 通过 | 通过 |
 | comick | comick | 1.3.0 | lldaydayhappy/venera-sources | 版本 1.3.0 未严格高于清单现有版本 1.3.0 | 无 | 通过 | 通过 |
 | copy_manga | 拷贝漫画 | 1.4.8 | yuxuanmian/venera-configs | 与清单现有源重名或属于已合并的 key | 无 | 通过 | 通过 |
+| cxc | CxC | 1.0.3 | ZhiLin-Sam/venera-sources | 版本 1.0.3 未严格高于清单现有版本 1.0.4 | 无 | 通过 | 通过 |
 | dm5 | 动漫屋 | 2.0.5 | LX7kM9/venera-configs | 版本 2.0.5 未严格高于清单现有版本 7.0.3 | 无 | 通过 | 通过 |
 | dm5 | 动漫屋 | 7.0.2 | hgnbh/sw | 版本 7.0.2 未严格高于清单现有版本 7.0.3 | 无 | 通过 | 通过 |
 | dongman | 咚漫漫画 | 1.0.0 | cattoldme/venera-configs | 不同 key 指向清单中已有的站点，待核对分区或语言版本 | 无 | 通过 | 通过 |
@@ -124,6 +122,7 @@
 | nonhentai | NonHentai | 1.4.0 | LX7kM9/venera-configs | 新 key 涉及凭据能力：account、cookie、deletecookies、getcookies、login、loginwithcookies、loginwithwebview、setcookies | 无 | 通过 | 通过 |
 | nonjm | Non禁天堂 | 1.9.6 | LX7kM9/venera-configs | 新 key 涉及凭据能力：account、authorization、cookie、deletecookies、login、password | 无 | 通过 | 通过 |
 | pixiv | Pixiv 同人图 | 1.0.1 | hgnbh/sw | 版本 1.0.1 未严格高于清单现有版本 1.9.0 | 无 | 通过 | 通过 |
+| private_guazimanhua | 瓜子漫画 | 1.0.0 | Taototo/venera-comic-sources | 与清单现有源重名或属于已合并的 key | 无 | 通过 | 通过 |
 | rumanhua | 如漫画 | 2.4.1 | Junkrat9527/venera-sources | 与清单现有源重名或属于已合并的 key | 无 | 通过 | 通过 |
 | rumanhua | 如漫画 | 2.4.2 | LX7kM9/venera-configs | 与清单现有源重名或属于已合并的 key | 无 | 通过 | 通过 |
 | rumanhua_com | 如漫画 | 2.1.2 | Ra1nbo-w/mhy-v | 与清单现有源重名或属于已合并的 key | 无 | 通过 | 通过 |
@@ -438,6 +437,7 @@
 | picacg | Picacg | 1.0.7 | Magentadots/venera-configs | 自动收录通道，两端试跑未全部通过 | 无 | 断在 search.load：需要登录：Not logged in | 断在 search.load：需要登录：Not logged in |
 | pixiv | Pixiv | 1.9.6 | LX7kM9/venera-configs | 自动收录通道，两端试跑未全部通过 | 无 | 断在 search.loadNext：需要登录：Login expired | 断在 search.loadNext：需要登录：Login expired |
 | pixiv_token | Pixiv | 0.3.35 | gallhall/venerav-configs | 与清单现有源重名或属于已合并的 key | 无 | 断在 search.load：源配置错误：Not logged in: refresh_token is empty | 断在 source.load：源加载或版本不兼容：minAppVersion 2.0.0 is required |
+| private_haokantxt | 好看漫画 | 1.0.0 | Taototo/venera-comic-sources | 与清单现有源重名或属于已合并的 key | 无 | 断在 search.load：反爬拦截：Cloudflare challenge requires browser verification | 断在 search.load：反爬拦截：Cloudflare challenge requires browser verification |
 | private_hmanwu | 韩漫屋（18+） | 1.1.2 | Taototo/venera-comic-sources | 新 key 涉及凭据能力：account、authorization、login、password | 无 | 断在 search.load：DNS 错误：网络请求失败 | 断在 search.load：DNS 错误：网络请求失败 |
 | project_gutenberg | Project Gutenberg | 5.0.0 | LX7kM9/venera-configs | 自动收录通道，两端试跑未全部通过 | cdn.jsdelivr.net、gutenberg.org、www.gutenberg.org、www.w3.org | 断在 search.load：HTTP 错误：HTTP 503 | 断在 search.load：HTTP 错误：HTTP 503 |
 | pufeimh | 扑飞漫画 | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 自动收录通道，两端试跑未全部通过 | cdn.jsdelivr.net、m.pufei.cc | 断在 search.load：返回结构或样本不满足契约：当前关键词或列表为空，需复核样本或解析规则 | 断在 search.load：返回结构或样本不满足契约：当前关键词或列表为空，需复核样本或解析规则 |
@@ -497,11 +497,11 @@
 | trendszine | 风流杂志 | 1.1.0 | meaninglesslyy/venera-config | 自动收录通道，两端试跑未全部通过 | cdn.jsdelivr.net、trendszine.com | 断在 search.load：反爬拦截：Cloudflare challenge requires browser verification | 断在 search.load：反爬拦截：Cloudflare challenge requires browser verification |
 | ttkmh | 天天看漫画 | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 自动收录通道，两端试跑未全部通过 | cdn.jsdelivr.net、www.ttkmh.com | 断在 search.load：反爬拦截：Cloudflare challenge requires browser verification | 断在 search.load：反爬拦截：Cloudflare challenge requires browser verification |
 | u17 | 有妖气 | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 自动收录通道，两端试跑未全部通过 | cdn.jsdelivr.net、u17.com | 断在 search.load：DNS 错误：网络请求失败 | 断在 search.load：DNS 错误：网络请求失败 |
-| update_notice | 源更新提醒 | 1.0.9 | LX7kM9/venera-configs | 自动收录通道，两端试跑未全部通过 | cdn.jsdelivr.net、ghfast.top、raw.githubusercontent.com | 断在 search.load：返回结构或样本不满足契约：当前关键词或列表为空，需复核样本或解析规则 | 断在 search.load：返回结构或样本不满足契约：当前关键词或列表为空，需复核样本或解析规则 |
+| update_notice | 源更新提醒 | 1.1.0 | LX7kM9/venera-configs | 自动收录通道，两端试跑未全部通过 | cdn.jsdelivr.net、ghfast.top、raw.githubusercontent.com | 断在 search.load：返回结构或样本不满足契约：当前关键词或列表为空，需复核样本或解析规则 | 断在 search.load：返回结构或样本不满足契约：当前关键词或列表为空，需复核样本或解析规则 |
 | venera_diag | 诊断与日志上传 | 2.1.2 | token1008/venera-cn-64bit | 新 key 涉及凭据能力：authorization、cookie | 无 | 断在 comic.loadInfo：返回结构或样本不满足契约：详情没有返回章节 | 断在 comic.loadInfo：返回结构或样本不满足契约：详情没有返回章节 |
 | vomic | vomic | 1.2.0 | 137syh/venera-syh | 版本 1.2.0 未严格高于清单现有版本 1.2.1 | 无 | 断在 comic.loadEp：需要登录：vomic漫需要登录后才能阅读：请在 [漫画源] -> [vomic漫] -> [登录] 中使用邮箱账号登录 | 断在 comic.loadEp：需要登录：vomic漫需要登录后才能阅读：请在 [漫画源] -> [vomic漫] -> [登录] 中使用邮箱账号登录 |
 | vomic | vomic | 1.2.2 | LX7kM9/venera-configs | 新增主机名：cdn.jsdelivr.net | cdn.jsdelivr.net | 断在 comic.loadEp：需要登录：vomic漫需要登录后才能阅读：请在 [漫画源] -> [vomic漫] -> [登录] 中使用邮箱账号登录 | 断在 comic.loadEp：需要登录：vomic漫需要登录后才能阅读：请在 [漫画源] -> [vomic漫] -> [登录] 中使用邮箱账号登录 |
-| wenku8 | 轻小说文库 | 2.3.1 | LX7kM9/venera-configs | 新 key 涉及凭据能力：account、deletecookies、getcookies、login、login_page、loginkeep、password | 无 | 断在 search.load：需要登录：该页面需要登录轻小说文库账号（站点把首页、列表、排行、搜索都锁在登录后），请先在源设置里登录。 | 断在 search.load：需要登录：该页面需要登录轻小说文库账号（站点把首页、列表、排行、搜索都锁在登录后），请先在源设置里登录。 |
+| wenku8 | 轻小说文库 | 2.4.1 | LX7kM9/venera-configs | 新 key 涉及凭据能力：account、deletecookies、getcookies、login、login_page、loginkeep、password | 无 | 断在 search.load：需要登录：该页面需要登录轻小说文库账号（站点把首页、列表、排行、搜索都锁在登录后），请先在源设置里登录。 | 断在 search.load：需要登录：该页面需要登录轻小说文库账号（站点把首页、列表、排行、搜索都锁在登录后），请先在源设置里登录。 |
 | wmanhua | W漫画 | 1.0.2 | Junkrat9527/venera-sources | 新增主机名：cdn.jsdelivr.net | cdn.jsdelivr.net | 断在 search.load：需要登录：当前关键词或列表为空，需复核样本或解析规则 | 断在 search.load：需要登录：当前关键词或列表为空，需复核样本或解析规则 |
 | wmanhua | W漫画 | 1.0.3 | coldnighten/venera-configs | 新增主机名：cdn.jsdelivr.net | cdn.jsdelivr.net | 断在 search.load：请求超时：网络请求超时 | 断在 search.load：需要登录：当前关键词或列表为空，需复核样本或解析规则 |
 | x_30_465fc5 | x漫画 | 0.2.0 | KadishJoey/venera-json | 与清单现有源重名或属于已合并的 key | 无 | 断在 comic.loadInfo：HTTP 错误：HTTP 404 | 断在 comic.loadInfo：HTTP 错误：HTTP 404 |
@@ -535,7 +535,7 @@
 | zaimanhua | 再漫画 | 1.0.3 | Magentadots/venera-configs | 同 key 同版本有多个不同构建，需人工选择 | 无 | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 |
 | zaimanhua | 再漫画 | 1.2.6 | lldaydayhappy/venera-sources | 新增主机名：raw.githubusercontent.com、www.zaimanhua.com、zaimanhua.com | raw.githubusercontent.com、www.zaimanhua.com、zaimanhua.com | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 |
 | zaimanhua | 再漫画 | 1.2.6 | LX7kM9/venera-configs | 新增主机名：www.zaimanhua.com、zaimanhua.com | www.zaimanhua.com、zaimanhua.com | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 |
-| zaimanhua | 再漫画 | 1.3.2 | LX7kM9/venera-configs | 新增主机名：m.zaimanhua.com、www.zaimanhua.com、zaimanhua.com | m.zaimanhua.com、www.zaimanhua.com、zaimanhua.com | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 |
+| zaimanhua | 再漫画 | 1.3.3 | LX7kM9/venera-configs | 新增主机名：m.zaimanhua.com、www.zaimanhua.com、zaimanhua.com | m.zaimanhua.com、www.zaimanhua.com、zaimanhua.com | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 |
 | zerobyw33 | zero搬运网 | 1.0.3 | maplessovo/venera-configs | 版本 1.0.3 未严格高于清单现有版本 1.2.0 | 无 | 断在 source.load：源加载或版本不兼容：Native source is unavailable during account configuration parsing | 断在 source.load：源加载或版本不兼容：Native source is unavailable during account configuration parsing |
 | zymk | 知音漫客 | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 版本 1.0.0 未严格高于清单现有版本 1.0.0 | 无 | 断在 search.load：HTTP 错误：搜索失败: 404 | 断在 search.load：HTTP 错误：搜索失败: 404 |
 
