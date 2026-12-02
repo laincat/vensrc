@@ -783,34 +783,6 @@
       "settings": {}
     },
     {
-      "url": "https://raw.githubusercontent.com/handahao666-boop/venera_comic_source/3349bdd9cb92554826c179e70216eb7f46660d4b/comick.js",
-      "key": "comick",
-      "name": "comick",
-      "version": "1.2.0",
-      "minAppVersion": "1.4.0",
-      "repository": "handahao666-boop/venera_comic_source",
-      "fileName": "comick.js",
-      "sample": {
-        "comicId": "executioner//Executioner",
-        "epId": "lSjfCBXU//chapter//1//en",
-        "keyword": "火影"
-      },
-      "officialKey": true,
-      "priority": 20,
-      "trackedBy": [
-        "handahao666-boop/venera_comic_source",
-        "hea784/venera-configs"
-      ],
-      "id": "8e775b2381419d6cc8f912abb11158ee8ab5fb216b68441c6ea18e7bab135562",
-      "sha256": "8e775b2381419d6cc8f912abb11158ee8ab5fb216b68441c6ea18e7bab135562",
-      "runtimeProfile": "venerax",
-      "verifyProfiles": [
-        "venera-next"
-      ],
-      "settings": {},
-      "rollbackFor": "510fbc210f12ab0260d26b4b708c8d23582e11c68fad4d5f7a0aac820bc7d236"
-    },
-    {
       "url": "https://raw.githubusercontent.com/venera-app/venera-configs/a04e05591f7832f7166d6660546613c114d6738a/copy_manga_multi_accounts.js",
       "key": "copy_manga_multi_accounts",
       "name": "拷贝漫画(多账号)",
@@ -2034,33 +2006,6 @@
         "venera-next"
       ],
       "settings": {}
-    },
-    {
-      "url": "https://raw.githubusercontent.com/venera-app/venera-configs/a04e05591f7832f7166d6660546613c114d6738a/lanraragi.js",
-      "key": "lanraragi",
-      "name": "Lanraragi",
-      "version": "1.2.0",
-      "minAppVersion": "1.4.0",
-      "repository": "venera-app/venera-configs",
-      "fileName": "lanraragi.js",
-      "sample": {
-        "comicId": "e4c422fd10943dc169e3489a38cdbf57101a5f7e",
-        "epId": "e4c422fd10943dc169e3489a38cdbf57101a5f7e",
-        "keyword": "火影"
-      },
-      "officialKey": true,
-      "priority": 10,
-      "trackedBy": [
-        "hea784/venera-configs"
-      ],
-      "id": "b2bc20d13979a40bb5973ac56c6fcdaccc096bd95adcafc8e2317c9eda44e130",
-      "sha256": "b2bc20d13979a40bb5973ac56c6fcdaccc096bd95adcafc8e2317c9eda44e130",
-      "runtimeProfile": "venerax",
-      "verifyProfiles": [
-        "venera-next"
-      ],
-      "settings": {},
-      "rollbackFor": "1f73ebb4f6514ecaa3b5abdeec16975897774bd84ad36d28b3e0d043f7d3e7e6"
     },
     {
       "url": "https://raw.githubusercontent.com/wuliaoe/venera-extra-sources/40b844256c1f7e2e66192613b9a2157e487f4b77/17te.js",
@@ -5605,7 +5550,8 @@
         "replaces": "8e775b2381419d6cc8f912abb11158ee8ab5fb216b68441c6ea18e7bab135562",
         "replacesVersion": "1.2.0",
         "runUrl": "https://github.com/laincat/vensrc/actions/runs/45021484138",
-        "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda"
+        "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
+        "stableAt": "2026-12-02T08:53:02.966145+00:00"
       }
     },
     {
@@ -5674,7 +5620,8 @@
         "replaces": "b2bc20d13979a40bb5973ac56c6fcdaccc096bd95adcafc8e2317c9eda44e130",
         "replacesVersion": "1.2.0",
         "runUrl": "https://github.com/laincat/vensrc/actions/runs/45021484138",
-        "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda"
+        "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
+        "stableAt": "2026-12-02T08:53:02.966145+00:00"
       }
     },
     {
@@ -6534,6 +6481,42 @@
         "replaces": null,
         "replacesVersion": null,
         "runUrl": "https://github.com/laincat/vensrc/actions/runs/46095455737",
+        "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda"
+      }
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Taototo/venera-comic-sources/09612b3dc074f65b0470d9e9db992e431f317858/sources/private/rungesc.js",
+      "key": "private_rungesc",
+      "name": "香香漫画（18+）",
+      "version": "1.0.0",
+      "minAppVersion": "1.0.0",
+      "repository": "Taototo/venera-comic-sources",
+      "fileName": "rungesc.js",
+      "sample": {
+        "keyword": "火影",
+        "comicId": "/comic/28957",
+        "epId": "/chapter/830139"
+      },
+      "officialKey": false,
+      "priority": 0,
+      "trackedBy": [
+        "Taototo/venera-comic-sources"
+      ],
+      "id": "299b7326c6974c32f29b80f91ebc3f7219b1ff8a48ddbce746f78bc090641cba",
+      "sha256": "299b7326c6974c32f29b80f91ebc3f7219b1ff8a48ddbce746f78bc090641cba",
+      "runtimeProfile": "venerax",
+      "verifyProfiles": [
+        "venera-next"
+      ],
+      "settings": {},
+      "readingSites": [
+        "rungesc.com"
+      ],
+      "autoIncluded": {
+        "at": "2026-12-02T08:53:02.966145+00:00",
+        "replaces": null,
+        "replacesVersion": null,
+        "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
         "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda"
       }
     }
