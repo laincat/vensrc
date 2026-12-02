@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-01T11:03:55.618094+00:00",
+  "checkedAt": "2026-12-02T09:17:05.795823+00:00",
   "cli": {
     "repository": "Gandum2077/venera-patrol-cli",
     "commit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
     "version": "1.0.0",
     "packageLockSha256": "7ea394a32e59776dfb39647d0434c106283ae3f275e7329b694f660b771974de",
-    "checkedAt": "2026-12-01T10:46:36.595787+00:00",
+    "checkedAt": "2026-12-02T08:53:50.603590+00:00",
     "patches": [
       {
         "file": "patches/venera-patrol-cli-maxpage-null.patch",
@@ -51,9 +51,9 @@
     },
     "image": "venera-patrol:dd6ded39844e56902d3880b1fc1c201a6d1d1fda-p15078f08",
     "nodeVersion": "v22.23.5",
-    "imageId": "sha256:934c80ffd75b309ac23b3329e71310e8a92743c6381245bb5551bbbecc50eaa6"
+    "imageId": "sha256:38c1753e79751bc7448b8ceb668a0e018cd1e425ba894d773b27422240f135ab"
   },
-  "catalogSha256": "6d3faf38f46774a7b221951ff6f9ad2cb6da4424e1b2f407c81240e4d9ac342a",
+  "catalogSha256": "607cbef5c97fe56bbd31d6c537220cea6128cca99e82b74ac362b0c72d6abb56",
   "rows": [
     {
       "id": "ba1520f9cad1d0d960d8c0d5520c5db02d874e809e1e59c7fe41f43c474c7ccf",
@@ -258,10 +258,6 @@
         },
         {
           "stage": "image.download",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "thumbnail.download",
           "category": "anti_bot"
         }
       ]
@@ -660,6 +656,25 @@
       ]
     },
     {
+      "id": "a0fc9199723dba45be5c9adae42b6ccbaf66b2a096c085f4bec15469fcf4c3e0",
+      "key": "fourkhd",
+      "name": "4KHD",
+      "repository": "meaninglesslyy/venera-config",
+      "version": "2.0.7",
+      "runtimeProfile": "venerax",
+      "corePassed": false,
+      "failures": [
+        {
+          "stage": "image.download",
+          "category": "rate_limited"
+        },
+        {
+          "stage": "thumbnail.download",
+          "category": "rate_limited"
+        }
+      ]
+    },
+    {
       "id": "d87412d3bf9dbb0d0775bcc03aab0ea216451bbbb896e611d7761f8cca396943",
       "key": "gmanhua_59_ee9658",
       "name": "GMANHUA",
@@ -1049,8 +1064,12 @@
       "repository": "coldnighten/venera-configs",
       "version": "1.0.1",
       "runtimeProfile": "venerax",
-      "corePassed": true,
+      "corePassed": false,
       "failures": [
+        {
+          "stage": "image.download",
+          "category": "auth_required"
+        },
         {
           "stage": "thumbnail.download",
           "category": "auth_required"
@@ -1101,31 +1120,7 @@
           "category": "auth_required"
         },
         {
-          "stage": "explore[30].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[31].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[32].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[33].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[34].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[35].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "comic.loadInfo",
+          "stage": "comic.loadEp",
           "category": "auth_required"
         }
       ]
@@ -1553,6 +1548,21 @@
       ]
     },
     {
+      "id": "85a5bd2ff028d2cc769294123025c1d5d20fd90caa8ef35379788e39943242fe",
+      "key": "photo_deck_aitoda",
+      "name": "Aitoda · Nao Kanzaki",
+      "repository": "tide23333-max/venera-photo-sources",
+      "version": "0.1.3",
+      "runtimeProfile": "venerax",
+      "corePassed": false,
+      "failures": [
+        {
+          "stage": "comic.loadInfo",
+          "category": "rate_limited"
+        }
+      ]
+    },
+    {
       "id": "aeac0db633a52a97a62c236adf9078897e2f23fb473dca410779a7ced8149004",
       "key": "pixiv",
       "name": "Pixiv",
@@ -1609,15 +1619,15 @@
       "corePassed": false,
       "failures": [
         {
-          "stage": "explore[3].load",
+          "stage": "explore[2].load",
+          "category": "auth_required"
+        },
+        {
+          "stage": "explore[6].load",
           "category": "auth_required"
         },
         {
           "stage": "explore[9].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[12].load",
           "category": "auth_required"
         }
       ]
@@ -1736,6 +1746,21 @@
         {
           "stage": "categoryComics.load",
           "category": "anti_bot"
+        }
+      ]
+    },
+    {
+      "id": "b9c3012e15005aa533062f45c0c553e32af0dfa71706df1b7a3f70b1abeb38a9",
+      "key": "vomic",
+      "name": "vomic",
+      "repository": "LX7kM9/venera-configs",
+      "version": "1.2.1",
+      "runtimeProfile": "venerax",
+      "corePassed": false,
+      "failures": [
+        {
+          "stage": "comic.loadEp",
+          "category": "auth_required"
         }
       ]
     },
@@ -2003,10 +2028,6 @@
         },
         {
           "stage": "image.download",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "thumbnail.download",
           "category": "anti_bot"
         }
       ]
@@ -2405,6 +2426,25 @@
       ]
     },
     {
+      "id": "a0fc9199723dba45be5c9adae42b6ccbaf66b2a096c085f4bec15469fcf4c3e0",
+      "key": "fourkhd",
+      "name": "4KHD",
+      "repository": "meaninglesslyy/venera-config",
+      "version": "2.0.7",
+      "runtimeProfile": "venera-next",
+      "corePassed": false,
+      "failures": [
+        {
+          "stage": "image.download",
+          "category": "rate_limited"
+        },
+        {
+          "stage": "thumbnail.download",
+          "category": "rate_limited"
+        }
+      ]
+    },
+    {
       "id": "d87412d3bf9dbb0d0775bcc03aab0ea216451bbbb896e611d7761f8cca396943",
       "key": "gmanhua_59_ee9658",
       "name": "GMANHUA",
@@ -2416,21 +2456,6 @@
         {
           "stage": "search.load",
           "category": "auth_required"
-        }
-      ]
-    },
-    {
-      "id": "a5044dc65e35ab1a3cc0a12e84be5427529f05d84e15b21763520f22eab90492",
-      "key": "gravuregalaxy",
-      "name": "GravureGalaxy",
-      "repository": "LX7kM9/venera-configs",
-      "version": "2.0.1",
-      "runtimeProfile": "venera-next",
-      "corePassed": true,
-      "failures": [
-        {
-          "stage": "search.load",
-          "category": "rate_limited"
         }
       ]
     },
@@ -2794,8 +2819,12 @@
       "repository": "coldnighten/venera-configs",
       "version": "1.0.1",
       "runtimeProfile": "venera-next",
-      "corePassed": true,
+      "corePassed": false,
       "failures": [
+        {
+          "stage": "image.download",
+          "category": "auth_required"
+        },
         {
           "stage": "thumbnail.download",
           "category": "auth_required"
@@ -2846,31 +2875,7 @@
           "category": "auth_required"
         },
         {
-          "stage": "explore[30].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[31].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[32].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[33].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[34].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[35].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "comic.loadInfo",
+          "stage": "comic.loadEp",
           "category": "auth_required"
         }
       ]
@@ -3369,19 +3374,7 @@
       "corePassed": false,
       "failures": [
         {
-          "stage": "explore[4].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[5].load",
-          "category": "auth_required"
-        },
-        {
           "stage": "explore[6].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[14].load",
           "category": "auth_required"
         }
       ]
@@ -3580,7 +3573,7 @@
       ]
     }
   ],
-  "patrolRunUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
+  "patrolRunUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
   "browser": [
     {
       "key": "bakamh",
@@ -3671,5 +3664,5 @@
     }
   ],
   "browserCliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
-  "diagnosticRunUrl": "https://github.com/laincat/vensrc/actions/runs/46632994539"
+  "diagnosticRunUrl": "https://github.com/laincat/vensrc/actions/runs/46849500893"
 }
