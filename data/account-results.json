@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-01T10:48:18.792344+00:00",
+  "checkedAt": "2026-12-02T08:55:30.479039+00:00",
   "cli": {
     "repository": "Gandum2077/venera-patrol-cli",
     "commit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
     "version": "1.0.0",
     "packageLockSha256": "7ea394a32e59776dfb39647d0434c106283ae3f275e7329b694f660b771974de",
-    "checkedAt": "2026-12-01T10:46:35.855099+00:00",
+    "checkedAt": "2026-12-02T08:53:53.811210+00:00",
     "patches": [
       {
         "file": "patches/venera-patrol-cli-maxpage-null.patch",
@@ -51,11 +51,11 @@
     },
     "image": "venera-patrol:dd6ded39844e56902d3880b1fc1c201a6d1d1fda-p15078f08",
     "nodeVersion": "v22.23.5",
-    "imageId": "sha256:601f5748cb865ddfd73d15de62d7ade80a916c415de70c35cbd63ea6de2bc798"
+    "imageId": "sha256:1e51f240c44096dd83c2c4d6a3c3956560bfd50ae90f0eeec6a77fba78c07000"
   },
-  "catalogSha256": "6d3faf38f46774a7b221951ff6f9ad2cb6da4424e1b2f407c81240e4d9ac342a",
+  "catalogSha256": "607cbef5c97fe56bbd31d6c537220cea6128cca99e82b74ac362b0c72d6abb56",
   "accountPlanSha256": "37615b7fd4bfe65a244648973a3a4da8a87b76f984db415e3850e46cf8aab547",
-  "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
+  "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
   "sites": [
     {
       "site": "漫画柜",
@@ -78,17 +78,17 @@
               {
                 "path": "runtime.load",
                 "status": "passed",
-                "durationMs": 203
+                "durationMs": 136
               },
               {
                 "path": "source.load",
                 "status": "passed",
-                "durationMs": 58
+                "durationMs": 43
               },
               {
                 "path": "configuration.apply",
                 "status": "passed",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "init",
@@ -103,7 +103,7 @@
               {
                 "path": "account.login",
                 "status": "passed",
-                "durationMs": 1115
+                "durationMs": 1361
               },
               {
                 "path": "category",
@@ -113,42 +113,37 @@
               {
                 "path": "search.load",
                 "status": "passed",
-                "durationMs": 645
+                "durationMs": 665
               },
               {
                 "path": "explore[0].load",
                 "status": "passed",
-                "durationMs": 329
+                "durationMs": 275
               },
               {
                 "path": "categoryComics.load",
                 "status": "passed",
-                "durationMs": 492
+                "durationMs": 515
               },
               {
                 "path": "favorites.loadComics",
                 "status": "passed",
-                "durationMs": 784
+                "durationMs": 759
               },
               {
                 "path": "comic.loadInfo",
                 "status": "passed",
-                "durationMs": 154
+                "durationMs": 604
               },
               {
                 "path": "comic.loadEp",
                 "status": "passed",
-                "durationMs": 947
+                "durationMs": 484
               },
               {
                 "path": "comic.loadComments",
                 "status": "passed",
-                "durationMs": 426
-              },
-              {
-                "path": "comic.onClickTag",
-                "status": "passed",
-                "durationMs": 1
+                "durationMs": 413
               },
               {
                 "path": "comic.onClickTag",
@@ -159,6 +154,11 @@
                 "path": "comic.onClickTag",
                 "status": "passed",
                 "durationMs": 1
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed",
+                "durationMs": 0
               },
               {
                 "path": "comic.onClickTag",
@@ -173,17 +173,17 @@
               {
                 "path": "comic.onImageLoad",
                 "status": "passed",
-                "durationMs": 0
+                "durationMs": 1
               },
               {
                 "path": "image.download",
                 "status": "passed",
-                "durationMs": 204
+                "durationMs": 119
               },
               {
                 "path": "image.decode",
                 "status": "passed",
-                "durationMs": 66
+                "durationMs": 45
               },
               {
                 "path": "comic.onThumbnailLoad",
@@ -193,12 +193,12 @@
               {
                 "path": "thumbnail.download",
                 "status": "passed",
-                "durationMs": 345
+                "durationMs": 181
               },
               {
                 "path": "thumbnail.decode",
                 "status": "passed",
-                "durationMs": 3
+                "durationMs": 2
               },
               {
                 "path": "account.logout",
@@ -237,12 +237,12 @@
               {
                 "path": "runtime.load",
                 "status": "passed",
-                "durationMs": 205
+                "durationMs": 131
               },
               {
                 "path": "source.load",
                 "status": "passed",
-                "durationMs": 48
+                "durationMs": 38
               },
               {
                 "path": "configuration.apply",
@@ -262,47 +262,52 @@
               {
                 "path": "account.login",
                 "status": "passed",
-                "durationMs": 931
+                "durationMs": 941
               },
               {
                 "path": "category",
                 "status": "passed",
-                "durationMs": 0
+                "durationMs": 1
               },
               {
                 "path": "search.load",
                 "status": "passed",
-                "durationMs": 642
+                "durationMs": 608
               },
               {
                 "path": "explore[0].load",
                 "status": "passed",
-                "durationMs": 342
+                "durationMs": 329
               },
               {
                 "path": "categoryComics.load",
                 "status": "passed",
-                "durationMs": 481
+                "durationMs": 515
               },
               {
                 "path": "favorites.loadComics",
                 "status": "passed",
-                "durationMs": 771
+                "durationMs": 747
               },
               {
                 "path": "comic.loadInfo",
                 "status": "passed",
-                "durationMs": 154
+                "durationMs": 138
               },
               {
                 "path": "comic.loadEp",
                 "status": "passed",
-                "durationMs": 635
+                "durationMs": 640
               },
               {
                 "path": "comic.loadComments",
                 "status": "passed",
-                "durationMs": 427
+                "durationMs": 475
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed",
+                "durationMs": 0
               },
               {
                 "path": "comic.onClickTag",
@@ -318,11 +323,6 @@
                 "path": "comic.onClickTag",
                 "status": "passed",
                 "durationMs": 1
-              },
-              {
-                "path": "comic.onClickTag",
-                "status": "passed",
-                "durationMs": 0
               },
               {
                 "path": "comic.onClickTag",
@@ -337,12 +337,12 @@
               {
                 "path": "image.download",
                 "status": "passed",
-                "durationMs": 180
+                "durationMs": 136
               },
               {
                 "path": "image.decode",
                 "status": "passed",
-                "durationMs": 65
+                "durationMs": 46
               },
               {
                 "path": "comic.onThumbnailLoad",
@@ -352,12 +352,12 @@
               {
                 "path": "thumbnail.download",
                 "status": "passed",
-                "durationMs": 103
+                "durationMs": 147
               },
               {
                 "path": "thumbnail.decode",
                 "status": "passed",
-                "durationMs": 3
+                "durationMs": 2
               },
               {
                 "path": "account.logout",
@@ -369,7 +369,7 @@
                 "path": "favorites.addOrDelFavorite",
                 "status": "skipped",
                 "category": "mutation_disabled",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "comic.sendComment",
@@ -420,12 +420,12 @@
               {
                 "path": "runtime.load",
                 "status": "passed",
-                "durationMs": 200
+                "durationMs": 134
               },
               {
                 "path": "source.load",
                 "status": "passed",
-                "durationMs": 33
+                "durationMs": 23
               },
               {
                 "path": "configuration.apply",
@@ -435,12 +435,12 @@
               {
                 "path": "init",
                 "status": "passed",
-                "durationMs": 460
+                "durationMs": 403
               },
               {
                 "path": "configuration.capabilities",
                 "status": "passed",
-                "durationMs": 0
+                "durationMs": 1
               },
               {
                 "path": "account.loginWithCookies.validate",
@@ -458,12 +458,12 @@
                 "path": "account.loginWithWebview.onLoginSuccess",
                 "status": "skipped",
                 "category": "dependency_failed",
-                "durationMs": 0
+                "durationMs": 1
               },
               {
                 "path": "category",
                 "status": "passed",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "settings",
@@ -473,28 +473,28 @@
               {
                 "path": "search.load",
                 "status": "passed",
-                "durationMs": 645
+                "durationMs": 519
               },
               {
                 "path": "explore[0].load",
                 "status": "passed",
-                "durationMs": 212
+                "durationMs": 193
               },
               {
                 "path": "categoryComics.load",
                 "status": "passed",
-                "durationMs": 283
+                "durationMs": 290
               },
               {
                 "path": "categoryComics.ranking.load",
                 "status": "passed",
-                "durationMs": 324
+                "durationMs": 294
               },
               {
                 "path": "favorites.loadFolders",
                 "status": "skipped",
                 "category": "credentials_missing",
-                "durationMs": 0
+                "durationMs": 1
               },
               {
                 "path": "favorites.loadComics",
@@ -505,17 +505,17 @@
               {
                 "path": "comic.loadInfo",
                 "status": "passed",
-                "durationMs": 293
+                "durationMs": 310
               },
               {
                 "path": "comic.loadEp",
                 "status": "passed",
-                "durationMs": 266
+                "durationMs": 279
               },
               {
                 "path": "comic.loadThumbnails",
                 "status": "passed",
-                "durationMs": 300
+                "durationMs": 344
               },
               {
                 "path": "comic.onClickTag",
@@ -530,22 +530,22 @@
               {
                 "path": "image.download",
                 "status": "passed",
-                "durationMs": 238
+                "durationMs": 132
               },
               {
                 "path": "image.decode",
                 "status": "passed",
-                "durationMs": 309
+                "durationMs": 208
               },
               {
                 "path": "thumbnail.download",
                 "status": "passed",
-                "durationMs": 38
+                "durationMs": 79
               },
               {
                 "path": "thumbnail.decode",
                 "status": "passed",
-                "durationMs": 12
+                "durationMs": 9
               },
               {
                 "path": "account.logout",
@@ -587,7 +587,7 @@
                 "path": "settings.copyCookies.callback",
                 "status": "skipped",
                 "category": "mutation_disabled",
-                "durationMs": 0
+                "durationMs": 1
               },
               {
                 "path": "settings.importCookies.callback",
@@ -619,12 +619,12 @@
               {
                 "path": "runtime.load",
                 "status": "passed",
-                "durationMs": 203
+                "durationMs": 140
               },
               {
                 "path": "source.load",
                 "status": "passed",
-                "durationMs": 39
+                "durationMs": 25
               },
               {
                 "path": "configuration.apply",
@@ -634,7 +634,7 @@
               {
                 "path": "init",
                 "status": "passed",
-                "durationMs": 436
+                "durationMs": 380
               },
               {
                 "path": "configuration.capabilities",
@@ -667,33 +667,33 @@
               {
                 "path": "settings",
                 "status": "passed",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "search.load",
                 "status": "passed",
-                "durationMs": 721
+                "durationMs": 551
               },
               {
                 "path": "explore[0].load",
                 "status": "passed",
-                "durationMs": 224
+                "durationMs": 229
               },
               {
                 "path": "categoryComics.load",
                 "status": "passed",
-                "durationMs": 277
+                "durationMs": 297
               },
               {
                 "path": "categoryComics.ranking.load",
                 "status": "passed",
-                "durationMs": 334
+                "durationMs": 265
               },
               {
                 "path": "favorites.loadFolders",
                 "status": "skipped",
                 "category": "credentials_missing",
-                "durationMs": 0
+                "durationMs": 1
               },
               {
                 "path": "favorites.loadComics",
@@ -704,22 +704,17 @@
               {
                 "path": "comic.loadInfo",
                 "status": "passed",
-                "durationMs": 253
+                "durationMs": 282
               },
               {
                 "path": "comic.loadEp",
                 "status": "passed",
-                "durationMs": 287
+                "durationMs": 282
               },
               {
                 "path": "comic.loadThumbnails",
                 "status": "passed",
-                "durationMs": 325
-              },
-              {
-                "path": "comic.onClickTag",
-                "status": "passed",
-                "durationMs": 0
+                "durationMs": 324
               },
               {
                 "path": "comic.onClickTag",
@@ -727,24 +722,29 @@
                 "durationMs": 1
               },
               {
+                "path": "comic.onClickTag",
+                "status": "passed",
+                "durationMs": 0
+              },
+              {
                 "path": "image.download",
                 "status": "passed",
-                "durationMs": 254
+                "durationMs": 158
               },
               {
                 "path": "image.decode",
                 "status": "passed",
-                "durationMs": 316
+                "durationMs": 206
               },
               {
                 "path": "thumbnail.download",
                 "status": "passed",
-                "durationMs": 196
+                "durationMs": 78
               },
               {
                 "path": "thumbnail.decode",
                 "status": "passed",
-                "durationMs": 13
+                "durationMs": 9
               },
               {
                 "path": "account.logout",
@@ -792,7 +792,7 @@
                 "path": "settings.importCookies.callback",
                 "status": "skipped",
                 "category": "mutation_disabled",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "settings.loginStatus.callback",
@@ -826,17 +826,17 @@
               {
                 "path": "runtime.load",
                 "status": "passed",
-                "durationMs": 202
+                "durationMs": 132
               },
               {
                 "path": "source.load",
                 "status": "passed",
-                "durationMs": 39
+                "durationMs": 22
               },
               {
                 "path": "configuration.apply",
                 "status": "passed",
-                "durationMs": 30
+                "durationMs": 16
               },
               {
                 "path": "init",
@@ -851,7 +851,7 @@
               {
                 "path": "account.login",
                 "status": "passed",
-                "durationMs": 227
+                "durationMs": 190
               },
               {
                 "path": "category",
@@ -866,60 +866,60 @@
               {
                 "path": "search.load",
                 "status": "passed",
-                "durationMs": 487
+                "durationMs": 506
               },
               {
                 "path": "explore[0].load",
                 "status": "passed",
-                "durationMs": 296
+                "durationMs": 312
               },
               {
                 "path": "categoryComics.optionLoader",
                 "status": "passed",
-                "durationMs": 241
+                "durationMs": 247
               },
               {
                 "path": "categoryComics.load",
                 "status": "passed",
-                "durationMs": 3299
+                "durationMs": 3301
               },
               {
                 "path": "categoryComics.ranking.load",
                 "status": "passed",
-                "durationMs": 633
+                "durationMs": 607
               },
               {
                 "path": "favorites.loadFolders",
                 "status": "failed",
                 "category": "auth_required",
-                "durationMs": 569
+                "durationMs": 571
               },
               {
                 "path": "favorites.loadComics",
                 "status": "skipped",
                 "category": "missing_input",
-                "durationMs": 0
+                "durationMs": 1
               },
               {
                 "path": "comic.loadInfo",
                 "status": "passed",
-                "durationMs": 291
+                "durationMs": 357
               },
               {
                 "path": "comic.loadEp",
                 "status": "failed",
                 "category": "contract_violation",
-                "durationMs": 300
+                "durationMs": 253
               },
               {
                 "path": "comic.loadComments",
                 "status": "passed",
-                "durationMs": 309
+                "durationMs": 322
               },
               {
                 "path": "comic.loadChapterComments",
                 "status": "passed",
-                "durationMs": 321
+                "durationMs": 287
               },
               {
                 "path": "comic.onClickTag",
@@ -939,7 +939,7 @@
               {
                 "path": "comic.onClickTag",
                 "status": "passed",
-                "durationMs": 0
+                "durationMs": 1
               },
               {
                 "path": "comic.onClickTag",
@@ -965,18 +965,18 @@
               {
                 "path": "thumbnail.download",
                 "status": "passed",
-                "durationMs": 348
+                "durationMs": 330
               },
               {
                 "path": "thumbnail.decode",
                 "status": "passed",
-                "durationMs": 38
+                "durationMs": 24
               },
               {
                 "path": "account.logout",
                 "status": "skipped",
                 "category": "mutation_disabled",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "favorites.addOrDelFavorite",
@@ -1006,7 +1006,7 @@
                 "path": "comic._makeImageRetry",
                 "status": "skipped",
                 "category": "missing_input",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "comic.likeComic",
@@ -1048,7 +1048,7 @@
                 "path": "settings.dailyCheckIn.callback",
                 "status": "skipped",
                 "category": "mutation_disabled",
-                "durationMs": 0
+                "durationMs": 1
               }
             ]
           }
@@ -1069,17 +1069,17 @@
               {
                 "path": "runtime.load",
                 "status": "passed",
-                "durationMs": 201
+                "durationMs": 136
               },
               {
                 "path": "source.load",
                 "status": "passed",
-                "durationMs": 32
+                "durationMs": 29
               },
               {
                 "path": "configuration.apply",
                 "status": "passed",
-                "durationMs": 31
+                "durationMs": 19
               },
               {
                 "path": "init",
@@ -1094,7 +1094,7 @@
               {
                 "path": "account.login",
                 "status": "passed",
-                "durationMs": 258
+                "durationMs": 170
               },
               {
                 "path": "category",
@@ -1109,33 +1109,33 @@
               {
                 "path": "search.load",
                 "status": "passed",
-                "durationMs": 498
+                "durationMs": 548
               },
               {
                 "path": "explore[0].load",
                 "status": "passed",
-                "durationMs": 251
+                "durationMs": 272
               },
               {
                 "path": "categoryComics.optionLoader",
                 "status": "passed",
-                "durationMs": 293
+                "durationMs": 284
               },
               {
                 "path": "categoryComics.load",
                 "status": "passed",
-                "durationMs": 3244
+                "durationMs": 3273
               },
               {
                 "path": "categoryComics.ranking.load",
                 "status": "passed",
-                "durationMs": 634
+                "durationMs": 615
               },
               {
                 "path": "favorites.loadFolders",
                 "status": "failed",
                 "category": "auth_required",
-                "durationMs": 563
+                "durationMs": 572
               },
               {
                 "path": "favorites.loadComics",
@@ -1146,28 +1146,23 @@
               {
                 "path": "comic.loadInfo",
                 "status": "passed",
-                "durationMs": 319
+                "durationMs": 311
               },
               {
                 "path": "comic.loadEp",
                 "status": "failed",
                 "category": "contract_violation",
-                "durationMs": 283
+                "durationMs": 290
               },
               {
                 "path": "comic.loadComments",
                 "status": "passed",
-                "durationMs": 314
+                "durationMs": 317
               },
               {
                 "path": "comic.loadChapterComments",
                 "status": "passed",
-                "durationMs": 291
-              },
-              {
-                "path": "comic.onClickTag",
-                "status": "passed",
-                "durationMs": 1
+                "durationMs": 289
               },
               {
                 "path": "comic.onClickTag",
@@ -1177,7 +1172,7 @@
               {
                 "path": "comic.onClickTag",
                 "status": "passed",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "comic.onClickTag",
@@ -1187,7 +1182,12 @@
               {
                 "path": "comic.onClickTag",
                 "status": "passed",
-                "durationMs": 1
+                "durationMs": 0
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed",
+                "durationMs": 0
               },
               {
                 "path": "comic.idMatch",
@@ -1198,7 +1198,7 @@
                 "path": "image.download",
                 "status": "skipped",
                 "category": "dependency_failed",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "comic.onThumbnailLoad",
@@ -1208,12 +1208,12 @@
               {
                 "path": "thumbnail.download",
                 "status": "passed",
-                "durationMs": 352
+                "durationMs": 430
               },
               {
                 "path": "thumbnail.decode",
                 "status": "passed",
-                "durationMs": 36
+                "durationMs": 23
               },
               {
                 "path": "account.logout",
@@ -1231,7 +1231,7 @@
                 "path": "favorites.addFolder",
                 "status": "skipped",
                 "category": "mutation_disabled",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "favorites.deleteFolder",
@@ -1249,7 +1249,7 @@
                 "path": "comic._makeImageRetry",
                 "status": "skipped",
                 "category": "missing_input",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "comic.likeComic",
@@ -1319,27 +1319,27 @@
               {
                 "path": "runtime.load",
                 "status": "passed",
-                "durationMs": 202
+                "durationMs": 138
               },
               {
                 "path": "source.load",
                 "status": "passed",
-                "durationMs": 36
+                "durationMs": 19
               },
               {
                 "path": "configuration.apply",
                 "status": "passed",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "configuration.capabilities",
                 "status": "passed",
-                "durationMs": 0
+                "durationMs": 1
               },
               {
                 "path": "account.login",
                 "status": "passed",
-                "durationMs": 946
+                "durationMs": 1115
               },
               {
                 "path": "category",
@@ -1354,59 +1354,59 @@
               {
                 "path": "search.load",
                 "status": "passed",
-                "durationMs": 272
+                "durationMs": 291
               },
               {
                 "path": "explore[0].load",
                 "status": "failed",
                 "category": "config_error",
-                "durationMs": 117
+                "durationMs": 65
               },
               {
                 "path": "categoryComics.load",
                 "status": "passed",
-                "durationMs": 424
+                "durationMs": 489
               },
               {
                 "path": "favorites.loadComics",
                 "status": "passed",
-                "durationMs": 437
+                "durationMs": 1016
               },
               {
                 "path": "comic.loadInfo",
                 "status": "failed",
                 "category": "config_error",
-                "durationMs": 353
+                "durationMs": 388
               },
               {
                 "path": "comic.loadEp",
                 "status": "passed",
-                "durationMs": 1992
+                "durationMs": 1443
               },
               {
                 "path": "comic.onImageLoad",
                 "status": "passed",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "image.download",
                 "status": "passed",
-                "durationMs": 547
+                "durationMs": 391
               },
               {
                 "path": "image.decode",
                 "status": "passed",
-                "durationMs": 48
+                "durationMs": 34
               },
               {
                 "path": "thumbnail.download",
                 "status": "passed",
-                "durationMs": 276
+                "durationMs": 299
               },
               {
                 "path": "thumbnail.decode",
                 "status": "passed",
-                "durationMs": 4
+                "durationMs": 3
               },
               {
                 "path": "account.logout",
@@ -1418,7 +1418,7 @@
                 "path": "favorites.addOrDelFavorite",
                 "status": "skipped",
                 "category": "mutation_disabled",
-                "durationMs": 1
+                "durationMs": 0
               }
             ]
           }
@@ -1439,12 +1439,12 @@
               {
                 "path": "runtime.load",
                 "status": "passed",
-                "durationMs": 202
+                "durationMs": 136
               },
               {
                 "path": "source.load",
                 "status": "passed",
-                "durationMs": 26
+                "durationMs": 19
               },
               {
                 "path": "configuration.apply",
@@ -1459,7 +1459,7 @@
               {
                 "path": "account.login",
                 "status": "passed",
-                "durationMs": 880
+                "durationMs": 3899
               },
               {
                 "path": "category",
@@ -1474,34 +1474,34 @@
               {
                 "path": "search.load",
                 "status": "passed",
-                "durationMs": 76
+                "durationMs": 64
               },
               {
                 "path": "explore[0].load",
                 "status": "failed",
                 "category": "config_error",
-                "durationMs": 304
+                "durationMs": 299
               },
               {
                 "path": "categoryComics.load",
                 "status": "passed",
-                "durationMs": 235
+                "durationMs": 261
               },
               {
                 "path": "favorites.loadComics",
                 "status": "passed",
-                "durationMs": 322
+                "durationMs": 355
               },
               {
                 "path": "comic.loadInfo",
                 "status": "failed",
                 "category": "config_error",
-                "durationMs": 317
+                "durationMs": 263
               },
               {
                 "path": "comic.loadEp",
                 "status": "passed",
-                "durationMs": 2013
+                "durationMs": 4046
               },
               {
                 "path": "comic.onImageLoad",
@@ -1511,17 +1511,17 @@
               {
                 "path": "image.download",
                 "status": "passed",
-                "durationMs": 512
+                "durationMs": 374
               },
               {
                 "path": "image.decode",
                 "status": "passed",
-                "durationMs": 48
+                "durationMs": 33
               },
               {
                 "path": "thumbnail.download",
                 "status": "passed",
-                "durationMs": 32
+                "durationMs": 23
               },
               {
                 "path": "thumbnail.decode",
@@ -1538,7 +1538,7 @@
                 "path": "favorites.addOrDelFavorite",
                 "status": "skipped",
                 "category": "mutation_disabled",
-                "durationMs": 0
+                "durationMs": 1
               }
             ]
           }
@@ -1570,12 +1570,12 @@
               {
                 "path": "runtime.load",
                 "status": "passed",
-                "durationMs": 203
+                "durationMs": 139
               },
               {
                 "path": "source.load",
                 "status": "passed",
-                "durationMs": 31
+                "durationMs": 22
               },
               {
                 "path": "configuration.apply",
@@ -1585,12 +1585,12 @@
               {
                 "path": "configuration.capabilities",
                 "status": "passed",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "account.login",
                 "status": "passed",
-                "durationMs": 334
+                "durationMs": 362
               },
               {
                 "path": "category",
@@ -1605,12 +1605,12 @@
               {
                 "path": "search.load",
                 "status": "passed",
-                "durationMs": 255
+                "durationMs": 267
               },
               {
                 "path": "explore[0].load",
                 "status": "passed",
-                "durationMs": 335
+                "durationMs": 433
               },
               {
                 "path": "explore[1].load",
@@ -1620,52 +1620,52 @@
               {
                 "path": "explore[2].load",
                 "status": "passed",
-                "durationMs": 307
+                "durationMs": 319
               },
               {
                 "path": "explore[3].load",
                 "status": "passed",
-                "durationMs": 295
+                "durationMs": 297
               },
               {
                 "path": "explore[4].load",
                 "status": "passed",
-                "durationMs": 344
+                "durationMs": 316
               },
               {
                 "path": "categoryComics.load",
                 "status": "passed",
-                "durationMs": 232
+                "durationMs": 289
               },
               {
                 "path": "categoryComics.ranking.load",
                 "status": "passed",
-                "durationMs": 347
+                "durationMs": 343
               },
               {
                 "path": "favorites.loadComics",
                 "status": "passed",
-                "durationMs": 268
+                "durationMs": 250
               },
               {
                 "path": "comic.loadInfo",
                 "status": "passed",
-                "durationMs": 908
+                "durationMs": 904
               },
               {
                 "path": "comic.loadEp",
                 "status": "passed",
-                "durationMs": 1488
+                "durationMs": 1515
               },
               {
                 "path": "comic.loadComments",
                 "status": "passed",
-                "durationMs": 304
+                "durationMs": 315
               },
               {
                 "path": "comic.onClickTag",
                 "status": "passed",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "comic.onClickTag",
@@ -1680,17 +1680,17 @@
               {
                 "path": "comic.onImageLoad",
                 "status": "passed",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "image.download",
                 "status": "passed",
-                "durationMs": 190
+                "durationMs": 150
               },
               {
                 "path": "image.decode",
                 "status": "passed",
-                "durationMs": 75
+                "durationMs": 44
               },
               {
                 "path": "comic.onThumbnailLoad",
@@ -1700,7 +1700,7 @@
               {
                 "path": "thumbnail.download",
                 "status": "passed",
-                "durationMs": 221
+                "durationMs": 185
               },
               {
                 "path": "thumbnail.decode",
@@ -1723,7 +1723,7 @@
                 "path": "favorites.addOrDelFavorite",
                 "status": "skipped",
                 "category": "mutation_disabled",
-                "durationMs": 0
+                "durationMs": 1
               },
               {
                 "path": "comic.likeComic",
@@ -1760,17 +1760,17 @@
               {
                 "path": "runtime.load",
                 "status": "passed",
-                "durationMs": 205
+                "durationMs": 135
               },
               {
                 "path": "source.load",
                 "status": "passed",
-                "durationMs": 40
+                "durationMs": 23
               },
               {
                 "path": "configuration.apply",
                 "status": "passed",
-                "durationMs": 1
+                "durationMs": 2
               },
               {
                 "path": "configuration.capabilities",
@@ -1780,12 +1780,12 @@
               {
                 "path": "account.login",
                 "status": "passed",
-                "durationMs": 329
+                "durationMs": 779
               },
               {
                 "path": "category",
                 "status": "passed",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "settings",
@@ -1795,62 +1795,62 @@
               {
                 "path": "search.load",
                 "status": "passed",
-                "durationMs": 273
+                "durationMs": 331
               },
               {
                 "path": "explore[0].load",
                 "status": "passed",
-                "durationMs": 345
+                "durationMs": 380
               },
               {
                 "path": "explore[1].load",
                 "status": "passed",
-                "durationMs": 223
+                "durationMs": 262
               },
               {
                 "path": "explore[2].load",
                 "status": "passed",
-                "durationMs": 348
+                "durationMs": 308
               },
               {
                 "path": "explore[3].load",
                 "status": "passed",
-                "durationMs": 287
+                "durationMs": 309
               },
               {
                 "path": "explore[4].load",
                 "status": "passed",
-                "durationMs": 343
+                "durationMs": 302
               },
               {
                 "path": "categoryComics.load",
                 "status": "passed",
-                "durationMs": 246
+                "durationMs": 270
               },
               {
                 "path": "categoryComics.ranking.load",
                 "status": "passed",
-                "durationMs": 302
+                "durationMs": 375
               },
               {
                 "path": "favorites.loadComics",
                 "status": "passed",
-                "durationMs": 303
+                "durationMs": 376
               },
               {
                 "path": "comic.loadInfo",
                 "status": "passed",
-                "durationMs": 880
+                "durationMs": 847
               },
               {
                 "path": "comic.loadEp",
                 "status": "passed",
-                "durationMs": 1506
+                "durationMs": 1517
               },
               {
                 "path": "comic.loadComments",
                 "status": "passed",
-                "durationMs": 315
+                "durationMs": 321
               },
               {
                 "path": "comic.onClickTag",
@@ -1870,17 +1870,17 @@
               {
                 "path": "comic.onImageLoad",
                 "status": "passed",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "image.download",
                 "status": "passed",
-                "durationMs": 145
+                "durationMs": 105
               },
               {
                 "path": "image.decode",
                 "status": "passed",
-                "durationMs": 76
+                "durationMs": 56
               },
               {
                 "path": "comic.onThumbnailLoad",
@@ -1890,7 +1890,7 @@
               {
                 "path": "thumbnail.download",
                 "status": "passed",
-                "durationMs": 212
+                "durationMs": 196
               },
               {
                 "path": "thumbnail.decode",
@@ -1901,7 +1901,7 @@
                 "path": "account.reLogin",
                 "status": "skipped",
                 "category": "missing_input",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "account.logout",
@@ -1919,7 +1919,7 @@
                 "path": "comic.likeComic",
                 "status": "skipped",
                 "category": "mutation_disabled",
-                "durationMs": 0
+                "durationMs": 1
               },
               {
                 "path": "comic.sendComment",
@@ -1957,22 +1957,22 @@
               {
                 "path": "runtime.load",
                 "status": "passed",
-                "durationMs": 205
+                "durationMs": 131
               },
               {
                 "path": "source.load",
                 "status": "passed",
-                "durationMs": 52
+                "durationMs": 30
               },
               {
                 "path": "configuration.apply",
                 "status": "passed",
-                "durationMs": 25
+                "durationMs": 16
               },
               {
                 "path": "init",
                 "status": "passed",
-                "durationMs": 22
+                "durationMs": 16
               },
               {
                 "path": "configuration.capabilities",
@@ -1982,7 +1982,7 @@
               {
                 "path": "account.login",
                 "status": "passed",
-                "durationMs": 1673
+                "durationMs": 1676
               },
               {
                 "path": "category",
@@ -1998,47 +1998,58 @@
               {
                 "path": "search.load",
                 "status": "passed",
-                "durationMs": 274
+                "durationMs": 292
               },
               {
                 "path": "explore[0].load",
                 "status": "passed",
-                "durationMs": 283
+                "durationMs": 279
               },
               {
                 "path": "categoryComics.load",
                 "status": "passed",
-                "durationMs": 287
+                "durationMs": 359
               },
               {
                 "path": "favorites.loadFolders",
                 "status": "passed",
-                "durationMs": 330
+                "durationMs": 288
               },
               {
                 "path": "favorites.loadComics",
                 "status": "passed",
-                "durationMs": 847
+                "durationMs": 825
               },
               {
                 "path": "comic.loadInfo",
                 "status": "passed",
-                "durationMs": 848
+                "durationMs": 871
               },
               {
                 "path": "comic.loadEp",
                 "status": "passed",
-                "durationMs": 340
+                "durationMs": 390
               },
               {
                 "path": "comic.loadComments",
                 "status": "passed",
-                "durationMs": 293
+                "durationMs": 281
               },
               {
                 "path": "comic.loadChapterComments",
                 "status": "passed",
-                "durationMs": 460
+                "durationMs": 473
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed",
+                "durationMs": 1
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "failed",
+                "category": "config_error",
+                "durationMs": 0
               },
               {
                 "path": "comic.onClickTag",
@@ -2052,35 +2063,24 @@
                 "durationMs": 1
               },
               {
-                "path": "comic.onClickTag",
-                "status": "passed",
-                "durationMs": 0
-              },
-              {
-                "path": "comic.onClickTag",
-                "status": "failed",
-                "category": "config_error",
-                "durationMs": 0
-              },
-              {
                 "path": "image.download",
                 "status": "passed",
-                "durationMs": 109
+                "durationMs": 66
               },
               {
                 "path": "image.decode",
                 "status": "passed",
-                "durationMs": 91
+                "durationMs": 64
               },
               {
                 "path": "thumbnail.download",
                 "status": "passed",
-                "durationMs": 143
+                "durationMs": 213
               },
               {
                 "path": "thumbnail.decode",
                 "status": "passed",
-                "durationMs": 4
+                "durationMs": 3
               },
               {
                 "path": "account.logout",
@@ -2147,22 +2147,22 @@
               {
                 "path": "runtime.load",
                 "status": "passed",
-                "durationMs": 206
+                "durationMs": 132
               },
               {
                 "path": "source.load",
                 "status": "passed",
-                "durationMs": 50
+                "durationMs": 34
               },
               {
                 "path": "configuration.apply",
                 "status": "passed",
-                "durationMs": 32
+                "durationMs": 19
               },
               {
                 "path": "init",
                 "status": "passed",
-                "durationMs": 22
+                "durationMs": 21
               },
               {
                 "path": "configuration.capabilities",
@@ -2172,12 +2172,12 @@
               {
                 "path": "account.login",
                 "status": "passed",
-                "durationMs": 1676
+                "durationMs": 1640
               },
               {
                 "path": "category",
                 "status": "passed",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "settings",
@@ -2188,37 +2188,37 @@
               {
                 "path": "search.load",
                 "status": "passed",
-                "durationMs": 271
+                "durationMs": 284
               },
               {
                 "path": "explore[0].load",
                 "status": "passed",
-                "durationMs": 274
+                "durationMs": 615
               },
               {
                 "path": "categoryComics.load",
                 "status": "passed",
-                "durationMs": 298
+                "durationMs": 267
               },
               {
                 "path": "favorites.loadFolders",
                 "status": "passed",
-                "durationMs": 324
+                "durationMs": 321
               },
               {
                 "path": "favorites.loadComics",
                 "status": "passed",
-                "durationMs": 876
+                "durationMs": 838
               },
               {
                 "path": "comic.loadInfo",
                 "status": "passed",
-                "durationMs": 857
+                "durationMs": 869
               },
               {
                 "path": "comic.loadEp",
                 "status": "passed",
-                "durationMs": 322
+                "durationMs": 367
               },
               {
                 "path": "comic.loadComments",
@@ -2228,7 +2228,7 @@
               {
                 "path": "comic.loadChapterComments",
                 "status": "passed",
-                "durationMs": 486
+                "durationMs": 469
               },
               {
                 "path": "comic.onClickTag",
@@ -2239,7 +2239,7 @@
                 "path": "comic.onClickTag",
                 "status": "failed",
                 "category": "config_error",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "comic.onClickTag",
@@ -2255,22 +2255,22 @@
               {
                 "path": "image.download",
                 "status": "passed",
-                "durationMs": 117
+                "durationMs": 45
               },
               {
                 "path": "image.decode",
                 "status": "passed",
-                "durationMs": 88
+                "durationMs": 65
               },
               {
                 "path": "thumbnail.download",
                 "status": "passed",
-                "durationMs": 103
+                "durationMs": 210
               },
               {
                 "path": "thumbnail.decode",
                 "status": "passed",
-                "durationMs": 4
+                "durationMs": 2
               },
               {
                 "path": "account.logout",
@@ -2288,7 +2288,7 @@
                 "path": "comic.sendComment",
                 "status": "skipped",
                 "category": "mutation_disabled",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "comic.sendChapterComment",
@@ -2312,7 +2312,7 @@
                 "path": "settings.login_sub_accounts.callback",
                 "status": "skipped",
                 "category": "mutation_disabled",
-                "durationMs": 1
+                "durationMs": 0
               },
               {
                 "path": "settings.clear_sub_accounts.callback",

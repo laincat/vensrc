@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-01T10:48:03.583982+00:00",
+  "checkedAt": "2026-12-02T08:56:19.736126+00:00",
   "updates": [
     {
       "id": "fdab1f9f87c055e33fdf069a744ef1ed60c1f421c4c85806b5e69412be9a6ee3",
@@ -97,6 +97,45 @@
         "id": "5fc159d25409de31d43af7036b4aad36c4ae2229b423a49cef205fa8f3916eeb",
         "version": "1.1.3",
         "repository": "handahao666-boop/venera_comic_source"
+      },
+      "newHosts": [],
+      "trial": false
+    },
+    {
+      "id": "b2bc20d13979a40bb5973ac56c6fcdaccc096bd95adcafc8e2317c9eda44e130",
+      "key": "lanraragi",
+      "name": "Lanraragi",
+      "version": "1.2.0",
+      "fileName": "lanraragi.js",
+      "url": "https://raw.githubusercontent.com/zhimouzhou/venera-manga-sources/dbcf8be0dfc444d7df5548fc11fa9bde73aaf80b/sources/lanraragi.js",
+      "sha256": "b2bc20d13979a40bb5973ac56c6fcdaccc096bd95adcafc8e2317c9eda44e130",
+      "repository": "zhimouzhou/venera-manga-sources",
+      "minAppVersion": "1.4.0",
+      "sample": {
+        "comicId": "e4c422fd10943dc169e3489a38cdbf57101a5f7e",
+        "epId": "e4c422fd10943dc169e3489a38cdbf57101a5f7e",
+        "keyword": "火影"
+      },
+      "trackedBy": [
+        "Angus-fw/venera-configs",
+        "Junkrat9527/venera-sources",
+        "WEP-56/EZvenera-config",
+        "ZhiLin-Sam/venera-sources",
+        "fuluoydebende/venera-configs-fixed",
+        "gallhall/venerav-configs",
+        "huajiaoshu520/venera-cimoc",
+        "maplessovo/venera-configs",
+        "zhimouzhou/venera-manga-sources"
+      ],
+      "priority": 0,
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.2.0 未严格高于清单现有版本 1.2.1）",
+      "lane": "trial",
+      "reason": "version",
+      "detail": "版本 1.2.0 未严格高于清单现有版本 1.2.1",
+      "baseline": {
+        "id": "1f73ebb4f6514ecaa3b5abdeec16975897774bd84ad36d28b3e0d043f7d3e7e6",
+        "version": "1.2.1",
+        "repository": "Magentadots/venera-configs"
       },
       "newHosts": [],
       "trial": false
@@ -602,7 +641,7 @@
         "repository": "handahao666-boop/venera_comic_source"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "3745f74ccfa8b3b00b5199f2f3946f954bc94e02b9d0e80438e087053215b7e4",
@@ -1329,7 +1368,7 @@
         "repository": "LX7kM9/venera-configs"
       },
       "newHosts": [],
-      "trial": true
+      "trial": false
     },
     {
       "id": "51450326c6bff18d8fde7744aff9d822e2341908c4863fd7c48af28ce42f9ac7",
@@ -1389,7 +1428,7 @@
         "raw.githubusercontent.com",
         "www.311s.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "f35000f0f4b331017dfbf9f9041eaebdc4061d9a8dd23937c7714302c8a4524a",
@@ -1418,7 +1457,7 @@
         "raw.githubusercontent.com",
         "www.mhua5.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "98a3f42e0108cf9921ea35c11d7a607c0f504a532cf9c0298b5802b36829f084",
@@ -1548,7 +1587,7 @@
         "m.2024manga.com",
         "raw.githubusercontent.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "139f25c4afc5516a2eb359c4e82fb5d0081302f4001b531306f8594fab1cd02e",
@@ -1577,7 +1616,7 @@
         "github.com",
         "raw.githubusercontent.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "dd1acef0061d04bd134e21bdcb37d250407a362358e0feb27b917ca116bd3597",
@@ -1631,7 +1670,7 @@
         "raw.githubusercontent.com",
         "www.favcomic.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "38eb4053fc3342a4872b30371d7f28966cdd422ffd9e14828eab92b74143768e",
@@ -1688,12 +1727,251 @@
       "trial": false
     },
     {
+      "id": "588a14db18b9c8126e6a3b4864c3f2a374fea686cf3de7bb0d1c4a9d9dd34053",
+      "key": "ehentai",
+      "name": "ehentai",
+      "version": "1.2.1",
+      "fileName": "ehentai.js",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/ehentai.js",
+      "sha256": "588a14db18b9c8126e6a3b4864c3f2a374fea686cf3de7bb0d1c4a9d9dd34053",
+      "repository": "hea784/venera-configs",
+      "minAppVersion": "1.5.3",
+      "sample": {
+        "comicId": "https://e-hentai.org/g/4127683/14cef22186/",
+        "keyword": "海贼王"
+      },
+      "trackedBy": [
+        "hea784/venera-configs"
+      ],
+      "priority": 20,
+      "state": "发现阶段只读取文本，未加载、未执行；通道：自动收录（1.2.0 → 1.2.1，未新增主机名）",
+      "lane": "auto",
+      "reason": "auto",
+      "detail": "1.2.0 → 1.2.1，未新增主机名",
+      "baseline": {
+        "id": "ef15f80d8090cb9ec1fcb18b502017a47694484e81d51c85e6b06ea162c58e4a",
+        "version": "1.2.0",
+        "repository": "venera-app/venera-configs"
+      },
+      "newHosts": [],
+      "trial": true
+    },
+    {
+      "id": "17feac517145ec2b6b46db2026b8dea1bf4578ce1b66ac12ebce36a1046d6588",
+      "key": "ikmmh",
+      "name": "爱看漫",
+      "version": "1.0.7",
+      "fileName": "ikmmh.js",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/ikmmh.js",
+      "sha256": "17feac517145ec2b6b46db2026b8dea1bf4578ce1b66ac12ebce36a1046d6588",
+      "repository": "hea784/venera-configs",
+      "minAppVersion": "1.0.0",
+      "sample": {
+        "keyword": "火影"
+      },
+      "trackedBy": [
+        "hea784/venera-configs"
+      ],
+      "priority": 20,
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（同 key 有更高版本的候选 3.0.2）",
+      "lane": "trial",
+      "reason": "superseded",
+      "detail": "同 key 有更高版本的候选 3.0.2",
+      "baseline": {
+        "id": "a5382a807db16123c5dec210552ab3abde1f842fb4ac2027813773d62c53dd7a",
+        "version": "1.0.6",
+        "repository": "venera-app/venera-configs"
+      },
+      "newHosts": [],
+      "trial": false
+    },
+    {
+      "id": "8ba27a5dee5e7f62c10f73144c1de0ee210d1d244e6e4dbaaf7b5e03fe1de875",
+      "key": "hitomi",
+      "name": "hitomi.la",
+      "version": "1.1.3",
+      "fileName": "hitomi.js",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/hitomi.js",
+      "sha256": "8ba27a5dee5e7f62c10f73144c1de0ee210d1d244e6e4dbaaf7b5e03fe1de875",
+      "repository": "hea784/venera-configs",
+      "minAppVersion": "1.4.6",
+      "sample": {
+        "keyword": "火影"
+      },
+      "trackedBy": [
+        "hea784/venera-configs"
+      ],
+      "priority": 20,
+      "state": "发现阶段只读取文本，未加载、未执行；通道：自动收录（1.1.2 → 1.1.3，未新增主机名）",
+      "lane": "auto",
+      "reason": "auto",
+      "detail": "1.1.2 → 1.1.3，未新增主机名",
+      "baseline": {
+        "id": "af174079e017718268c1e55b4c955228aab80e97813fe5da15798050840c5d92",
+        "version": "1.1.2",
+        "repository": "venera-app/venera-configs"
+      },
+      "newHosts": [],
+      "trial": true
+    },
+    {
+      "id": "194683168d15f9a19bb1029d259cf29f3c59bf4881cd0df563cd82df41db15f3",
+      "key": "zaimanhua",
+      "name": "再漫画",
+      "version": "1.0.3",
+      "fileName": "zaimanhua.js",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/zaimanhua.js",
+      "sha256": "194683168d15f9a19bb1029d259cf29f3c59bf4881cd0df563cd82df41db15f3",
+      "repository": "hea784/venera-configs",
+      "minAppVersion": "1.0.0",
+      "sample": {
+        "keyword": "火影"
+      },
+      "trackedBy": [
+        "hea784/venera-configs"
+      ],
+      "priority": 20,
+      "state": "发现阶段只读取文本，未加载、未执行；通道：自动收录（1.0.2 → 1.0.3，未新增主机名）",
+      "lane": "auto",
+      "reason": "auto",
+      "detail": "1.0.2 → 1.0.3，未新增主机名",
+      "baseline": {
+        "id": "96b89df7bcdaa2f3c1a02d15ce19575c5fdffceb768083dff552c8afc5969f1b",
+        "version": "1.0.2",
+        "repository": "handahao666-boop/venera_comic_source"
+      },
+      "newHosts": [],
+      "trial": true
+    },
+    {
+      "id": "ed7bb3b1b764021a79a95253561d1b4279fec5e8d749c98785b8481ab410a6e5",
+      "key": "comic_walker",
+      "name": "カドコミ",
+      "version": "1.0.2",
+      "fileName": "comic_walker.js",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/comic_walker.js",
+      "sha256": "ed7bb3b1b764021a79a95253561d1b4279fec5e8d749c98785b8481ab410a6e5",
+      "repository": "hea784/venera-configs",
+      "minAppVersion": "1.6.0",
+      "sample": {
+        "keyword": "火影"
+      },
+      "trackedBy": [
+        "hea784/venera-configs"
+      ],
+      "priority": 20,
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（同 key 有更高版本的候选 1.1.0）",
+      "lane": "trial",
+      "reason": "superseded",
+      "detail": "同 key 有更高版本的候选 1.1.0",
+      "baseline": {
+        "id": "736c49789faf020d054217677088e0e87b4eddf29b847ab268f6eddac559621b",
+        "version": "1.0.1",
+        "repository": "handahao666-boop/venera_comic_source"
+      },
+      "newHosts": [],
+      "trial": false
+    },
+    {
+      "id": "89743e3f5d48a5b8d063c3209097c0249cc5b3e2b0a862552235ca38108dc804",
+      "key": "ccc",
+      "name": "CCC追漫台",
+      "version": "1.0.2",
+      "fileName": "ccc.js",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/ccc.js",
+      "sha256": "89743e3f5d48a5b8d063c3209097c0249cc5b3e2b0a862552235ca38108dc804",
+      "repository": "hea784/venera-configs",
+      "minAppVersion": "1.6.0",
+      "sample": {
+        "comicId": "493",
+        "epId": "6563",
+        "keyword": "戀"
+      },
+      "trackedBy": [
+        "hea784/venera-configs"
+      ],
+      "priority": 20,
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.0.2 未严格高于清单现有版本 1.0.2）",
+      "lane": "trial",
+      "reason": "version",
+      "detail": "版本 1.0.2 未严格高于清单现有版本 1.0.2",
+      "baseline": {
+        "id": "c8db4ef9af1d6d1a8eadf06e66347aecb5ba0e73457f6a2b12fad1d240914ea1",
+        "version": "1.0.2",
+        "repository": "zakkida/venera-sources"
+      },
+      "newHosts": [],
+      "trial": false
+    },
+    {
+      "id": "7953ba194590d960e21fe25f5a6ec440203436184beb685bb12bbe28a4d318e2",
+      "key": "manhuaren",
+      "name": "漫画人",
+      "version": "1.0.1",
+      "fileName": "manhuaren.js",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/manhuaren.js",
+      "sha256": "7953ba194590d960e21fe25f5a6ec440203436184beb685bb12bbe28a4d318e2",
+      "repository": "hea784/venera-configs",
+      "minAppVersion": "1.6.0",
+      "sample": {
+        "comicId": "https://www.manhuaren.com/manhua-manbucangqiong/",
+        "epId": "https://www.manhuaren.com/m969149/",
+        "keyword": "斗破苍穹"
+      },
+      "trackedBy": [
+        "hea784/venera-configs"
+      ],
+      "priority": 20,
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.0.1 未严格高于清单现有版本 1.0.1）",
+      "lane": "trial",
+      "reason": "version",
+      "detail": "版本 1.0.1 未严格高于清单现有版本 1.0.1",
+      "baseline": {
+        "id": "568730c90b615c31742363535cf6e6d6089b2e26baaa69ff257c702f598000cf",
+        "version": "1.0.1",
+        "repository": "handahao666-boop/venera_comic_source"
+      },
+      "newHosts": [],
+      "trial": false
+    },
+    {
+      "id": "7d62ecc297375fbb0b7428e6fd34983106223d7a4412e7df9a3b078001908839",
+      "key": "hcomic",
+      "name": "H-Comic",
+      "version": "1.0.1",
+      "fileName": "hcomic.js",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/hcomic.js",
+      "sha256": "7d62ecc297375fbb0b7428e6fd34983106223d7a4412e7df9a3b078001908839",
+      "repository": "hea784/venera-configs",
+      "minAppVersion": "1.6.0",
+      "sample": {
+        "comicId": "690059|Cross dimensions surprise 3",
+        "epId": "nh|3164169|16",
+        "keyword": "火影"
+      },
+      "trackedBy": [
+        "hea784/venera-configs"
+      ],
+      "priority": 20,
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.0.1 未严格高于清单现有版本 1.0.1）",
+      "lane": "trial",
+      "reason": "version",
+      "detail": "版本 1.0.1 未严格高于清单现有版本 1.0.1",
+      "baseline": {
+        "id": "208abe75c6c84f45539f90d3bacdd1e066c0f74207acc8a7067f19c67c5c3c31",
+        "version": "1.0.1",
+        "repository": "Magentadots/venera-configs"
+      },
+      "newHosts": [],
+      "trial": false
+    },
+    {
       "id": "cfc7ddb4645bd99fe7fdf2c161cccd45c9cbb62e1164570c5f220cc16536af40",
       "key": "copy_manga",
       "name": "拷贝漫画",
       "version": "1.4.4",
       "fileName": "copy_manga.js",
-      "url": "https://raw.githubusercontent.com/hea784/venera-configs/1e037f61a7f544d3b4859add9697b0951ca97884/copy_manga.js",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/copy_manga.js",
       "sha256": "cfc7ddb4645bd99fe7fdf2c161cccd45c9cbb62e1164570c5f220cc16536af40",
       "repository": "hea784/venera-configs",
       "minAppVersion": "1.6.0",
@@ -1718,7 +1996,7 @@
       "name": "拷贝漫画M",
       "version": "1.4.2",
       "fileName": "copy_manga_multi_accounts.js",
-      "url": "https://raw.githubusercontent.com/hea784/venera-configs/1e037f61a7f544d3b4859add9697b0951ca97884/copy_manga_multi_accounts.js",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/copy_manga_multi_accounts.js",
       "sha256": "015642798121aa45426c7677e73c50b2b298d9dfb5650dd2e28342f010911341",
       "repository": "hea784/venera-configs",
       "minAppVersion": "1.6.0",
@@ -1739,16 +2017,16 @@
         "repository": "venera-app/venera-configs"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
-      "id": "e87e92b1e9d452b02dbe49e51f68f5d7db8fd18c050623c2f2396cf244b82df1",
+      "id": "369aec5926049c85b7f1b906b1f603b53a0fada49ef68eb68890399fb35ef01c",
       "key": "jm",
       "name": "禁漫天堂",
-      "version": "1.4.2",
+      "version": "1.4.3",
       "fileName": "jm.js",
-      "url": "https://raw.githubusercontent.com/hea784/venera-configs/1e037f61a7f544d3b4859add9697b0951ca97884/jm.js",
-      "sha256": "e87e92b1e9d452b02dbe49e51f68f5d7db8fd18c050623c2f2396cf244b82df1",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/jm.js",
+      "sha256": "369aec5926049c85b7f1b906b1f603b53a0fada49ef68eb68890399fb35ef01c",
       "repository": "hea784/venera-configs",
       "minAppVersion": "1.5.0",
       "sample": {
@@ -1760,10 +2038,10 @@
         "hea784/venera-configs"
       ],
       "priority": 20,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.2 未严格高于清单现有版本 1.9.3）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.3 未严格高于清单现有版本 1.9.3）",
       "lane": "trial",
       "reason": "version",
-      "detail": "版本 1.4.2 未严格高于清单现有版本 1.9.3",
+      "detail": "版本 1.4.3 未严格高于清单现有版本 1.9.3",
       "baseline": {
         "id": "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74",
         "version": "1.9.3",
@@ -1778,7 +2056,7 @@
       "name": "动漫屋",
       "version": "0.2.1",
       "fileName": "dm5.js",
-      "url": "https://raw.githubusercontent.com/hea784/venera-configs/1e037f61a7f544d3b4859add9697b0951ca97884/dm5.js",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/dm5.js",
       "sha256": "1a0824caf0a2e50c5cf58e78510a269a16132fed75a1b2a47e3f5356c647650f",
       "repository": "hea784/venera-configs",
       "minAppVersion": "1.6.0",
@@ -1809,7 +2087,7 @@
       "name": "Mangabz",
       "version": "0.2.1",
       "fileName": "mangabz.js",
-      "url": "https://raw.githubusercontent.com/hea784/venera-configs/1e037f61a7f544d3b4859add9697b0951ca97884/mangabz.js",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/mangabz.js",
       "sha256": "dbec3e86f137dcb04da56c490d61f3ab0c2e1ff848eec432249da2ed581889ce",
       "repository": "hea784/venera-configs",
       "minAppVersion": "1.6.0",
@@ -1840,7 +2118,7 @@
       "name": "极速漫画",
       "version": "0.2.1",
       "fileName": "one_kkk.js",
-      "url": "https://raw.githubusercontent.com/hea784/venera-configs/1e037f61a7f544d3b4859add9697b0951ca97884/one_kkk.js",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/one_kkk.js",
       "sha256": "e03fed20ae9e527ea4e2a2231ec9791df8d7a4e64f811499f3c0d5b6e4557c91",
       "repository": "hea784/venera-configs",
       "minAppVersion": "1.6.0",
@@ -1871,7 +2149,7 @@
       "name": "野蛮漫画",
       "version": "0.1.2",
       "fileName": "yemancomic.js",
-      "url": "https://raw.githubusercontent.com/hea784/venera-configs/1e037f61a7f544d3b4859add9697b0951ca97884/yemancomic.js",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/yemancomic.js",
       "sha256": "8e9564b9d048ae8c916a71aea7adf53b3b7cbcc941baea4bd2662f34be7d21c6",
       "repository": "hea784/venera-configs",
       "minAppVersion": "1.6.0",
@@ -1926,7 +2204,7 @@
         "h2.title.heading",
         "squidge.world"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "555e08f8d7dd2f0e8f95541dd644d0ccaf6e09309c41a979de00349ff8738c1a",
@@ -2443,7 +2721,7 @@
       "name": "51漫画",
       "version": "1.1.0",
       "fileName": "51manga.js",
-      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/eb8d4cf23b2466d29023fb02489e9da9f6e43de9/normal_comic/51manga.js",
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/474162aaf3641fed881fdcc23382213de21713b7/normal_comic/51manga.js",
       "sha256": "5a505f80319071bddf6f0de2b1bc2f32d9153bcb7c5d11679e7c1fe88ab3221e",
       "repository": "meaninglesslyy/venera-config",
       "minAppVersion": "1.6.0",
@@ -2475,7 +2753,7 @@
       "name": "嗶哩漫畫",
       "version": "1.2.0",
       "fileName": "bilimanga.js",
-      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/eb8d4cf23b2466d29023fb02489e9da9f6e43de9/normal_comic/bilimanga.js",
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/474162aaf3641fed881fdcc23382213de21713b7/normal_comic/bilimanga.js",
       "sha256": "e21b7984e309e0a1b730d737da914834ce15908b59c45c0d4d2be2627cecbbe2",
       "repository": "meaninglesslyy/venera-config",
       "minAppVersion": "1.6.0",
@@ -2509,7 +2787,7 @@
       "name": "如漫画",
       "version": "1.0.0",
       "fileName": "rumanhua.js",
-      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/eb8d4cf23b2466d29023fb02489e9da9f6e43de9/normal_comic/rumanhua.js",
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/474162aaf3641fed881fdcc23382213de21713b7/normal_comic/rumanhua.js",
       "sha256": "017847c6901f8e491c28e6cb7b3da2a3475e6512b88374ecd41b7922dcca38a7",
       "repository": "meaninglesslyy/venera-config",
       "minAppVersion": "1.6.0",
@@ -2535,7 +2813,7 @@
       "name": "zero搬运网",
       "version": "1.2.0",
       "fileName": "zerobyw33.js",
-      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/eb8d4cf23b2466d29023fb02489e9da9f6e43de9/normal_comic/zerobyw33.js",
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/474162aaf3641fed881fdcc23382213de21713b7/normal_comic/zerobyw33.js",
       "sha256": "17b9a4ae12100e367b54c116d5ee9810a9520eacbf7ab46cf930fe6485dd2fe7",
       "repository": "meaninglesslyy/venera-config",
       "minAppVersion": "1.6.0",
@@ -2724,7 +3002,7 @@
       "name": "包子漫画",
       "version": "1.1.7",
       "fileName": "baozi.js",
-      "url": "https://raw.githubusercontent.com/zhimouzhou/venera-manga-sources/b3b22aaf832fb2382004b5be10a314e59c47e328/sources/baozi.js",
+      "url": "https://raw.githubusercontent.com/zhimouzhou/venera-manga-sources/dbcf8be0dfc444d7df5548fc11fa9bde73aaf80b/sources/baozi.js",
       "sha256": "ed698fbc58b216b0a22bc178947f56f637400629cd4a852bcda70b68b34349f3",
       "repository": "zhimouzhou/venera-manga-sources",
       "minAppVersion": "1.0.0",
@@ -2876,7 +3154,7 @@
       "name": "动漫屋",
       "version": "0.2.0",
       "fileName": "dm5.js",
-      "url": "https://raw.githubusercontent.com/zhimouzhou/venera-manga-sources/b3b22aaf832fb2382004b5be10a314e59c47e328/sources/dm5.js",
+      "url": "https://raw.githubusercontent.com/zhimouzhou/venera-manga-sources/dbcf8be0dfc444d7df5548fc11fa9bde73aaf80b/sources/dm5.js",
       "sha256": "0adf399b0eab25937f07a9b6b23c044b7ebee8b75f1d30dcd55a1a8a4a5a400a",
       "repository": "zhimouzhou/venera-manga-sources",
       "minAppVersion": "1.6.0",
@@ -3138,7 +3416,7 @@
         "repository": "handahao666-boop/venera_comic_source"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "3b47fd313cc99c887b6d2fca7d320b6df72f72e52c0b322fe74ff1f683c3c489",
@@ -3432,9 +3710,9 @@
       "name": "Mangabz",
       "version": "0.2.0",
       "fileName": "mangabz.js",
-      "url": "https://raw.githubusercontent.com/zhimouzhou/venera-manga-sources/b3b22aaf832fb2382004b5be10a314e59c47e328/sources/mangabz.js",
+      "url": "https://raw.githubusercontent.com/Junkrat9527/venera-sources/9a82f61848daa18d2bcf4ffbc907e4a19e1a8e29/sources/mangabz.js",
       "sha256": "ac1d497bfe0ba800b84ae3f5f5d4d0bf07dccd1174e8e24198cf5eadf00623b1",
-      "repository": "zhimouzhou/venera-manga-sources",
+      "repository": "Junkrat9527/venera-sources",
       "minAppVersion": "1.6.0",
       "sample": {
         "comicId": "142",
@@ -3442,8 +3720,7 @@
         "keyword": "火影"
       },
       "trackedBy": [
-        "Junkrat9527/venera-sources",
-        "zhimouzhou/venera-manga-sources"
+        "Junkrat9527/venera-sources"
       ],
       "priority": 0,
       "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 0.2.0 未严格高于清单现有版本 1.0.0）",
@@ -3523,7 +3800,7 @@
       "name": "漫蛙吧",
       "version": "1.0.3",
       "fileName": "manwaba.js",
-      "url": "https://raw.githubusercontent.com/zhimouzhou/venera-manga-sources/b3b22aaf832fb2382004b5be10a314e59c47e328/sources/manwaba.js",
+      "url": "https://raw.githubusercontent.com/zhimouzhou/venera-manga-sources/dbcf8be0dfc444d7df5548fc11fa9bde73aaf80b/sources/manwaba.js",
       "sha256": "2727adee5abf680436db5a962b460bd416bfdb3042c3e5b0256a595efe22323c",
       "repository": "zhimouzhou/venera-manga-sources",
       "minAppVersion": "1.4.0",
@@ -3776,7 +4053,7 @@
       "name": "极速漫画",
       "version": "0.2.0",
       "fileName": "one_kkk.js",
-      "url": "https://raw.githubusercontent.com/zhimouzhou/venera-manga-sources/b3b22aaf832fb2382004b5be10a314e59c47e328/sources/one_kkk.js",
+      "url": "https://raw.githubusercontent.com/zhimouzhou/venera-manga-sources/dbcf8be0dfc444d7df5548fc11fa9bde73aaf80b/sources/one_kkk.js",
       "sha256": "f71e0d2db4c2771915fd3916eefe1d73440f9cc2611829e300e9b920ff9bb569",
       "repository": "zhimouzhou/venera-manga-sources",
       "minAppVersion": "1.6.0",
@@ -4092,7 +4369,7 @@
       "name": "优酷漫画",
       "version": "1.0.1",
       "fileName": "ykmh.js",
-      "url": "https://raw.githubusercontent.com/zhimouzhou/venera-manga-sources/b3b22aaf832fb2382004b5be10a314e59c47e328/sources/ykmh.js",
+      "url": "https://raw.githubusercontent.com/zhimouzhou/venera-manga-sources/dbcf8be0dfc444d7df5548fc11fa9bde73aaf80b/sources/ykmh.js",
       "sha256": "d0eb522a8fe55d322cca2c27c1a8f7e27dd0bf5b24fe80eab9032dead0f8bde6",
       "repository": "zhimouzhou/venera-manga-sources",
       "minAppVersion": "1.4.0",
@@ -4156,7 +4433,7 @@
       "name": "再漫画",
       "version": "1.0.3",
       "fileName": "zaimanhua.js",
-      "url": "https://raw.githubusercontent.com/zhimouzhou/venera-manga-sources/b3b22aaf832fb2382004b5be10a314e59c47e328/sources/zaimanhua.js",
+      "url": "https://raw.githubusercontent.com/zhimouzhou/venera-manga-sources/dbcf8be0dfc444d7df5548fc11fa9bde73aaf80b/sources/zaimanhua.js",
       "sha256": "2d9e8d071b2cd1cd5b6c5cd5d06716c2f0aa941ebe9da8c9d96c27c1c2a17273",
       "repository": "zhimouzhou/venera-manga-sources",
       "minAppVersion": "1.0.0",
@@ -4330,7 +4607,7 @@
       "newHosts": [
         "buondua.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "398e1fc8e4707b4eb1b0eeae8ae29f6b5c542c0484bc798ef927959d0ebc51ce",
@@ -4382,7 +4659,7 @@
       "newHosts": [
         "www.4khd.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "c1b9db6ef30749caf774d577e5c2a7ac1c66feb0f52226f2a6d47d144098a48d",
@@ -4892,7 +5169,7 @@
       "newHosts": [
         "comic.mkzhan.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "8f662b1b1efb6181e3289c5982a9e928bb4b3c70e70db967eb46a0b7961f8664",
@@ -5352,7 +5629,7 @@
         "repository": "handahao666-boop/venera_comic_source"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "6c56e987c5b07eb6aed724026b17163607ad03440ac5973f051db0238dfcc967",
@@ -5560,7 +5837,7 @@
         "repository": "handahao666-boop/venera_comic_source"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "bed4e1425b3582701aa22a39e31496098e5ed8885226991192718291360095ae",
@@ -5713,7 +5990,7 @@
         "ghfast.top",
         "raw.githubusercontent.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "c2d96007e3f40f28ff1810228d35fb624b1354503cfb1fdedaa7d49ef1a3ce3e",
@@ -5977,7 +6254,7 @@
         "repository": "venera-app/venera-configs"
       },
       "newHosts": [],
-      "trial": true
+      "trial": false
     },
     {
       "id": "aa533abb4b31c7391fc0d193b210290f56187727fce2f5a4ceb2d4a4e228bbc7",
@@ -7070,7 +7347,7 @@
         "repository": "Angus-fw/venera-configs"
       },
       "newHosts": [],
-      "trial": true
+      "trial": false
     },
     {
       "id": "a2f0094fc2cbfca90fc9e77665084015dcd3bdaddb7433131800a981879661e8",
@@ -7101,7 +7378,7 @@
         "www.guomanwang.com",
         "www.manwang.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "1d7b108c51ad63a56641b9e22e3fc3f825c5509a369103552212995ca4b1ae36",
@@ -7186,7 +7463,7 @@
         "www.zaimanhua.com",
         "zaimanhua.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "a13a85540e57ee3ae4a8ccdcf0f4c83fd8d396dd678afa04ba5dc0260533e70e",
@@ -7559,7 +7836,7 @@
         "repository": "Junkrat9527/venera-sources"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "97caee8a010ae57a553642a95cba56e90b221023ebdad6b5bf5abb794cc124b8",
@@ -7615,7 +7892,7 @@
       "detail": "新 key 涉及凭据能力：account、deletecookies、getcookies、login、login_page、loginkeep、password",
       "baseline": null,
       "newHosts": [],
-      "trial": true
+      "trial": false
     },
     {
       "id": "8e4dab3082c9f8983915941dae612c3eea93d020bfdf785e860f4c3cd0b0d451",
@@ -7915,7 +8192,7 @@
         "repository": "venera-app/venera-configs"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "fc8463aed012b4ad2eef03f04768c67b8e037ac8047197be15097ba46c07280e",
@@ -8064,7 +8341,7 @@
         "repository": "venera-app/venera-configs"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "5b2307d8ec90f96e255ba34c14ad214e51706a3b46fa66faaee9735434da72e0",
@@ -8178,7 +8455,7 @@
         "repository": "handahao666-boop/venera_comic_source"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "2ccbfb1ef6f39bc0c7e99a823a2d1155716e7d674cd35bac231a56921e94a1d1",
@@ -8209,7 +8486,7 @@
         "repository": "handahao666-boop/venera_comic_source"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "f42f010f235cf552f2946f2300cdfc5851f7a71c155205a7e7f2e4ce32b25902",
@@ -8267,7 +8544,7 @@
         "repository": "venera-app/venera-configs"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "fdc2d8453aa2915fb027ff1cb38e3210f12d103196d87a28917026947d869ec8",
@@ -8358,7 +8635,7 @@
         "repository": "venera-app/venera-configs"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "bf5b4c9becfbee456bfc02c2cc0851aedb6bde63a568564954208e27d455eec7",
@@ -8982,7 +9259,7 @@
       "name": "鸟鸟韩漫",
       "version": "1.1.1",
       "fileName": "nnhanman.js",
-      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/eb8d4cf23b2466d29023fb02489e9da9f6e43de9/translated/nnhanman.js",
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/474162aaf3641fed881fdcc23382213de21713b7/translated/nnhanman.js",
       "sha256": "41b72c230bf6336f67cd99002beca4032be3023cb43ab982288cad29574554a1",
       "repository": "meaninglesslyy/venera-config",
       "minAppVersion": "1.6.0",
@@ -9007,7 +9284,7 @@
       "name": "FoamGirl",
       "version": "1.2.2",
       "fileName": "foamgirl.js",
-      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/eb8d4cf23b2466d29023fb02489e9da9f6e43de9/real_person_photo_book/foamgirl.js",
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/474162aaf3641fed881fdcc23382213de21713b7/real_person_photo_book/foamgirl.js",
       "sha256": "e69074a5204c2f03532f37b85a2f3056bc6a17fe3d616a1a9cfacd51539fadf1",
       "repository": "meaninglesslyy/venera-config",
       "minAppVersion": "1.6.0",
@@ -9033,12 +9310,43 @@
       "trial": false
     },
     {
+      "id": "c4f8273a0aea7bc7d7585cc3b3cbc5d99e0cc3f8775a939dd2cf6b042815c612",
+      "key": "xiutaku",
+      "name": "Xiutaku",
+      "version": "1.2.0",
+      "fileName": "xiutaku.js",
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/474162aaf3641fed881fdcc23382213de21713b7/real_person_photo_book/xiutaku.js",
+      "sha256": "c4f8273a0aea7bc7d7585cc3b3cbc5d99e0cc3f8775a939dd2cf6b042815c612",
+      "repository": "meaninglesslyy/venera-config",
+      "minAppVersion": "1.6.0",
+      "sample": {
+        "comicId": "18496",
+        "epId": "0",
+        "keyword": "girl"
+      },
+      "trackedBy": [
+        "meaninglesslyy/venera-config"
+      ],
+      "priority": 0,
+      "state": "发现阶段只读取文本，未加载、未执行；通道：自动收录（1.1.0 → 1.2.0，未新增主机名）",
+      "lane": "auto",
+      "reason": "auto",
+      "detail": "1.1.0 → 1.2.0，未新增主机名",
+      "baseline": {
+        "id": "1b4283f85946e6923b4d0103d0ece932c9184eac5e43276a112d9db3106d0613",
+        "version": "1.1.0",
+        "repository": "meaninglesslyy/venera-config"
+      },
+      "newHosts": [],
+      "trial": true
+    },
+    {
       "id": "20acc17ba134a94094f9a57ca1c524d9e54ffbe6301bbd880d48f8b1fbe20ef8",
       "key": "hentaiclub",
       "name": "绅士会所",
       "version": "1.0.1",
       "fileName": "hentaiclub.js",
-      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/eb8d4cf23b2466d29023fb02489e9da9f6e43de9/real_person_photo_book/hentaiclub.js",
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/474162aaf3641fed881fdcc23382213de21713b7/real_person_photo_book/hentaiclub.js",
       "sha256": "20acc17ba134a94094f9a57ca1c524d9e54ffbe6301bbd880d48f8b1fbe20ef8",
       "repository": "meaninglesslyy/venera-config",
       "minAppVersion": "1.6.0",
@@ -9061,7 +9369,7 @@
         "repository": "meaninglesslyy/venera-config"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "c93c0d36386bcc781d7edadb27a88c81f4d18c0c1c806ee778206a45cbdd31b4",
@@ -9069,7 +9377,7 @@
       "name": "Everia Club",
       "version": "1.1.0",
       "fileName": "everiaclub.js",
-      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/eb8d4cf23b2466d29023fb02489e9da9f6e43de9/real_person_photo_book/everiaclub.js",
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/474162aaf3641fed881fdcc23382213de21713b7/real_person_photo_book/everiaclub.js",
       "sha256": "c93c0d36386bcc781d7edadb27a88c81f4d18c0c1c806ee778206a45cbdd31b4",
       "repository": "meaninglesslyy/venera-config",
       "minAppVersion": "1.6.0",
@@ -9099,7 +9407,7 @@
       "name": "美女图库",
       "version": "1.0.1",
       "fileName": "pic12345.js",
-      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/eb8d4cf23b2466d29023fb02489e9da9f6e43de9/real_person_photo_book/pic12345.js",
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/474162aaf3641fed881fdcc23382213de21713b7/real_person_photo_book/pic12345.js",
       "sha256": "bd1902405a618cd93132674566f9c8885fbf1b2fcaa9101177107e6449ea5165",
       "repository": "meaninglesslyy/venera-config",
       "minAppVersion": "1.6.0",
@@ -9127,7 +9435,7 @@
       "name": "CosBlay",
       "version": "1.0.0",
       "fileName": "cosblay.js",
-      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/eb8d4cf23b2466d29023fb02489e9da9f6e43de9/real_person_photo_book/cosblay.js",
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/474162aaf3641fed881fdcc23382213de21713b7/real_person_photo_book/cosblay.js",
       "sha256": "b90e424a9b85056d234b340dc1ac02bfe11b3abf07ace4e5424c2d1d522be50e",
       "repository": "meaninglesslyy/venera-config",
       "minAppVersion": "1.6.0",
@@ -9148,35 +9456,7 @@
         "cn.cosblay.com",
         "cosblay.com"
       ],
-      "trial": false
-    },
-    {
-      "id": "e168eec86cbfc44f9aab81debb82cab1b8414dabf62d562e80ca81ab866a4328",
-      "key": "trendszine",
-      "name": "风流杂志",
-      "version": "1.1.0",
-      "fileName": "trendszine.js",
-      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/eb8d4cf23b2466d29023fb02489e9da9f6e43de9/real_person_photo_book/trendszine.js",
-      "sha256": "e168eec86cbfc44f9aab81debb82cab1b8414dabf62d562e80ca81ab866a4328",
-      "repository": "meaninglesslyy/venera-config",
-      "minAppVersion": "1.6.0",
-      "sample": {
-        "keyword": "火影"
-      },
-      "trackedBy": [
-        "meaninglesslyy/venera-config"
-      ],
-      "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：自动收录（登记仓库的新 key，使用匿名样本）",
-      "lane": "auto",
-      "reason": "new_key",
-      "detail": "登记仓库的新 key，使用匿名样本",
-      "baseline": null,
-      "newHosts": [
-        "cdn.jsdelivr.net",
-        "trendszine.com"
-      ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "164c97511925503496ca1072f21b2d4cb7bd36cf5ad74dc8b52141010ef87529",
@@ -9203,7 +9483,7 @@
       "newHosts": [
         "xjdm168.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "27f1e31e78a06be99888aefe5c608e28ff45aa7478d7ae979df6878f8c716d82",
@@ -9230,7 +9510,7 @@
       "newHosts": [
         "baozimh.org"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "f40677fdcd9f50868dec7604ce926f96054c4c8b5f521b2d6e6473a6b2a33660",
@@ -9282,7 +9562,7 @@
       "newHosts": [
         "www.acgndog.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "57ed6aace262e17c7b4d55ef5b17ec2cd6f8c7486cc82f7cce3a5e5a9001ec4d",
@@ -9388,7 +9668,7 @@
       "newHosts": [
         "www.comicbox.xyz"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "53ed0f543cb49388572264a145faefd423ccbb871cf937f07b07bc010299b29a",
@@ -9652,7 +9932,7 @@
         "repository": "venera-app/venera-configs"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "cf5b00660e9eede879563d17a0196a657078ff862da74bfb3b8c87c35dbd228d",
@@ -9863,7 +10143,7 @@
         "repository": "venera-app/venera-configs"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "341c449b85fcd62ab1f4bdaf64d9b36e9da651ad0df89882a7a8590dc15dbfe7",
@@ -10351,7 +10631,7 @@
       "detail": "与清单现有源重名或属于已合并的 key",
       "baseline": null,
       "newHosts": [],
-      "trial": true
+      "trial": false
     },
     {
       "id": "1ee6cd9ca0b9508da4e0b008e93ecf959c5475c8a5ccae371f86c4a2f54d44ad",
@@ -10376,7 +10656,7 @@
       "detail": "与清单现有源重名或属于已合并的 key",
       "baseline": null,
       "newHosts": [],
-      "trial": true
+      "trial": false
     },
     {
       "id": "898fd65f78c53deaa6f7850b58ec499d76c4d55a7c9024208e35263c134b4eea",
@@ -10407,7 +10687,7 @@
         "repository": "Taototo/venera-comic-sources"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "9d0be11ce76a7027a8a1e990b2159dc9d534acfb98778e05d447555ed9288d48",
@@ -10433,34 +10713,6 @@
       "baseline": null,
       "newHosts": [],
       "trial": false
-    },
-    {
-      "id": "299b7326c6974c32f29b80f91ebc3f7219b1ff8a48ddbce746f78bc090641cba",
-      "key": "private_rungesc",
-      "name": "香香漫画（18+）",
-      "version": "1.0.0",
-      "fileName": "rungesc.js",
-      "url": "https://raw.githubusercontent.com/Taototo/venera-comic-sources/09612b3dc074f65b0470d9e9db992e431f317858/sources/private/rungesc.js",
-      "sha256": "299b7326c6974c32f29b80f91ebc3f7219b1ff8a48ddbce746f78bc090641cba",
-      "repository": "Taototo/venera-comic-sources",
-      "minAppVersion": "1.0.0",
-      "sample": {
-        "keyword": "火影"
-      },
-      "trackedBy": [
-        "Taototo/venera-comic-sources"
-      ],
-      "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：自动收录（登记仓库的新 key，使用匿名样本）",
-      "lane": "auto",
-      "reason": "new_key",
-      "detail": "登记仓库的新 key，使用匿名样本",
-      "baseline": null,
-      "newHosts": [
-        "raw.githubusercontent.com",
-        "www.rungesc.com"
-      ],
-      "trial": true
     },
     {
       "id": "b08cf69155f15816b8264c49c27daf4a0a28bac485178e61d67eb92c89e3ce7c",
@@ -11404,7 +11656,7 @@
         "cdn.jsdelivr.net",
         "www.colamanga.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "f89629ba35c9b76c8c85a7b746f6d761c20b86b5fb620cb1bcc8fda36134d7f7",
@@ -11865,7 +12117,7 @@
         "cdn.jsdelivr.net",
         "m.acg456.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "181a418c6769ef0523965ba25fdf4988cfb24c2a843fccb6b0863f9c3617dc1a",
@@ -11893,7 +12145,7 @@
         "cdn.jsdelivr.net",
         "comic.acgn.cc"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "4ee69cd45c7290ceb5b79a747d58830e0c2f180da28dbeb1f9b81ee975b4a9e2",
@@ -11983,7 +12235,7 @@
         "cdn.jsdelivr.net",
         "www.cartoonmad.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "41407917d3b91bba3b4b75237ebddc4fbe7ee07130f3525ff701a4fae8eeb97e",
@@ -12011,7 +12263,7 @@
         "cdn.jsdelivr.net",
         "www.chuixue.net"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "97b9e8b17accbc744cd6b41c4b828199339d1c2f0d344cd269de314940f6b6e3",
@@ -12039,7 +12291,7 @@
         "cdn.jsdelivr.net",
         "m.chuiyao.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "6c5dae8a5be602d853fd23aa3ede2f16fc4a2ed09205f6551e1debee62dfc575",
@@ -13766,187 +14018,6 @@
       "trial": false
     },
     {
-      "id": "9ad7272a59dd26ea7f59e471ef140a63acbbdd16bcdcf694615e2c9201794816",
-      "key": "baozi",
-      "name": "包子漫画",
-      "version": "1.1.9",
-      "fileName": "baozi.js",
-      "url": "https://raw.githubusercontent.com/YongkeDet/venera-configs/c728b1611f8b9a5b444c57c4231abb2305616beb/baozi.js",
-      "sha256": "9ad7272a59dd26ea7f59e471ef140a63acbbdd16bcdcf694615e2c9201794816",
-      "repository": "YongkeDet/venera-configs",
-      "minAppVersion": "1.5.0",
-      "sample": {
-        "comicId": "huoyingrenzhe-anbenqishi",
-        "epId": "0",
-        "keyword": "火影"
-      },
-      "trackedBy": [
-        "YongkeDet/venera-configs"
-      ],
-      "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（新增主机名：www.baozimh.com）",
-      "lane": "trial",
-      "reason": "new_hosts",
-      "detail": "新增主机名：www.baozimh.com",
-      "baseline": {
-        "id": "d589aabc779b17c58a72bb4edc15f955e05d8e17a0e4ce8164836542a3d6492c",
-        "version": "1.1.7",
-        "repository": "handahao666-boop/venera_comic_source"
-      },
-      "newHosts": [
-        "www.baozimh.com"
-      ],
-      "trial": false
-    },
-    {
-      "id": "b1a444db46b30b74c5c2852e12e09ce61cf7f68276ec15d5d21e74bd9080a134",
-      "key": "copy_manga",
-      "name": "拷贝漫画",
-      "version": "1.4.4",
-      "fileName": "copy_manga.js",
-      "url": "https://raw.githubusercontent.com/YongkeDet/venera-configs/c728b1611f8b9a5b444c57c4231abb2305616beb/copy_manga.js",
-      "sha256": "b1a444db46b30b74c5c2852e12e09ce61cf7f68276ec15d5d21e74bd9080a134",
-      "repository": "YongkeDet/venera-configs",
-      "minAppVersion": "1.6.0",
-      "sample": {
-        "keyword": "火影"
-      },
-      "trackedBy": [
-        "YongkeDet/venera-configs"
-      ],
-      "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（与清单现有源重名或属于已合并的 key）",
-      "lane": "trial",
-      "reason": "ambiguous",
-      "detail": "与清单现有源重名或属于已合并的 key",
-      "baseline": null,
-      "newHosts": [],
-      "trial": false
-    },
-    {
-      "id": "ba8f2403ab0f5b42d91950371476b8bd02528dbe38521954475702094fad0b65",
-      "key": "boylove",
-      "name": "香香腐宅",
-      "version": "1.0.0",
-      "fileName": "boylove.js",
-      "url": "https://raw.githubusercontent.com/YongkeDet/venera-configs/c728b1611f8b9a5b444c57c4231abb2305616beb/boylove.js",
-      "sha256": "ba8f2403ab0f5b42d91950371476b8bd02528dbe38521954475702094fad0b65",
-      "repository": "YongkeDet/venera-configs",
-      "minAppVersion": "1.4.0",
-      "sample": {
-        "keyword": "火影",
-        "comicId": "13702",
-        "epId": "111382"
-      },
-      "trackedBy": [
-        "YongkeDet/venera-configs"
-      ],
-      "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.0.0 未严格高于清单现有版本 1.0.0）",
-      "lane": "trial",
-      "reason": "version",
-      "detail": "版本 1.0.0 未严格高于清单现有版本 1.0.0",
-      "baseline": {
-        "id": "2c9ef1c1271c24c1fb0d0c355cff1824ac9a50fc3fa43a4e7998591798627624",
-        "version": "1.0.0",
-        "repository": "sy0sy0/V"
-      },
-      "newHosts": [],
-      "trial": false
-    },
-    {
-      "id": "ea4bcfde4f7574141806426a3a842a30378e045b14c58d265458489a29f8ea43",
-      "key": "ehentai",
-      "name": "ehentai",
-      "version": "1.2.0",
-      "fileName": "ehentai.js",
-      "url": "https://raw.githubusercontent.com/YongkeDet/venera-configs/c728b1611f8b9a5b444c57c4231abb2305616beb/ehentai.js",
-      "sha256": "ea4bcfde4f7574141806426a3a842a30378e045b14c58d265458489a29f8ea43",
-      "repository": "YongkeDet/venera-configs",
-      "minAppVersion": "1.5.3",
-      "sample": {
-        "comicId": "https://e-hentai.org/g/4127683/14cef22186/",
-        "keyword": "海贼王"
-      },
-      "trackedBy": [
-        "YongkeDet/venera-configs"
-      ],
-      "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.2.0 未严格高于清单现有版本 1.2.0）",
-      "lane": "trial",
-      "reason": "version",
-      "detail": "版本 1.2.0 未严格高于清单现有版本 1.2.0",
-      "baseline": {
-        "id": "ef15f80d8090cb9ec1fcb18b502017a47694484e81d51c85e6b06ea162c58e4a",
-        "version": "1.2.0",
-        "repository": "venera-app/venera-configs"
-      },
-      "newHosts": [],
-      "trial": false
-    },
-    {
-      "id": "5552689d5e7169ad86d8347a136aa38a6c86744c1afc730aa5ca61ed8e86efb5",
-      "key": "lanraragi",
-      "name": "Lanraragi",
-      "version": "1.2.0",
-      "fileName": "lanraragi.js",
-      "url": "https://raw.githubusercontent.com/YongkeDet/venera-configs/c728b1611f8b9a5b444c57c4231abb2305616beb/lanraragi.js",
-      "sha256": "5552689d5e7169ad86d8347a136aa38a6c86744c1afc730aa5ca61ed8e86efb5",
-      "repository": "YongkeDet/venera-configs",
-      "minAppVersion": "1.4.0",
-      "sample": {
-        "comicId": "e4c422fd10943dc169e3489a38cdbf57101a5f7e",
-        "epId": "e4c422fd10943dc169e3489a38cdbf57101a5f7e",
-        "keyword": "火影"
-      },
-      "trackedBy": [
-        "YongkeDet/venera-configs"
-      ],
-      "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.2.0 未严格高于清单现有版本 1.2.1）",
-      "lane": "trial",
-      "reason": "version",
-      "detail": "版本 1.2.0 未严格高于清单现有版本 1.2.1",
-      "baseline": {
-        "id": "1f73ebb4f6514ecaa3b5abdeec16975897774bd84ad36d28b3e0d043f7d3e7e6",
-        "version": "1.2.1",
-        "repository": "Magentadots/venera-configs"
-      },
-      "newHosts": [],
-      "trial": false
-    },
-    {
-      "id": "4b00bf339136b3ed70390b3887c84069eb2e8ac748a564127515d9809f6fd7fc",
-      "key": "baihehui",
-      "name": "百合会",
-      "version": "1.0.0",
-      "fileName": "baihehui.js",
-      "url": "https://raw.githubusercontent.com/YongkeDet/venera-configs/c728b1611f8b9a5b444c57c4231abb2305616beb/baihehui.js",
-      "sha256": "4b00bf339136b3ed70390b3887c84069eb2e8ac748a564127515d9809f6fd7fc",
-      "repository": "YongkeDet/venera-configs",
-      "minAppVersion": "1.4.0",
-      "sample": {
-        "comicId": "171",
-        "epId": "781",
-        "keyword": "海贼王"
-      },
-      "trackedBy": [
-        "YongkeDet/venera-configs"
-      ],
-      "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.0.0 未严格高于清单现有版本 1.0.0）",
-      "lane": "trial",
-      "reason": "version",
-      "detail": "版本 1.0.0 未严格高于清单现有版本 1.0.0",
-      "baseline": {
-        "id": "ba1520f9cad1d0d960d8c0d5520c5db02d874e809e1e59c7fe41f43c474c7ccf",
-        "version": "1.0.0",
-        "repository": "handahao666-boop/venera_comic_source"
-      },
-      "newHosts": [],
-      "trial": false
-    },
-    {
       "id": "5fa4f3b3734d18239695bf83600b5ae230987bbf6e62fc3af84b611003569534",
       "key": "hachiraw",
       "name": "Hachiraw",
@@ -14682,35 +14753,6 @@
       "trial": false
     },
     {
-      "id": "b1f34a65e13d15d6ac3c03836c1b7e0a8f68c40bb6a490d7155d31c134035bab",
-      "key": "mh1234",
-      "name": "漫画1234",
-      "version": "1.0.1",
-      "fileName": "mh1234.js",
-      "url": "https://raw.githubusercontent.com/zhimouzhou/venera-manga-sources/b3b22aaf832fb2382004b5be10a314e59c47e328/sources/mh1234.js",
-      "sha256": "b1f34a65e13d15d6ac3c03836c1b7e0a8f68c40bb6a490d7155d31c134035bab",
-      "repository": "zhimouzhou/venera-manga-sources",
-      "minAppVersion": "1.4.0",
-      "sample": {
-        "keyword": "火影"
-      },
-      "trackedBy": [
-        "zhimouzhou/venera-manga-sources"
-      ],
-      "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（同 key 同版本有多个不同构建，需人工选择）",
-      "lane": "trial",
-      "reason": "ambiguous",
-      "detail": "同 key 同版本有多个不同构建，需人工选择",
-      "baseline": {
-        "id": "17d910952f7de6d47b10cca2302193e84b7ae1873219f91dfa927d0cc4e8897e",
-        "version": "1.0.0",
-        "repository": "venera-app/venera-configs"
-      },
-      "newHosts": [],
-      "trial": false
-    },
-    {
       "id": "1959122cc804977ad90f8b09f23379af3e20fd23cd2ef4dab5da21ad8a854b67",
       "key": "mkzhan",
       "name": "漫客栈",
@@ -15352,7 +15394,7 @@
     },
     {
       "repository": "hea784/venera-configs",
-      "commit": "1e037f61a7f544d3b4859add9697b0951ca97884",
+      "commit": "ce60e313209dc9192a910e885a5c6a2b31b10798",
       "errors": []
     },
     {
@@ -15435,7 +15477,7 @@
     },
     {
       "repository": "meaninglesslyy/venera-config",
-      "commit": "eb8d4cf23b2466d29023fb02489e9da9f6e43de9",
+      "commit": "474162aaf3641fed881fdcc23382213de21713b7",
       "errors": []
     },
     {
@@ -15635,7 +15677,7 @@
     },
     {
       "repository": "WEP-56/EZvenera-config",
-      "commit": "9daee4e0db5c8573679f7d7c9ee685044579dad3",
+      "commit": "35e3829d0e1c5bdf2896e2ab5b1aec4209ade41d",
       "errors": []
     },
     {
@@ -15675,7 +15717,7 @@
     },
     {
       "repository": "YongkeDet/venera-configs",
-      "commit": "c728b1611f8b9a5b444c57c4231abb2305616beb",
+      "commit": "8d024ea276e7cbbb13748ced23c073edc999ef50",
       "errors": []
     },
     {
@@ -15711,7 +15753,7 @@
     },
     {
       "repository": "zhimouzhou/venera-manga-sources",
-      "commit": "b3b22aaf832fb2382004b5be10a314e59c47e328",
+      "commit": "dbcf8be0dfc444d7df5548fc11fa9bde73aaf80b",
       "errors": []
     },
     {
@@ -15721,21 +15763,6 @@
     }
   ],
   "newRepositories": [
-    {
-      "repository": "lwtor/venera-native",
-      "description": "Android 原生漫画阅读器，使用 Kotlin 与 Jetpack Compose 构建，兼容 Venera 漫画源生态。",
-      "foundBy": "venera in:name,description"
-    },
-    {
-      "repository": "Yo1sing/Venera-Edge",
-      "description": "A comic app, but built with FRB (Flutter Rust Bridge).",
-      "foundBy": "venera in:name,description"
-    },
-    {
-      "repository": "Kyosee/VeneraX",
-      "description": "基于 Venera 增强的跨平台漫画阅读器，支持 AI 翻译、鸿蒙系统及更多功能。 ／ An enhanced, cross-platform comic reader based on Venera, featuring AI translation, HarmonyOS support, and more.",
-      "foundBy": "venera in:name,description"
-    },
     {
       "repository": "CyrilPeng/Venera-Next",
       "description": "VeneraNext 是一个跨平台漫画阅读器，支持本地漫画、WebDAV 漫画源、第三方网络漫画源，支持 Android、iOS、Windows、鸿蒙、Linux、macOS 平台。",
@@ -15747,13 +15774,38 @@
       "foundBy": "venera in:name,description"
     },
     {
+      "repository": "aldobarduconeto/Venera",
+      "description": "Leitor multiplataforma de quadrinhos locais e de fontes online. O aplicativo usa Flutter e permite adicionar fontes compatíveis escritas em JavaScript.",
+      "foundBy": "venera in:name,description"
+    },
+    {
       "repository": "venerahome/venerahome.github.io",
       "description": "Venera Hasanova · Imoti Premier · Property in Greece",
       "foundBy": "venera in:name,description"
     },
     {
+      "repository": "NagasakiAno/VENERA_NEXT",
+      "description": "强大！可爱！自动化！一往无前！",
+      "foundBy": "venera in:name,description"
+    },
+    {
+      "repository": "lwtor/venera-native",
+      "description": "Android 原生漫画阅读器，使用 Kotlin 与 Jetpack Compose 构建，兼容 Venera 漫画源生态。",
+      "foundBy": "venera in:name,description"
+    },
+    {
       "repository": "NONO-ChisaKotegawa/venera-sources",
       "description": "Venera 漫画源订阅 · 15 个中文漫画站",
+      "foundBy": "venera in:name,description"
+    },
+    {
+      "repository": "Kyosee/VeneraX",
+      "description": "基于 Venera 增强的跨平台漫画阅读器，支持 AI 翻译、鸿蒙系统及更多功能。 ／ An enhanced, cross-platform comic reader based on Venera, featuring AI translation, HarmonyOS support, and more.",
+      "foundBy": "venera in:name,description"
+    },
+    {
+      "repository": "Yo1sing/Venera-Edge",
+      "description": "A comic app, but built with FRB (Flutter Rust Bridge).",
       "foundBy": "venera in:name,description"
     },
     {
@@ -15764,11 +15816,6 @@
     {
       "repository": "yuxuanmian/venera",
       "description": "A comic app",
-      "foundBy": "venera in:name,description"
-    },
-    {
-      "repository": "NagasakiAno/VENERA_NEXT",
-      "description": "强大！可爱！自动化！一往无前！",
       "foundBy": "venera in:name,description"
     },
     {
@@ -16007,11 +16054,6 @@
       "foundBy": "venera in:name,description"
     },
     {
-      "repository": "alexanderabigail050-maker/venerable-adrian",
-      "description": "",
-      "foundBy": "venera in:name,description"
-    },
-    {
       "repository": "zmf678/venera-sources",
       "description": "Venera 漫画源整合：148 个去重源，index.json 一键订阅",
       "foundBy": "topic:venera"
@@ -16169,6 +16211,244 @@
       "trackedBy": "L-wizxm/venera-extra-sources"
     },
     {
+      "repository": "YongkeDet/V-configs",
+      "key": "baihehui",
+      "name": "百合会",
+      "fileName": "baihehui.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "baozi",
+      "name": "包子漫画",
+      "fileName": "baozi.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "boylove",
+      "name": "香香腐宅",
+      "fileName": "boylove.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "ccc",
+      "name": "CCC追漫台",
+      "fileName": "ccc.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "comic_walker",
+      "name": "カドコミ",
+      "fileName": "comic_walker.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "comick",
+      "name": "comick",
+      "fileName": "comick.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "copy_manga",
+      "name": "拷贝漫画",
+      "fileName": "copy_manga.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "copy_manga_multi_accounts",
+      "name": "拷贝漫画(多账号)",
+      "fileName": "copy_manga_multi_accounts.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "ehentai",
+      "name": "ehentai",
+      "fileName": "ehentai.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "goda",
+      "name": "GoDa漫画",
+      "fileName": "goda.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "hcomic",
+      "name": "H-Comic",
+      "fileName": "hcomic.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "hitomi",
+      "name": "hitomi.la",
+      "fileName": "hitomi.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "hot_manga",
+      "name": "热辣漫画",
+      "fileName": "hot_manga.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "ikmmh",
+      "name": "爱看漫",
+      "fileName": "ikmmh.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "jcomic",
+      "name": "jcomic.net",
+      "fileName": "jcomic.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "jm",
+      "name": "禁漫天堂",
+      "fileName": "jm.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "kavita",
+      "name": "Kavita",
+      "fileName": "kavita.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "komga",
+      "name": "Komga",
+      "fileName": "komga.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "Komiic",
+      "name": "Komiic",
+      "fileName": "komiic.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "lanraragi",
+      "name": "Lanraragi",
+      "fileName": "lanraragi.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "manga_dex",
+      "name": "MangaDex",
+      "fileName": "manga_dex.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "ManHuaGui",
+      "name": "漫画柜",
+      "fileName": "manhuagui.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "manhuaren",
+      "name": "漫画人",
+      "fileName": "manhuaren.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "manwaba_imagefix",
+      "name": "漫蛙",
+      "fileName": "manwaba_fixed.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "mh1234",
+      "name": "漫画1234",
+      "fileName": "mh1234.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "mh18",
+      "name": "18漫画",
+      "fileName": "mh18.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "mxs",
+      "name": "漫小肆",
+      "fileName": "mxs.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "mycomic",
+      "name": "MYCOMIC",
+      "fileName": "mycomic.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "nhentai",
+      "name": "nhentai",
+      "fileName": "nhentai.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "picacg",
+      "name": "Picacg",
+      "fileName": "picacg.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "shonen_jump_plus",
+      "name": "少年ジャンプ＋",
+      "fileName": "shonen_jump_plus.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "wnacg",
+      "name": "紳士漫畫",
+      "fileName": "wnacg.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "ykmh",
+      "name": "优酷漫画",
+      "fileName": "ykmh.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
+      "repository": "YongkeDet/V-configs",
+      "key": "zaimanhua",
+      "name": "再漫画",
+      "fileName": "zaimanhua.js",
+      "trackedBy": "YongkeDet/venera-configs"
+    },
+    {
       "repository": "caitlin-cheng-ccc/venera-configs",
       "key": "rumanhua",
       "name": "如漫画",
@@ -16294,10 +16574,6 @@
       "reason": "文件列表中没有 index.json 或 JavaScript"
     },
     {
-      "repository": "Vulpes-venera/CS50p",
-      "reason": "文件列表中没有 index.json 或 JavaScript"
-    },
-    {
       "repository": "buzhidao10068/venera2picacomic",
       "reason": "文件列表中没有 index.json 或 JavaScript"
     },
@@ -16336,14 +16612,44 @@
   ],
   "repositoryChecks": [
     {
-      "repository": "lwtor/venera-native",
-      "pushedAt": "2026-12-01T09:42:48Z",
+      "repository": "CyrilPeng/Venera-Next",
+      "pushedAt": "2026-12-02T08:28:05Z",
       "relevant": true,
       "reason": "文件列表含索引或脚本线索"
     },
     {
-      "repository": "Yo1sing/Venera-Edge",
-      "pushedAt": "2026-12-01T09:35:43Z",
+      "repository": "Venera-Works/Venera-Plus",
+      "pushedAt": "2026-12-02T02:31:22Z",
+      "relevant": true,
+      "reason": "文件列表含索引或脚本线索"
+    },
+    {
+      "repository": "aldobarduconeto/Venera",
+      "pushedAt": "2026-12-02T00:59:36Z",
+      "relevant": true,
+      "reason": "文件列表含索引或脚本线索"
+    },
+    {
+      "repository": "venerahome/venerahome.github.io",
+      "pushedAt": "2026-12-02T00:17:41Z",
+      "relevant": true,
+      "reason": "文件列表含索引或脚本线索"
+    },
+    {
+      "repository": "NagasakiAno/VENERA_NEXT",
+      "pushedAt": "2026-12-01T14:42:36Z",
+      "relevant": true,
+      "reason": "文件列表含索引或脚本线索"
+    },
+    {
+      "repository": "lwtor/venera-native",
+      "pushedAt": "2026-12-01T13:07:58Z",
+      "relevant": true,
+      "reason": "文件列表含索引或脚本线索"
+    },
+    {
+      "repository": "NONO-ChisaKotegawa/venera-sources",
+      "pushedAt": "2026-12-01T12:21:48Z",
       "relevant": true,
       "reason": "文件列表含索引或脚本线索"
     },
@@ -16354,14 +16660,8 @@
       "reason": "文件列表含索引或脚本线索"
     },
     {
-      "repository": "CyrilPeng/Venera-Next",
-      "pushedAt": "2026-12-01T09:01:51Z",
-      "relevant": true,
-      "reason": "文件列表含索引或脚本线索"
-    },
-    {
-      "repository": "Venera-Works/Venera-Plus",
-      "pushedAt": "2026-12-01T08:40:38Z",
+      "repository": "Yo1sing/Venera-Edge",
+      "pushedAt": "2026-12-01T09:35:43Z",
       "relevant": true,
       "reason": "文件列表含索引或脚本线索"
     },
@@ -16384,12 +16684,6 @@
       "reason": "文件列表中没有 index.json 或 JavaScript"
     },
     {
-      "repository": "venerahome/venerahome.github.io",
-      "pushedAt": "2026-11-30T17:23:33Z",
-      "relevant": true,
-      "reason": "文件列表含索引或脚本线索"
-    },
-    {
       "repository": "noelle-silva/Venera",
       "pushedAt": "2026-11-30T14:58:48Z",
       "relevant": true,
@@ -16398,12 +16692,6 @@
     {
       "repository": "yuxuanmian/venera",
       "pushedAt": "2026-11-30T12:22:52Z",
-      "relevant": true,
-      "reason": "文件列表含索引或脚本线索"
-    },
-    {
-      "repository": "NagasakiAno/VENERA_NEXT",
-      "pushedAt": "2026-11-30T11:01:30Z",
       "relevant": true,
       "reason": "文件列表含索引或脚本线索"
     },
@@ -16834,18 +17122,6 @@
       "reason": "文件列表中没有 index.json 或 JavaScript"
     },
     {
-      "repository": "alexanderabigail050-maker/venerable-adrian",
-      "pushedAt": "2026-11-16T11:26:03Z",
-      "relevant": true,
-      "reason": "文件列表含索引或脚本线索"
-    },
-    {
-      "repository": "Vulpes-venera/CS50p",
-      "pushedAt": "2026-11-16T09:29:52Z",
-      "relevant": false,
-      "reason": "文件列表中没有 index.json 或 JavaScript"
-    },
-    {
       "repository": "zmf678/venera-sources",
       "pushedAt": "2026-11-14T04:21:00Z",
       "relevant": true,
@@ -17052,6 +17328,6 @@
   ],
   "trial": {
     "limit": 40,
-    "selected": 10
+    "selected": 40
   }
 }

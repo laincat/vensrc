@@ -1,15 +1,15 @@
 # 上游变更与待审阅候选
 
-检查时间：2026-12-01T10:48:03.583982+00:00（UTC）。
-检查 73 个已登记仓库；发现 521 个未审阅源码构建。
+检查时间：2026-12-02T08:56:19.736126+00:00（UTC）。
+检查 73 个已登记仓库；发现 522 个未审阅源码构建。
 
 发现阶段只下载计算哈希、读取声明字段和主机名，不通过 list、init 或巡检执行。待审构建分三条通道：
 
-- **自动收录**（114 个）：已登记仓库的新 key 或已有 key 的严格升级；复核来源、排除规则、重复源和两端同轮匿名阅读后写入清单。
-- **试跑但不收录**（407 个）：新增目的地、凭据能力或重复来源等情况照常隔离试跑，结果见 [候选试跑短名单](CANDIDATES.md)，收录仍需人工审阅。
-- **不执行**（3 个文件）：未登记仓库只列出，不下载、不执行。
+- **自动收录**（116 个）：已登记仓库的新 key 或已有 key 的严格升级；复核来源、排除规则、重复源和两端同轮匿名阅读后写入清单。
+- **试跑但不收录**（406 个）：新增目的地、凭据能力或重复来源等情况照常隔离试跑，结果见 [候选试跑短名单](CANDIDATES.md)，收录仍需人工审阅。
+- **不执行**（37 个文件）：未登记仓库只列出，不下载、不执行。
 
-每轮最多试跑 40 个候选，自动收录通道优先；本轮安排 10 个。
+每轮最多试跑 40 个候选，自动收录通道优先；本轮安排 40 个。
 
 候选排除官方原版、转引，以及未严格高于官方版本的社区同 key 源。
 
@@ -20,6 +20,7 @@
 | 爱看漫 | ikmmh | 2.1.2 | Junkrat9527/venera-sources | 1.0.0 | 试跑但不收录 | 新增主机名：137syh.github.io | fdab1f9f87c055e33fdf069a744ef1ed60c1f421c4c85806b5e69412be9a6ee3 |
 | vomic | vomic | 1.2.0 | 137syh/venera-syh | 1.5.0 | 试跑但不收录 | 版本 1.2.0 未严格高于清单现有版本 1.2.1 | 525cf99fc99d62991069c3c01ecaff16b4044804ec451743ec7188af3f853846 |
 | 漫蛙吧 | manwaba | 1.0.3 | zakkida/venera-sources | 1.4.0 | 试跑但不收录 | 版本 1.0.3 未严格高于清单现有版本 1.1.3 | 6d85a9a18d2f44fb8b71ef598e6a74fb9de4b0ddd0260b3a6cb57fc05753f481 |
+| Lanraragi | lanraragi | 1.2.0 | zhimouzhou/venera-manga-sources | 1.4.0 | 试跑但不收录 | 版本 1.2.0 未严格高于清单现有版本 1.2.1 | b2bc20d13979a40bb5973ac56c6fcdaccc096bd95adcafc8e2317c9eda44e130 |
 | 腾讯动漫 | ac_qq | 1.0.1 | Angus-fw/venera-configs | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | c36110d27ea41a64fdd9f1180bc3cf4b0936b0cdffa0fb30a14c5c8c64612236 |
 | 漫蛙漫画 | mwuu | 1.2.0 | Angus-fw/venera-configs | 1.0.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 1cd62034164549749d971b15a7ac1e085c6d9b9bd721029038660d1635f1d49b |
 | 快看漫画 | kuaikan | 1.0.3 | Angus-fw/venera-configs | 1.0.0 | 试跑但不收录 | 新增凭据能力：account、cookie、deletecookies、login、loginh、loginwithwebview | a2a515bde9bb5c7b7c1b22417559e7d4db03e872523cef4053b9808c11cf93de |
@@ -74,9 +75,17 @@
 | 喜漫漫画 | favcomic | 1.0.0 | handahao666-boop/venera_comic_source | 1.6.3 | 自动收录 | 登记仓库的新 key，使用匿名样本 | b7190951bd24f1adc6a1d7df4a73d69d8e0bcb7bb0e8cb14f3a152479755c844 |
 | 极速漫画 | jisumanhua | 1.0.0 | handahao666-boop/venera_comic_source | 1.6.3 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 38eb4053fc3342a4872b30371d7f28966cdd422ffd9e14828eab92b74143768e |
 | 漫本 | manben | 1.0.1 | handahao666-boop/venera_comic_source | 1.6.3 | 试跑但不收录 | 版本 1.0.1 未严格高于清单现有版本 1.1.0 | d043c8fd82bbdbda1d3be667688ed0e6fb9a7be9bc26c146721ce26b8e05e250 |
+| ehentai | ehentai | 1.2.1 | hea784/venera-configs | 1.5.3 | 自动收录 | 1.2.0 → 1.2.1，未新增主机名 | 588a14db18b9c8126e6a3b4864c3f2a374fea686cf3de7bb0d1c4a9d9dd34053 |
+| 爱看漫 | ikmmh | 1.0.7 | hea784/venera-configs | 1.0.0 | 试跑但不收录 | 同 key 有更高版本的候选 3.0.2 | 17feac517145ec2b6b46db2026b8dea1bf4578ce1b66ac12ebce36a1046d6588 |
+| hitomi.la | hitomi | 1.1.3 | hea784/venera-configs | 1.4.6 | 自动收录 | 1.1.2 → 1.1.3，未新增主机名 | 8ba27a5dee5e7f62c10f73144c1de0ee210d1d244e6e4dbaaf7b5e03fe1de875 |
+| 再漫画 | zaimanhua | 1.0.3 | hea784/venera-configs | 1.0.0 | 自动收录 | 1.0.2 → 1.0.3，未新增主机名 | 194683168d15f9a19bb1029d259cf29f3c59bf4881cd0df563cd82df41db15f3 |
+| カドコミ | comic_walker | 1.0.2 | hea784/venera-configs | 1.6.0 | 试跑但不收录 | 同 key 有更高版本的候选 1.1.0 | ed7bb3b1b764021a79a95253561d1b4279fec5e8d749c98785b8481ab410a6e5 |
+| CCC追漫台 | ccc | 1.0.2 | hea784/venera-configs | 1.6.0 | 试跑但不收录 | 版本 1.0.2 未严格高于清单现有版本 1.0.2 | 89743e3f5d48a5b8d063c3209097c0249cc5b3e2b0a862552235ca38108dc804 |
+| 漫画人 | manhuaren | 1.0.1 | hea784/venera-configs | 1.6.0 | 试跑但不收录 | 版本 1.0.1 未严格高于清单现有版本 1.0.1 | 7953ba194590d960e21fe25f5a6ec440203436184beb685bb12bbe28a4d318e2 |
+| H-Comic | hcomic | 1.0.1 | hea784/venera-configs | 1.6.0 | 试跑但不收录 | 版本 1.0.1 未严格高于清单现有版本 1.0.1 | 7d62ecc297375fbb0b7428e6fd34983106223d7a4412e7df9a3b078001908839 |
 | 拷贝漫画 | copy_manga | 1.4.4 | hea784/venera-configs | 1.6.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | cfc7ddb4645bd99fe7fdf2c161cccd45c9cbb62e1164570c5f220cc16536af40 |
 | 拷贝漫画M | copy_manga_multi_accounts | 1.4.2 | hea784/venera-configs | 1.6.0 | 自动收录 | 1.4.1 → 1.4.2，未新增主机名 | 015642798121aa45426c7677e73c50b2b298d9dfb5650dd2e28342f010911341 |
-| 禁漫天堂 | jm | 1.4.2 | hea784/venera-configs | 1.5.0 | 试跑但不收录 | 版本 1.4.2 未严格高于清单现有版本 1.9.3 | e87e92b1e9d452b02dbe49e51f68f5d7db8fd18c050623c2f2396cf244b82df1 |
+| 禁漫天堂 | jm | 1.4.3 | hea784/venera-configs | 1.5.0 | 试跑但不收录 | 版本 1.4.3 未严格高于清单现有版本 1.9.3 | 369aec5926049c85b7f1b906b1f603b53a0fada49ef68eb68890399fb35ef01c |
 | 动漫屋 | dm5 | 0.2.1 | hea784/venera-configs | 1.6.0 | 试跑但不收录 | 版本 0.2.1 未严格高于清单现有版本 7.0.3 | 1a0824caf0a2e50c5cf58e78510a269a16132fed75a1b2a47e3f5356c647650f |
 | Mangabz | mangabz | 0.2.1 | hea784/venera-configs | 1.6.0 | 试跑但不收录 | 版本 0.2.1 未严格高于清单现有版本 1.0.0 | dbec3e86f137dcb04da56c490d61f3ab0c2e1ff848eec432249da2ed581889ce |
 | 极速漫画 | one_kkk | 0.2.1 | hea784/venera-configs | 1.6.0 | 试跑但不收录 | 版本 0.2.1 未严格高于清单现有版本 2.0.0 | e03fed20ae9e527ea4e2a2231ec9791df8d7a4e64f811499f3c0d5b6e4557c91 |
@@ -131,7 +140,7 @@
 | 51漫画 | manga51 | 1.3.0 | Junkrat9527/venera-sources | 1.6.0 | 试跑但不收录 | 新增主机名：cdn.jsdelivr.net | edaebdf2b61473888cce47c9d2cf58cb0cfc49c6d2d2ae88bbba2314c851a82c |
 | MangaDex | manga_dex | 1.9.4 | Junkrat9527/venera-sources | 1.4.0 | 试跑但不收录 | 新增凭据能力：accesstoken、authorization、cookie、loginrequiredmessage、refreshtoken | c1fda4f7542327ea9c35a485250b7f97ba51c65b831407a4f1474ee51728ae97 |
 | Mangabz | mangabz | 1.0.0 | YHQY-Dev/venera-sources | 1.0.0 | 试跑但不收录 | 版本 1.0.0 未严格高于清单现有版本 1.0.0 | 45ea62f02ef64fa0ad1f176fe125572b78d326060d06bf2964c7f8bc5dd63192 |
-| Mangabz | mangabz | 0.2.0 | zhimouzhou/venera-manga-sources | 1.6.0 | 试跑但不收录 | 版本 0.2.0 未严格高于清单现有版本 1.0.0 | ac1d497bfe0ba800b84ae3f5f5d4d0bf07dccd1174e8e24198cf5eadf00623b1 |
+| Mangabz | mangabz | 0.2.0 | Junkrat9527/venera-sources | 1.6.0 | 试跑但不收录 | 版本 0.2.0 未严格高于清单现有版本 1.0.0 | ac1d497bfe0ba800b84ae3f5f5d4d0bf07dccd1174e8e24198cf5eadf00623b1 |
 | 漫画柜 | manhuagui | 1.2.2 | YHQY-Dev/venera-sources | 1.4.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | b7f7995704b42b31010edf007c6a069bef77d3a96d03b5dca2d3456c6e2b29a4 |
 | 漫画人 | manhuaren | 2.0.0 | Junkrat9527/venera-sources | 1.6.0 | 试跑但不收录 | 新增主机名：cdn.jsdelivr.net | 5adc51fbd180f7f4b987d9f36c1f06951d3507a61def96385af2b72eb078508d |
 | 漫蛙吧 | manwaba | 1.0.3 | zhimouzhou/venera-manga-sources | 1.4.0 | 试跑但不收录 | 版本 1.0.3 未严格高于清单现有版本 1.1.3 | 2727adee5abf680436db5a962b460bd416bfdb3042c3e5b0256a595efe22323c |
@@ -319,11 +328,11 @@
 | 百合会 | baihehui | 1.0.2 | maplessovo/venera-configs | 1.4.0 | 试跑但不收录 | 同 key 同版本有多个不同构建，需人工选择 | 468084be3cc6d5959f9d0a5b8336d1b12b36dffdd563043b99848e271dfc74a4 |
 | 鸟鸟韩漫 | nnhanman | 1.1.1 | meaninglesslyy/venera-config | 1.6.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 41b72c230bf6336f67cd99002beca4032be3023cb43ab982288cad29574554a1 |
 | FoamGirl | foamgirl | 1.2.2 | meaninglesslyy/venera-config | 1.6.0 | 自动收录 | 1.2.1 → 1.2.2，未新增主机名 | e69074a5204c2f03532f37b85a2f3056bc6a17fe3d616a1a9cfacd51539fadf1 |
+| Xiutaku | xiutaku | 1.2.0 | meaninglesslyy/venera-config | 1.6.0 | 自动收录 | 1.1.0 → 1.2.0，未新增主机名 | c4f8273a0aea7bc7d7585cc3b3cbc5d99e0cc3f8775a939dd2cf6b042815c612 |
 | 绅士会所 | hentaiclub | 1.0.1 | meaninglesslyy/venera-config | 1.6.0 | 自动收录 | 1.0.0 → 1.0.1，未新增主机名 | 20acc17ba134a94094f9a57ca1c524d9e54ffbe6301bbd880d48f8b1fbe20ef8 |
 | Everia Club | everiaclub | 1.1.0 | meaninglesslyy/venera-config | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | c93c0d36386bcc781d7edadb27a88c81f4d18c0c1c806ee778206a45cbdd31b4 |
 | 美女图库 | pic12345 | 1.0.1 | meaninglesslyy/venera-config | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | bd1902405a618cd93132674566f9c8885fbf1b2fcaa9101177107e6449ea5165 |
 | CosBlay | cosblay | 1.0.0 | meaninglesslyy/venera-config | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | b90e424a9b85056d234b340dc1ac02bfe11b3abf07ace4e5424c2d1d522be50e |
-| 风流杂志 | trendszine | 1.1.0 | meaninglesslyy/venera-config | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | e168eec86cbfc44f9aab81debb82cab1b8414dabf62d562e80ca81ab866a4328 |
 | 香蕉漫画｜仅外部入口 | banana_external | 1.0.0 | Meloon-dr/venera-sources | 1.16.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 164c97511925503496ca1072f21b2d4cb7bd36cf5ad74dc8b52141010ef87529 |
 | 包子漫画｜仅外部入口 | baozi_external | 1.0.0 | Meloon-dr/venera-sources | 1.16.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 27f1e31e78a06be99888aefe5c608e28ff45aa7478d7ae979df6878f8c716d82 |
 | 动漫屋 | dm5_comics | 0.2.2 | Meloon-dr/venera-sources | 1.16.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | f40677fdcd9f50868dec7604ce926f96054c4c8b5f521b2d6e6473a6b2a33660 |
@@ -368,7 +377,6 @@
 | 瓜子漫画 | private_guazimanhua | 1.0.0 | Taototo/venera-comic-sources | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 1ee6cd9ca0b9508da4e0b008e93ecf959c5475c8a5ccae371f86c4a2f54d44ad |
 | 魅影画廊 | private_myhl | 1.0.2 | Taototo/venera-comic-sources | 1.2.0 | 自动收录 | 1.0.1 → 1.0.2，未新增主机名 | 898fd65f78c53deaa6f7850b58ec499d76c4d55a7c9024208e35263c134b4eea |
 | 韩漫屋（18+） | private_hmanwu | 1.1.2 | Taototo/venera-comic-sources | 1.0.0 | 试跑但不收录 | 新 key 涉及凭据能力：account、authorization、login、password | 9d0be11ce76a7027a8a1e990b2159dc9d534acfb98778e05d447555ed9288d48 |
-| 香香漫画（18+） | private_rungesc | 1.0.0 | Taototo/venera-comic-sources | 1.0.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 299b7326c6974c32f29b80f91ebc3f7219b1ff8a48ddbce746f78bc090641cba |
 | SZZS / 4KHD | photo_deck_4khd | 0.1.7 | tide23333-max/venera-photo-sources | 1.17.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | b08cf69155f15816b8264c49c27daf4a0a28bac485178e61d67eb92c89e3ce7c |
 | GirlStop | photo_deck_girlstop | 0.1.4 | tide23333-max/venera-photo-sources | 1.17.0 | 试跑但不收录 | 新 key 涉及凭据能力：account、deletecookies、getcookies、login、loginwithwebview | f8ebab172959a71ed447c310767c8623f1cc726a9ba0166881a4ef6f870064c5 |
 | DANRYOKU | photo_deck_danryoku | 0.1.6 | tide23333-max/venera-photo-sources | 1.17.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 8224c5f2de04a6381218dfb7a735456b3b453acecffe988c201509a8515a2578 |
@@ -487,12 +495,6 @@
 | 漫画皮 | manhuapi | 1.0.0 | YHQY-Dev/venera-sources | 1.0.0 | 试跑但不收录 | 版本 1.0.0 未严格高于清单现有版本 1.4.2 | 9ca6d84bf82e3ca03415cd0e05739767d11d32476527833d3048f54b876076c5 |
 | 包子漫画 | baozi | 1.1.7 | YHQY-Dev/venera-sources | 1.0.0 | 试跑但不收录 | 版本 1.1.7 未严格高于清单现有版本 1.1.7 | 1d16542756f3bbaa4f699fbf55996239c3842a3c188b05e72b8045c6fd95d650 |
 | 如漫画 | rumanhua | 1.1.0 | YHQY-Dev/venera-sources | 1.4.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 066120d2cf429efa904c7dc241e793e0ea16108e4bfc6ff482eadf50f7e45c3b |
-| 包子漫画 | baozi | 1.1.9 | YongkeDet/venera-configs | 1.5.0 | 试跑但不收录 | 新增主机名：www.baozimh.com | 9ad7272a59dd26ea7f59e471ef140a63acbbdd16bcdcf694615e2c9201794816 |
-| 拷贝漫画 | copy_manga | 1.4.4 | YongkeDet/venera-configs | 1.6.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | b1a444db46b30b74c5c2852e12e09ce61cf7f68276ec15d5d21e74bd9080a134 |
-| 香香腐宅 | boylove | 1.0.0 | YongkeDet/venera-configs | 1.4.0 | 试跑但不收录 | 版本 1.0.0 未严格高于清单现有版本 1.0.0 | ba8f2403ab0f5b42d91950371476b8bd02528dbe38521954475702094fad0b65 |
-| ehentai | ehentai | 1.2.0 | YongkeDet/venera-configs | 1.5.3 | 试跑但不收录 | 版本 1.2.0 未严格高于清单现有版本 1.2.0 | ea4bcfde4f7574141806426a3a842a30378e045b14c58d265458489a29f8ea43 |
-| Lanraragi | lanraragi | 1.2.0 | YongkeDet/venera-configs | 1.4.0 | 试跑但不收录 | 版本 1.2.0 未严格高于清单现有版本 1.2.1 | 5552689d5e7169ad86d8347a136aa38a6c86744c1afc730aa5ca61ed8e86efb5 |
-| 百合会 | baihehui | 1.0.0 | YongkeDet/venera-configs | 1.4.0 | 试跑但不收录 | 版本 1.0.0 未严格高于清单现有版本 1.0.0 | 4b00bf339136b3ed70390b3887c84069eb2e8ac748a564127515d9809f6fd7fc |
 | Hachiraw | hachiraw | 1.1.1 | YUIRIKIiii/venera-sources | 1.6.0 | 自动收录 | 1.0.0 → 1.1.1，未新增主机名 | 5fa4f3b3734d18239695bf83600b5ae230987bbf6e62fc3af84b611003569534 |
 | 包子漫画 | bzmgcn | 1.1.1 | YUIRIKIiii/venera-sources | 1.6.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | bdecb2aa93b51026f257c8ea3595e18b84ce027bbc1f47ee62d9e65b20c0dd67 |
 | 拷貝漫畫 | mangacopy | 1.1.1 | YUIRIKIiii/venera-sources | 1.6.0 | 试跑但不收录 | 新 key 涉及凭据能力：account、authorization、cookie、loginwithcookies | 6aa12f16583dae640200e5e95268646f26be592e82bc7a83219d9423bf3fcad1 |
@@ -519,7 +521,6 @@
 | 优酷漫画 | ykmh | 1.0.2 | zakkida/venera-sources | 1.4.0 | 试跑但不收录 | 版本 1.0.2 未严格高于清单现有版本 1.0.7 | f862f6aaac364564740ea77672fa248811d94c9176a6b1c73a42387bc9430ffe |
 | 漫画1234 | mh1234 | 1.0.1 | zakkida/venera-sources | 1.4.0 | 试跑但不收录 | 新增主机名：gmh1234.com | 913f1b26d976ddf2d67bbd6f56585453120fa9af90e9aa4b3bea50d1fa746538 |
 | Komga | komga | 1.0.1 | zakkida/venera-sources | 1.4.0 | 试跑但不收录 | 同 key 同版本有多个不同构建，需人工选择 | 550a18cf941e8f63904b0248ebc39329d124f8b8e259f7cc925873d89930bb79 |
-| 漫画1234 | mh1234 | 1.0.1 | zhimouzhou/venera-manga-sources | 1.4.0 | 试跑但不收录 | 同 key 同版本有多个不同构建，需人工选择 | b1f34a65e13d15d6ac3c03836c1b7e0a8f68c40bb6a490d7155d31c134035bab |
 | 漫客栈 | mkzhan | 1.0.1 | Zicheng0326/my-venera-sources | 1.0.0 | 试跑但不收录 | 版本 1.0.1 未严格高于清单现有版本 1.1.4 | 1959122cc804977ad90f8b09f23379af3e20fd23cd2ef4dab5da21ad8a854b67 |
 | 动漫啦 | dongmanla | 1.0.0 | Zicheng0326/my-venera-sources | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | d447e6094f06b4c15c53ec18b04cfc8d19a02a2f268235287dd77c2a0609ec74 |
 | 漫画柜 | manhuagui | 1.2.2 | Zicheng0326/my-venera-sources | 1.4.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | a70d41ae9b2a8c12430a97c52e154a811bb272e36ff905594929a86c786d56e8 |
@@ -545,6 +546,40 @@
 
 - `940440952/comic-sources`：漫画站（key `venera.js`，`venera.js`），来自 `morpuct/venera-sources-hub` 的索引
 - `AXmishell/venera-configs`：嬉皮漫画（key `hipmh`，`hipmh.js`），来自 `L-wizxm/venera-extra-sources` 的索引
+- `YongkeDet/V-configs`：百合会（key `baihehui`，`baihehui.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：包子漫画（key `baozi`，`baozi.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：香香腐宅（key `boylove`，`boylove.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：CCC追漫台（key `ccc`，`ccc.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：カドコミ（key `comic_walker`，`comic_walker.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：comick（key `comick`，`comick.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：拷贝漫画（key `copy_manga`，`copy_manga.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：拷贝漫画(多账号)（key `copy_manga_multi_accounts`，`copy_manga_multi_accounts.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：ehentai（key `ehentai`，`ehentai.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：GoDa漫画（key `goda`，`goda.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：H-Comic（key `hcomic`，`hcomic.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：hitomi.la（key `hitomi`，`hitomi.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：热辣漫画（key `hot_manga`，`hot_manga.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：爱看漫（key `ikmmh`，`ikmmh.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：jcomic.net（key `jcomic`，`jcomic.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：禁漫天堂（key `jm`，`jm.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：Kavita（key `kavita`，`kavita.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：Komga（key `komga`，`komga.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：Komiic（key `Komiic`，`komiic.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：Lanraragi（key `lanraragi`，`lanraragi.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：MangaDex（key `manga_dex`，`manga_dex.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：漫画柜（key `ManHuaGui`，`manhuagui.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：漫画人（key `manhuaren`，`manhuaren.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：漫蛙（key `manwaba_imagefix`，`manwaba_fixed.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：漫画1234（key `mh1234`，`mh1234.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：18漫画（key `mh18`，`mh18.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：漫小肆（key `mxs`，`mxs.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：MYCOMIC（key `mycomic`，`mycomic.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：nhentai（key `nhentai`，`nhentai.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：Picacg（key `picacg`，`picacg.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：少年ジャンプ＋（key `shonen_jump_plus`，`shonen_jump_plus.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：紳士漫畫（key `wnacg`，`wnacg.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：优酷漫画（key `ykmh`，`ykmh.js`），来自 `YongkeDet/venera-configs` 的索引
+- `YongkeDet/V-configs`：再漫画（key `zaimanhua`，`zaimanhua.js`），来自 `YongkeDet/venera-configs` 的索引
 - `caitlin-cheng-ccc/venera-configs`：如漫画（key `rumanhua`，`rumanhua.js`），来自 `L-wizxm/venera-extra-sources` 的索引
 
 ## 索引获取问题
@@ -574,16 +609,17 @@
 
 仅列本次 GitHub 更新排序搜索第一页的未登记仓库，尚未认定为漫画源，不代表全网穷尽。
 
-- `lwtor/venera-native`：Android 原生漫画阅读器，使用 Kotlin 与 Jetpack Compose 构建，兼容 Venera 漫画源生态。
-- `Yo1sing/Venera-Edge`：A comic app, but built with FRB (Flutter Rust Bridge).
-- `Kyosee/VeneraX`：基于 Venera 增强的跨平台漫画阅读器，支持 AI 翻译、鸿蒙系统及更多功能。 ／ An enhanced, cross-platform comic reader based on Venera, featuring AI translation, HarmonyOS support, and more.
 - `CyrilPeng/Venera-Next`：VeneraNext 是一个跨平台漫画阅读器，支持本地漫画、WebDAV 漫画源、第三方网络漫画源，支持 Android、iOS、Windows、鸿蒙、Linux、macOS 平台。
 - `Venera-Works/Venera-Plus`：VeneraPlus 是一个跨平台漫画阅读器。
+- `aldobarduconeto/Venera`：Leitor multiplataforma de quadrinhos locais e de fontes online. O aplicativo usa Flutter e permite adicionar fontes compatíveis escritas em JavaScript.
 - `venerahome/venerahome.github.io`：Venera Hasanova · Imoti Premier · Property in Greece
+- `NagasakiAno/VENERA_NEXT`：强大！可爱！自动化！一往无前！
+- `lwtor/venera-native`：Android 原生漫画阅读器，使用 Kotlin 与 Jetpack Compose 构建，兼容 Venera 漫画源生态。
 - `NONO-ChisaKotegawa/venera-sources`：Venera 漫画源订阅 · 15 个中文漫画站
+- `Kyosee/VeneraX`：基于 Venera 增强的跨平台漫画阅读器，支持 AI 翻译、鸿蒙系统及更多功能。 ／ An enhanced, cross-platform comic reader based on Venera, featuring AI translation, HarmonyOS support, and more.
+- `Yo1sing/Venera-Edge`：A comic app, but built with FRB (Flutter Rust Bridge).
 - `noelle-silva/Venera`：
 - `yuxuanmian/venera`：A comic app
-- `NagasakiAno/VENERA_NEXT`：强大！可爱！自动化！一往无前！
 - `Suuunyh/venera-direct-sources`：
 - `3176289965f-ai/my-venera-sources`：
 - `laincat/VeneraCat-Sources`：Shared cross-platform source collection and converters for VeneraCat
@@ -631,7 +667,6 @@
 - `sbajtl/massage-web-site`：Venera Massage Center - Built site
 - `Nakami003/Fujyoshi-VeneraNext`：Fujyoshi's VeneraNext Comic Sources
 - `lll152872/venera-lll`：venera 二次开发：无缝跨章阅读、书源隐藏、快捷搜索、追更检测优化、
-- `alexanderabigail050-maker/venerable-adrian`：
 - `zmf678/venera-sources`：Venera 漫画源整合：148 个去重源，index.json 一键订阅
 - `qhu91it/h3r0-venera-configs`：My custom config for venera
 - `wnzmb/venera-configs-wujiajun`：Venera 漫画源：nhentai / e-hentai / hitomi，指向自建 Cloudflare Worker 反代
@@ -661,4 +696,4 @@
 - `Kiastr/Venera-SSR`：A manga viewer.support realtime Coloring  and Anime4kSR and OCR translation.All running locally./ 一个支持不同漫画源,阅读实时,本地黑白漫画上色，anime4k超分辨率，本地ocr翻译的改版漫画阅读器
 - `Jieless55/venera-megacomicxadult`：R18漫画源
 
-另有 39 个搜索结果既没有漫画源索引 index.json，也没有 ComicSource 脚本，已从名单滤掉；无法判断的仓库照常列出。
+另有 38 个搜索结果既没有漫画源索引 index.json，也没有 ComicSource 脚本，已从名单滤掉；无法判断的仓库照常列出。

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-01T11:03:55.618094+00:00",
-  "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
+  "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+  "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
   "trialLimit": 40,
-  "testedThisRound": 10,
-  "untested": 0,
+  "testedThisRound": 40,
+  "untested": 7,
   "results": {
     "926ea5a941994d321df046149a91220244ba710e3dde52356939d7af1d19d67a": {
       "key": "comic_walker",
@@ -18,8 +18,8 @@
       "newHosts": [],
       "baselineVersion": "1.0.1",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -43,7 +43,7 @@
       "name": "漫画社",
       "version": "1.0.2",
       "repository": "handahao666-boop/venera_comic_source",
-      "url": "https://raw.githubusercontent.com/handahao666-boop/venera_comic_source/f66a66d4321f5f989d91be30eef005b8681a6ec7/manhuashe.js",
+      "url": "https://raw.githubusercontent.com/handahao666-boop/venera_comic_source/8cb10be1623cf418062fb4b2299fd8e94914f6d2/manhuashe.js",
       "lane": "auto",
       "reason": "new_key",
       "detail": "不同 key 的详情请求指向清单已有站点",
@@ -54,8 +54,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": true,
@@ -79,10 +79,10 @@
       "name": "漫画屋",
       "version": "1.0.1",
       "repository": "handahao666-boop/venera_comic_source",
-      "url": "https://raw.githubusercontent.com/handahao666-boop/venera_comic_source/f66a66d4321f5f989d91be30eef005b8681a6ec7/manhuawu.js",
+      "url": "https://raw.githubusercontent.com/handahao666-boop/venera_comic_source/8cb10be1623cf418062fb4b2299fd8e94914f6d2/manhuawu.js",
       "lane": "auto",
       "reason": "new_key",
-      "detail": "两端实际阅读样本不一致",
+      "detail": "登记仓库的新 key，使用匿名样本",
       "newHosts": [
         "github.com",
         "raw.githubusercontent.com",
@@ -90,32 +90,32 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
-          "core": true,
+          "core": false,
           "status": "failed",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
+          "breakAt": "comic.loadEp",
+          "category": "请求超时",
+          "reason": "网络请求超时"
         },
         "venera-next": {
-          "core": true,
-          "status": "passed",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
+          "core": false,
+          "status": "failed",
+          "breakAt": "comic.loadEp",
+          "category": "请求超时",
+          "reason": "网络请求超时"
         }
       },
-      "outcome": "rejected"
+      "outcome": "failed"
     },
     "02e74b777aa3e51bc06a0bb6550c73a785be98e0bb79f55baa83bce5e9106e59": {
       "key": "relamanhua",
       "name": "熱辣漫畫",
       "version": "1.0.0",
       "repository": "handahao666-boop/venera_comic_source",
-      "url": "https://raw.githubusercontent.com/handahao666-boop/venera_comic_source/f66a66d4321f5f989d91be30eef005b8681a6ec7/relamanhua.js",
+      "url": "https://raw.githubusercontent.com/handahao666-boop/venera_comic_source/8cb10be1623cf418062fb4b2299fd8e94914f6d2/relamanhua.js",
       "lane": "auto",
       "reason": "new_key",
       "detail": "登记仓库的新 key，使用匿名样本",
@@ -127,8 +127,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -152,7 +152,7 @@
       "name": "Comic Fury 中文",
       "version": "1.0.0",
       "repository": "handahao666-boop/venera_comic_source",
-      "url": "https://raw.githubusercontent.com/handahao666-boop/venera_comic_source/f66a66d4321f5f989d91be30eef005b8681a6ec7/comicfury.js",
+      "url": "https://raw.githubusercontent.com/handahao666-boop/venera_comic_source/8cb10be1623cf418062fb4b2299fd8e94914f6d2/comicfury.js",
       "lane": "auto",
       "reason": "new_key",
       "detail": "登记仓库的新 key，使用匿名样本",
@@ -163,8 +163,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -188,7 +188,7 @@
       "name": "喜漫漫画",
       "version": "1.0.0",
       "repository": "handahao666-boop/venera_comic_source",
-      "url": "https://raw.githubusercontent.com/handahao666-boop/venera_comic_source/f66a66d4321f5f989d91be30eef005b8681a6ec7/favcomic.js",
+      "url": "https://raw.githubusercontent.com/handahao666-boop/venera_comic_source/8cb10be1623cf418062fb4b2299fd8e94914f6d2/favcomic.js",
       "lane": "auto",
       "reason": "new_key",
       "detail": "登记仓库的新 key，使用匿名样本",
@@ -199,8 +199,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -224,15 +224,15 @@
       "name": "拷贝漫画M",
       "version": "1.4.2",
       "repository": "hea784/venera-configs",
-      "url": "https://raw.githubusercontent.com/hea784/venera-configs/44adb409829805569d4458be00b7c0464ba80377/copy_manga_multi_accounts.js",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/copy_manga_multi_accounts.js",
       "lane": "auto",
       "reason": "auto",
       "detail": "1.4.1 → 1.4.2，未新增主机名",
       "newHosts": [],
       "baselineVersion": "1.4.1",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -256,15 +256,15 @@
       "name": "GoDa漫画",
       "version": "1.2.4",
       "repository": "LX7kM9/venera-configs",
-      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/7575b0b3dcbbc473a84f6b3d001ba4544467eeee/goda.js",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/2a6b4638926e60b0c9fef886c5150d48e64158ed/goda.js",
       "lane": "auto",
       "reason": "auto",
       "detail": "1.2.1 → 1.2.4，未新增主机名",
       "newHosts": [],
       "baselineVersion": "1.2.1",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -297,8 +297,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -331,8 +331,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -359,29 +359,29 @@
       "url": "https://raw.githubusercontent.com/lldaydayhappy/venera-sources/c4c746845a2100fed299ae5225e07f5385eb5042/ykmh.js",
       "lane": "auto",
       "reason": "auto",
-      "detail": "1.0.7 → 1.1.0，未新增主机名",
+      "detail": "试跑访问新增主机名：js100.haotuyk.top",
       "newHosts": [],
       "baselineVersion": "1.0.7",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
-          "core": false,
+          "core": true,
           "status": "failed",
-          "breakAt": "search.load",
-          "category": "反爬拦截",
-          "reason": "Cloudflare challenge requires browser verification"
+          "breakAt": "",
+          "category": "",
+          "reason": ""
         },
         "venera-next": {
-          "core": false,
+          "core": true,
           "status": "failed",
-          "breakAt": "search.load",
-          "category": "反爬拦截",
-          "reason": "Cloudflare challenge requires browser verification"
+          "breakAt": "",
+          "category": "",
+          "reason": ""
         }
       },
-      "outcome": "failed"
+      "outcome": "rejected"
     },
     "cd6b7666ce1f410e87700bc6f5fe9b7c926b8133b8e5ba492aa12e321ed87c80": {
       "key": "manhuaren",
@@ -395,8 +395,8 @@
       "newHosts": [],
       "baselineVersion": "1.0.1",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": true,
@@ -420,15 +420,15 @@
       "name": "Pixiv",
       "version": "1.9.6",
       "repository": "LX7kM9/venera-configs",
-      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/7575b0b3dcbbc473a84f6b3d001ba4544467eeee/pixiv.js",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/2a6b4638926e60b0c9fef886c5150d48e64158ed/pixiv.js",
       "lane": "auto",
       "reason": "auto",
       "detail": "1.9.0 → 1.9.6，未新增主机名",
       "newHosts": [],
       "baselineVersion": "1.9.0",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -459,8 +459,8 @@
       "newHosts": [],
       "baselineVersion": "1.0.0",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -491,8 +491,8 @@
       "newHosts": [],
       "baselineVersion": "1.0.0",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -523,8 +523,8 @@
       "newHosts": [],
       "baselineVersion": "1.0.3",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -555,8 +555,8 @@
       "newHosts": [],
       "baselineVersion": "1.1.3",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": true,
@@ -587,8 +587,8 @@
       "newHosts": [],
       "baselineVersion": "1.0.0",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -619,8 +619,8 @@
       "newHosts": [],
       "baselineVersion": "1.0.6",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -651,8 +651,8 @@
       "newHosts": [],
       "baselineVersion": "1.2.0",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -683,8 +683,8 @@
       "newHosts": [],
       "baselineVersion": "1.0.0",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -708,15 +708,15 @@
       "name": "魅影画廊",
       "version": "1.0.2",
       "repository": "Taototo/venera-comic-sources",
-      "url": "https://raw.githubusercontent.com/Taototo/venera-comic-sources/abede94928dd8049ede2a36293d69763e2a22810/sources/private/myhl.js",
+      "url": "https://raw.githubusercontent.com/Taototo/venera-comic-sources/09612b3dc074f65b0470d9e9db992e431f317858/sources/private/myhl.js",
       "lane": "auto",
       "reason": "auto",
       "detail": "试跑访问新增主机名：tk3.myhl005.sbs",
       "newHosts": [],
       "baselineVersion": "1.0.1",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": true,
@@ -750,15 +750,15 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
           "status": "failed",
           "breakAt": "search.load",
-          "category": "返回结构或样本不满足契约",
-          "reason": "当前关键词或列表为空，需复核样本或解析规则"
+          "category": "请求超时",
+          "reason": "网络请求超时"
         },
         "venera-next": {
           "core": false,
@@ -823,8 +823,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -837,8 +837,8 @@
           "core": false,
           "status": "failed",
           "breakAt": "search.load",
-          "category": "请求限流",
-          "reason": "Invalid status code: 429"
+          "category": "请求超时",
+          "reason": "网络请求超时"
         }
       },
       "outcome": "failed"
@@ -857,8 +857,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -989,7 +989,7 @@
       "name": "CosBlay",
       "version": "1.0.0",
       "repository": "meaninglesslyy/venera-config",
-      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/b57b3c9b7256ec8223ca592c6f2af9d71f8d63d5/real_person_photo_book/cosblay.js",
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/474162aaf3641fed881fdcc23382213de21713b7/real_person_photo_book/cosblay.js",
       "lane": "auto",
       "reason": "new_key",
       "detail": "登记仓库的新 key，使用匿名样本",
@@ -1000,8 +1000,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -1034,8 +1034,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -1068,8 +1068,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -1102,8 +1102,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -1136,8 +1136,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -1206,8 +1206,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -1220,8 +1220,8 @@
           "core": false,
           "status": "failed",
           "breakAt": "search.load",
-          "category": "请求超时",
-          "reason": "网络请求超时"
+          "category": "HTTP 错误",
+          "reason": "搜索失败: 523"
         }
       },
       "outcome": "failed"
@@ -1311,8 +1311,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -1346,8 +1346,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -1381,8 +1381,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -1416,8 +1416,8 @@
       ],
       "baselineVersion": "",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -3096,41 +3096,6 @@
         }
       },
       "outcome": "rejected"
-    },
-    "e168eec86cbfc44f9aab81debb82cab1b8414dabf62d562e80ca81ab866a4328": {
-      "key": "trendszine",
-      "name": "风流杂志",
-      "version": "1.1.0",
-      "repository": "meaninglesslyy/venera-config",
-      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/b57b3c9b7256ec8223ca592c6f2af9d71f8d63d5/real_person_photo_book/trendszine.js",
-      "lane": "auto",
-      "reason": "new_key",
-      "detail": "登记仓库的新 key，使用匿名样本",
-      "newHosts": [
-        "cdn.jsdelivr.net",
-        "trendszine.com"
-      ],
-      "baselineVersion": "",
-      "reviewVersion": 3,
-      "checkedAt": "2026-11-29T08:59:51.445703+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46243655278",
-      "profiles": {
-        "venerax": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "search.load",
-          "category": "反爬拦截",
-          "reason": "Cloudflare challenge requires browser verification"
-        },
-        "venera-next": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "search.load",
-          "category": "反爬拦截",
-          "reason": "Cloudflare challenge requires browser verification"
-        }
-      },
-      "outcome": "failed"
     },
     "6d2fac84aa85f39c9a05d9846745f9dde22074d98fa2121635720c72248f0d80": {
       "key": "yidan",
@@ -5047,40 +5012,6 @@
           "breakAt": "comic.loadInfo",
           "category": "网络错误",
           "reason": "Network request failed: Request budget exceeded (60)"
-        }
-      },
-      "outcome": "failed"
-    },
-    "9ad7272a59dd26ea7f59e471ef140a63acbbdd16bcdcf694615e2c9201794816": {
-      "key": "baozi",
-      "name": "包子漫画",
-      "version": "1.1.9",
-      "repository": "YongkeDet/venera-configs",
-      "url": "https://raw.githubusercontent.com/YongkeDet/venera-configs/c728b1611f8b9a5b444c57c4231abb2305616beb/baozi.js",
-      "lane": "trial",
-      "reason": "new_hosts",
-      "detail": "新增主机名：www.baozimh.com",
-      "newHosts": [
-        "www.baozimh.com"
-      ],
-      "baselineVersion": "1.1.7",
-      "reviewVersion": 3,
-      "checkedAt": "2026-11-23T01:14:09.597361+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/45090862327",
-      "profiles": {
-        "venerax": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "comic.loadInfo",
-          "category": "需要登录",
-          "reason": "Invalid status code: 403"
-        },
-        "venera-next": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "comic.loadInfo",
-          "category": "需要登录",
-          "reason": "Invalid status code: 403"
         }
       },
       "outcome": "failed"
@@ -7378,70 +7309,6 @@
       },
       "outcome": "failed"
     },
-    "ba8f2403ab0f5b42d91950371476b8bd02528dbe38521954475702094fad0b65": {
-      "key": "boylove",
-      "name": "香香腐宅",
-      "version": "1.0.0",
-      "repository": "YongkeDet/venera-configs",
-      "url": "https://raw.githubusercontent.com/YongkeDet/venera-configs/c728b1611f8b9a5b444c57c4231abb2305616beb/boylove.js",
-      "lane": "trial",
-      "reason": "version",
-      "detail": "版本 1.0.0 未严格高于清单现有版本 1.0.0",
-      "newHosts": [],
-      "baselineVersion": "1.0.0",
-      "reviewVersion": 3,
-      "checkedAt": "2026-11-23T21:35:28.485967+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/45267685792",
-      "profiles": {
-        "venerax": {
-          "core": true,
-          "status": "partial",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
-        },
-        "venera-next": {
-          "core": true,
-          "status": "partial",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
-        }
-      },
-      "outcome": "passed"
-    },
-    "4b00bf339136b3ed70390b3887c84069eb2e8ac748a564127515d9809f6fd7fc": {
-      "key": "baihehui",
-      "name": "百合会",
-      "version": "1.0.0",
-      "repository": "YongkeDet/venera-configs",
-      "url": "https://raw.githubusercontent.com/YongkeDet/venera-configs/c728b1611f8b9a5b444c57c4231abb2305616beb/baihehui.js",
-      "lane": "trial",
-      "reason": "version",
-      "detail": "版本 1.0.0 未严格高于清单现有版本 1.0.0",
-      "newHosts": [],
-      "baselineVersion": "1.0.0",
-      "reviewVersion": 3,
-      "checkedAt": "2026-11-23T21:35:28.485967+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/45267685792",
-      "profiles": {
-        "venerax": {
-          "core": true,
-          "status": "failed",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
-        },
-        "venera-next": {
-          "core": true,
-          "status": "failed",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
-        }
-      },
-      "outcome": "passed"
-    },
     "bdecb2aa93b51026f257c8ea3595e18b84ce027bbc1f47ee62d9e65b20c0dd67": {
       "key": "bzmgcn",
       "name": "包子漫画",
@@ -8625,38 +8492,6 @@
           "breakAt": "comic.loadEp",
           "category": "HTTP 错误",
           "reason": "Invalid status: 404"
-        }
-      },
-      "outcome": "failed"
-    },
-    "b1a444db46b30b74c5c2852e12e09ce61cf7f68276ec15d5d21e74bd9080a134": {
-      "key": "copy_manga",
-      "name": "拷贝漫画",
-      "version": "1.4.4",
-      "repository": "YongkeDet/venera-configs",
-      "url": "https://raw.githubusercontent.com/YongkeDet/venera-configs/c728b1611f8b9a5b444c57c4231abb2305616beb/copy_manga.js",
-      "lane": "trial",
-      "reason": "ambiguous",
-      "detail": "与清单现有源重名或属于已合并的 key",
-      "newHosts": [],
-      "baselineVersion": "",
-      "reviewVersion": 3,
-      "checkedAt": "2026-11-24T17:56:10.923292+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/45449851274",
-      "profiles": {
-        "venerax": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "comic.loadInfo",
-          "category": "源配置错误",
-          "reason": "Setting not found: base_url"
-        },
-        "venera-next": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "comic.loadInfo",
-          "category": "源配置错误",
-          "reason": "Setting not found: base_url"
         }
       },
       "outcome": "failed"
@@ -9941,38 +9776,6 @@
       },
       "outcome": "failed"
     },
-    "ea4bcfde4f7574141806426a3a842a30378e045b14c58d265458489a29f8ea43": {
-      "key": "ehentai",
-      "name": "ehentai",
-      "version": "1.2.0",
-      "repository": "YongkeDet/venera-configs",
-      "url": "https://raw.githubusercontent.com/YongkeDet/venera-configs/c728b1611f8b9a5b444c57c4231abb2305616beb/ehentai.js",
-      "lane": "trial",
-      "reason": "version",
-      "detail": "版本 1.2.0 未严格高于清单现有版本 1.2.0",
-      "newHosts": [],
-      "baselineVersion": "1.2.0",
-      "reviewVersion": 3,
-      "checkedAt": "2026-11-25T02:40:47.642048+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/45532201890",
-      "profiles": {
-        "venerax": {
-          "core": true,
-          "status": "failed",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
-        },
-        "venera-next": {
-          "core": true,
-          "status": "failed",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
-        }
-      },
-      "outcome": "passed"
-    },
     "977de44db25ee29ce6b80ccec1cccc16b69f3ef846d95a34f8b6c73584241550": {
       "key": "ehentai",
       "name": "ehentai",
@@ -10106,15 +9909,15 @@
       "name": "绅士会所",
       "version": "1.0.1",
       "repository": "meaninglesslyy/venera-config",
-      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/b57b3c9b7256ec8223ca592c6f2af9d71f8d63d5/real_person_photo_book/hentaiclub.js",
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/474162aaf3641fed881fdcc23382213de21713b7/real_person_photo_book/hentaiclub.js",
       "lane": "auto",
       "reason": "auto",
       "detail": "1.0.0 → 1.0.1，未新增主机名",
       "newHosts": [],
       "baselineVersion": "1.0.0",
       "reviewVersion": 3,
-      "checkedAt": "2026-11-28T19:13:20.631353+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46178146416",
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
       "profiles": {
         "venerax": {
           "core": false,
@@ -11417,38 +11220,6 @@
       },
       "outcome": "failed"
     },
-    "5552689d5e7169ad86d8347a136aa38a6c86744c1afc730aa5ca61ed8e86efb5": {
-      "key": "lanraragi",
-      "name": "Lanraragi",
-      "version": "1.2.0",
-      "repository": "YongkeDet/venera-configs",
-      "url": "https://raw.githubusercontent.com/YongkeDet/venera-configs/c728b1611f8b9a5b444c57c4231abb2305616beb/lanraragi.js",
-      "lane": "trial",
-      "reason": "version",
-      "detail": "版本 1.2.0 未严格高于清单现有版本 1.2.1",
-      "newHosts": [],
-      "baselineVersion": "1.2.1",
-      "reviewVersion": 3,
-      "checkedAt": "2026-11-26T15:28:19.008964+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/45844988008",
-      "profiles": {
-        "venerax": {
-          "core": true,
-          "status": "failed",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
-        },
-        "venera-next": {
-          "core": true,
-          "status": "failed",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
-        }
-      },
-      "outcome": "passed"
-    },
     "c1f129e654e9031bc8582f7d65feeeb2d91b693a37e0835d77adcb4995baa514": {
       "key": "klmanga",
       "name": "KLManga(生肉)",
@@ -12675,38 +12446,6 @@
           "breakAt": "search.load",
           "category": "返回结构或样本不满足契约",
           "reason": "当前关键词或列表为空，需复核样本或解析规则"
-        }
-      },
-      "outcome": "failed"
-    },
-    "b1f34a65e13d15d6ac3c03836c1b7e0a8f68c40bb6a490d7155d31c134035bab": {
-      "key": "mh1234",
-      "name": "漫画1234",
-      "version": "1.0.1",
-      "repository": "zhimouzhou/venera-manga-sources",
-      "url": "https://raw.githubusercontent.com/zhimouzhou/venera-manga-sources/b3b22aaf832fb2382004b5be10a314e59c47e328/sources/mh1234.js",
-      "lane": "trial",
-      "reason": "ambiguous",
-      "detail": "同 key 同版本有多个不同构建，需人工选择",
-      "newHosts": [],
-      "baselineVersion": "1.0.0",
-      "reviewVersion": 3,
-      "checkedAt": "2026-11-27T00:10:12.927850+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/45912914029",
-      "profiles": {
-        "venerax": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "search.load",
-          "category": "请求超时",
-          "reason": "网络请求超时"
-        },
-        "venera-next": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "search.load",
-          "category": "请求超时",
-          "reason": "网络请求超时"
         }
       },
       "outcome": "failed"
@@ -14181,38 +13920,6 @@
           "breakAt": "search.load",
           "category": "需要登录",
           "reason": "Unexpected token '<', \"<html>  <h\"... is not valid JSON"
-        }
-      },
-      "outcome": "failed"
-    },
-    "e87e92b1e9d452b02dbe49e51f68f5d7db8fd18c050623c2f2396cf244b82df1": {
-      "key": "jm",
-      "name": "禁漫天堂",
-      "version": "1.4.2",
-      "repository": "hea784/venera-configs",
-      "url": "https://raw.githubusercontent.com/hea784/venera-configs/44adb409829805569d4458be00b7c0464ba80377/jm.js",
-      "lane": "trial",
-      "reason": "version",
-      "detail": "版本 1.4.2 未严格高于清单现有版本 1.9.3",
-      "newHosts": [],
-      "baselineVersion": "1.9.3",
-      "reviewVersion": 3,
-      "checkedAt": "2026-11-27T19:13:38.533097+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46052756127",
-      "profiles": {
-        "venerax": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "comic.loadEp",
-          "category": "源配置错误",
-          "reason": "Invalid Data"
-        },
-        "venera-next": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "comic.loadEp",
-          "category": "源配置错误",
-          "reason": "Invalid Data"
         }
       },
       "outcome": "failed"
@@ -17087,41 +16794,6 @@
       },
       "outcome": "failed"
     },
-    "299b7326c6974c32f29b80f91ebc3f7219b1ff8a48ddbce746f78bc090641cba": {
-      "key": "private_rungesc",
-      "name": "香香漫画（18+）",
-      "version": "1.0.0",
-      "repository": "Taototo/venera-comic-sources",
-      "url": "https://raw.githubusercontent.com/Taototo/venera-comic-sources/09612b3dc074f65b0470d9e9db992e431f317858/sources/private/rungesc.js",
-      "lane": "auto",
-      "reason": "new_key",
-      "detail": "登记仓库的新 key，使用匿名样本",
-      "newHosts": [
-        "raw.githubusercontent.com",
-        "www.rungesc.com"
-      ],
-      "baselineVersion": "",
-      "reviewVersion": 3,
-      "checkedAt": "2026-12-01T11:03:55.618094+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
-      "profiles": {
-        "venerax": {
-          "core": true,
-          "status": "passed",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
-        },
-        "venera-next": {
-          "core": true,
-          "status": "passed",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
-        }
-      },
-      "outcome": "queued"
-    },
     "d6f5fbaff90113ca450685f6e9fd0547f83bf3627c896edc9a83921a5f943a04": {
       "key": "cxc",
       "name": "CxC",
@@ -17285,6 +16957,134 @@
         }
       },
       "outcome": "passed"
+    },
+    "588a14db18b9c8126e6a3b4864c3f2a374fea686cf3de7bb0d1c4a9d9dd34053": {
+      "key": "ehentai",
+      "name": "ehentai",
+      "version": "1.2.1",
+      "repository": "hea784/venera-configs",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/ehentai.js",
+      "lane": "auto",
+      "reason": "auto",
+      "detail": "试跑访问新增主机名：pennkgv.fuxrewhujqcn.hath.network、praogxqcch.hath.network",
+      "newHosts": [],
+      "baselineVersion": "1.2.0",
+      "reviewVersion": 3,
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
+      "profiles": {
+        "venerax": {
+          "core": true,
+          "status": "failed",
+          "breakAt": "",
+          "category": "",
+          "reason": ""
+        },
+        "venera-next": {
+          "core": true,
+          "status": "failed",
+          "breakAt": "",
+          "category": "",
+          "reason": ""
+        }
+      },
+      "outcome": "rejected"
+    },
+    "8ba27a5dee5e7f62c10f73144c1de0ee210d1d244e6e4dbaaf7b5e03fe1de875": {
+      "key": "hitomi",
+      "name": "hitomi.la",
+      "version": "1.1.3",
+      "repository": "hea784/venera-configs",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/hitomi.js",
+      "lane": "auto",
+      "reason": "auto",
+      "detail": "1.1.2 → 1.1.3，未新增主机名",
+      "newHosts": [],
+      "baselineVersion": "1.1.2",
+      "reviewVersion": 3,
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
+      "profiles": {
+        "venerax": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "comic.loadInfo",
+          "category": "网络错误",
+          "reason": "Network request failed: Request budget exceeded (60)"
+        },
+        "venera-next": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "comic.loadInfo",
+          "category": "网络错误",
+          "reason": "Network request failed: Request budget exceeded (60)"
+        }
+      },
+      "outcome": "failed"
+    },
+    "194683168d15f9a19bb1029d259cf29f3c59bf4881cd0df563cd82df41db15f3": {
+      "key": "zaimanhua",
+      "name": "再漫画",
+      "version": "1.0.3",
+      "repository": "hea784/venera-configs",
+      "url": "https://raw.githubusercontent.com/hea784/venera-configs/ce60e313209dc9192a910e885a5c6a2b31b10798/zaimanhua.js",
+      "lane": "auto",
+      "reason": "auto",
+      "detail": "1.0.2 → 1.0.3，未新增主机名",
+      "newHosts": [],
+      "baselineVersion": "1.0.2",
+      "reviewVersion": 3,
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
+      "profiles": {
+        "venerax": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "comic.loadInfo",
+          "category": "源配置错误",
+          "reason": "漫画不存在或已被删除"
+        },
+        "venera-next": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "comic.loadInfo",
+          "category": "源配置错误",
+          "reason": "漫画不存在或已被删除"
+        }
+      },
+      "outcome": "failed"
+    },
+    "c4f8273a0aea7bc7d7585cc3b3cbc5d99e0cc3f8775a939dd2cf6b042815c612": {
+      "key": "xiutaku",
+      "name": "Xiutaku",
+      "version": "1.2.0",
+      "repository": "meaninglesslyy/venera-config",
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/474162aaf3641fed881fdcc23382213de21713b7/real_person_photo_book/xiutaku.js",
+      "lane": "auto",
+      "reason": "auto",
+      "detail": "试跑访问新增主机名：i.xiutaku.com",
+      "newHosts": [],
+      "baselineVersion": "1.1.0",
+      "reviewVersion": 3,
+      "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
+      "profiles": {
+        "venerax": {
+          "core": true,
+          "status": "failed",
+          "breakAt": "",
+          "category": "",
+          "reason": ""
+        },
+        "venera-next": {
+          "core": true,
+          "status": "failed",
+          "breakAt": "",
+          "category": "",
+          "reason": ""
+        }
+      },
+      "outcome": "rejected"
     }
   }
 }
