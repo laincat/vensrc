@@ -71,6 +71,7 @@ def seed(profile, catalogs, base):
         libraries.append(dict(id=name, name=f'Review {name}', enabled=True, priority=i, url=f'{base}/{name}.json'))
     dump(profile / 'appdata.json', dict(settings=dict(comicSourceLibraries=libraries, comicSourceOrigins=origins,
          comicSourceProvenance=provenance, comicSourceLibrariesMigrated=True, checkUpdateOnStart=False, minimizeToTray=False), searchHistory=[]))
+    dump(profile / 'implicitData.json', dict(favoriteFolder=dict(name='Shelf',isNetwork=False)))
     dump(EVIDENCE / 'readonly-loopback-catalogs.json', entries)
 
 
@@ -191,6 +192,30 @@ def run():
         _,x,y = min(matches)
         window.click_input(coords=(x,y))
 
+    def home_views(label):
+        # Home and Favorites rail icons from run 47065067257 are at fixed
+        # logical positions in the 1024-wide runner viewport. Verify each page.
+        if window.capture_as_image().size != (1040,744):
+            raise RuntimeError('Unexpected runner viewport for Home and Favorites navigation')
+        window.click_input(coords=(44,171))
+        find('Shelf')
+        for key in SOURCES:
+            find(key)
+        capture(label+'-Shelf')
+        window.click_input(coords=(44,129))
+        for _ in range(6):
+            try:
+                click('History',timeout=1)
+                break
+            except RuntimeError:
+                window.wheel_mouse_input(wheel_dist=5)
+        find('Back')
+        history_text = '\n'.join(e.window_text() for e in window.descendants())
+        capture(label+'-history')
+        if any(key not in history_text for key in SOURCES) or history_text.count('Page 7') < 2:
+            raise RuntimeError('History did not render both page-7 rows')
+        click('Back')
+
     def sources_page():
         # The home dashboard's Comic Source section can be below the fold.
         for _ in range(8):
@@ -206,7 +231,9 @@ def run():
     window = None
     try:
         window = launch()
+        find('History')
         capture('launch')
+        home_views('seed')
         sources_page()
         click('Check updates')
         for phase in ('new','rollback'):
@@ -233,6 +260,8 @@ def run():
             window.close()
             proc.wait(timeout=20)
             window = launch()
+            find('History')
+            home_views(phase+'-reopened')
             sources_page()
             for key,(name,*_) in SOURCES.items():
                 find(name+' · Vensrc MOD' if phase=='new' else name)
