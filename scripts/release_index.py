@@ -100,7 +100,7 @@ def validate(root, check_latest=False):
             assert locked["sha256"] == item["sha256"] == record["source"]["sourceSha256"]
             assert locked["checkedAt"] == state["checkedAt"]
             assert locked["cliCommit"] == state["cli"]["commit"]
-            assert locked["status"] == record["source"]["status"] and audit.core(record["source"])
+            assert locked["status"] == record["source"]["status"] and audit.eligible_read(item, record["source"])
             assert record["source"]["key"] == item["key"]
             assert audit.channel_for(item, root) == channel, "订阅通道与审阅构建不一致"
             assert entry["description"] == audit.subscription_description(channel, item, note_config), "订阅描述与审阅文案不一致"
@@ -118,7 +118,7 @@ def validate(root, check_latest=False):
                 assert locked["sample"][key] == value
     eligible = [item for item in items.values()
                 if not audit.excluded_official(item, exclusions, community)
-                and audit.core(records[(item["id"], "venerax")]["source"])]
+                and audit.eligible_read(item, records[(item["id"], "venerax")]["source"])]
     assert set(by_key) == {item["key"] for item in eligible}, "锁定清单与本轮通过核心阅读的 key 不一致"
     assert {entry["key"] for entry in subscriptions["mods"]} == {
         item["key"] for item in eligible if audit.channel_for(item, root) == "mods"

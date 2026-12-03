@@ -410,6 +410,21 @@ class ReleaseIndexTests(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 release.validate(root)
 
+    def test_search_repair_needs_search_results_in_addition_to_reading(self):
+        stages = [{"path": path, "status": "passed"} for path in (
+            "source.load", "explore[0].load", "comic.loadInfo", "comic.loadEp", "image.download", "image.decode")]
+        record = {"stages": stages}
+        self.assertTrue(audit.eligible_read({}, record))
+        item = {"requireSearch": True}
+        self.assertFalse(audit.eligible_read(item, record))
+        search = {"path": "search.load", "status": "passed", "output": {"counts": {"comics": 0}}}
+        stages.append(search)
+        self.assertFalse(audit.eligible_read(item, record))
+        search["output"]["counts"]["comics"] = 1
+        self.assertTrue(audit.eligible_read(item, record))
+        search["status"] = "failed"
+        self.assertFalse(audit.eligible_read(item, record))
+
     def test_readable_mod_takes_priority_over_popular_original_with_same_key(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
