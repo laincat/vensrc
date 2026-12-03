@@ -1,0 +1,921 @@
+{
+  "hitomi": {
+    "key": "hitomi",
+    "runId": "2026-12-03T16:23:00.622Z-hitomi",
+    "startedUTC": "2026-12-03T16:23:00.625Z",
+    "pin": "a04e05591f7832f7166d6660546613c114d6738a",
+    "sourceSHA256": "af174079e017718268c1e55b4c955228aab80e97813fe5da15798050840c5d92",
+    "version": "1.1.2",
+    "cli": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
+    "anonymous": true,
+    "stages": [
+      {
+        "name": "source.load",
+        "args": [],
+        "utc": "2026-12-03T16:23:00.652Z",
+        "status": "returned"
+      },
+      {
+        "name": "init",
+        "args": [],
+        "utc": "2026-12-03T16:23:00.664Z",
+        "status": "returned"
+      },
+      {
+        "name": "search.load",
+        "args": [
+          "naruto",
+          [
+            "0"
+          ],
+          1
+        ],
+        "utc": "2026-12-03T16:23:00.665Z",
+        "status": "returned",
+        "count": 25
+      },
+      {
+        "name": "comic.loadInfo",
+        "args": [
+          "4375654"
+        ],
+        "utc": "2026-12-03T16:23:08.377Z",
+        "status": "returned"
+      },
+      {
+        "name": "comic.loadEp",
+        "args": [
+          "4375654",
+          null
+        ],
+        "utc": "2026-12-03T16:23:09.309Z",
+        "status": "returned",
+        "count": 104
+      },
+      {
+        "name": "comic.onImageLoad",
+        "args": [
+          "returned image[0]",
+          "4375654",
+          null
+        ],
+        "utc": "2026-12-03T16:23:09.894Z",
+        "status": "returned"
+      },
+      {
+        "name": "image.fetch",
+        "args": [
+          0
+        ],
+        "utc": "2026-12-03T16:23:09.895Z",
+        "status": "returned",
+        "bytes": 33842
+      },
+      {
+        "name": "image.decode",
+        "args": [
+          0
+        ],
+        "utc": "2026-12-03T16:23:11.282Z",
+        "status": "returned",
+        "width": 1732,
+        "height": 1193,
+        "bytes": 33842
+      }
+    ],
+    "http": [
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:00.668Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 10
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:02.680Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 206,
+        "bytes": 464
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:03.642Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 206,
+        "bytes": 464
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:03.912Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 206,
+        "bytes": 464
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:04.490Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 206,
+        "bytes": 464
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:04.756Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 206,
+        "bytes": 464
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:05.022Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 206,
+        "bytes": 464
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:05.289Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 206,
+        "bytes": 464
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:05.555Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 206,
+        "bytes": 22112
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.135Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 2792
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.136Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 2171
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.137Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 2179
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.139Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 3302
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.140Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 1831
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.141Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 5553
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.143Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 7971
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.144Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 4729
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.146Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 2226
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.147Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 2758
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.148Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 2609
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.149Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 5352
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.150Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 4046
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.151Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 5352
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.152Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 1871
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.153Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 5351
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.154Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 3387
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.155Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 2491
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.156Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 2078
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.158Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 2578
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.159Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 6996
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.160Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 2221
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.162Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 2399
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.163Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 2535
+      },
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:06.164Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 3525
+      },
+      {
+        "phase": "comic.loadInfo",
+        "utc": "2026-12-03T16:23:08.377Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 16587
+      },
+      {
+        "phase": "comic.loadInfo",
+        "utc": "2026-12-03T16:23:08.946Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 3195
+      },
+      {
+        "phase": "comic.loadInfo",
+        "utc": "2026-12-03T16:23:08.947Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 2688
+      },
+      {
+        "phase": "comic.loadInfo",
+        "utc": "2026-12-03T16:23:08.948Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 2730
+      },
+      {
+        "phase": "comic.loadInfo",
+        "utc": "2026-12-03T16:23:08.948Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 2733
+      },
+      {
+        "phase": "comic.loadInfo",
+        "utc": "2026-12-03T16:23:08.949Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 3597
+      },
+      {
+        "phase": "comic.loadEp",
+        "utc": "2026-12-03T16:23:09.309Z",
+        "method": "GET",
+        "sent": true,
+        "host": "ltn.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 21491
+      },
+      {
+        "phase": "image.fetch",
+        "utc": "2026-12-03T16:23:09.895Z",
+        "method": "GET",
+        "sent": true,
+        "host": "a1.gold-usergeneratedcontent.net",
+        "status": 200,
+        "bytes": 33842
+      }
+    ],
+    "client": {
+      "name": "venerax",
+      "repository": "Kyosee/VeneraX",
+      "commit": "a4e20b9f14061fd333e89ca31c6458571e7a7e00",
+      "version": "2.3.6",
+      "bootstrapSha256": "bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a",
+      "scope": "全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟"
+    },
+    "comicSelection": {
+      "id": "4375654",
+      "origin": "search returned"
+    },
+    "episodeSelection": {
+      "id": null,
+      "origin": "single chapter default"
+    },
+    "finishedUTC": "2026-12-03T16:23:11.405Z",
+    "outboundCount": 42
+  },
+  "jcomic": {
+    "key": "jcomic",
+    "runId": "2026-12-03T16:24:07.268Z-jcomic",
+    "startedUTC": "2026-12-03T16:24:07.270Z",
+    "pin": "a04e05591f7832f7166d6660546613c114d6738a",
+    "sourceSHA256": "afd7dc75ac1216eec39350ca7a7228d836183b9ec61751f3064dcc53a97422b1",
+    "version": "1.0.0",
+    "cli": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
+    "anonymous": true,
+    "stages": [
+      {
+        "name": "source.load",
+        "args": [],
+        "utc": "2026-12-03T16:24:07.275Z",
+        "status": "returned"
+      },
+      {
+        "name": "init",
+        "args": [],
+        "utc": "2026-12-03T16:24:07.276Z",
+        "status": "returned"
+      },
+      {
+        "name": "search.load",
+        "args": [
+          "火影",
+          [
+            "0"
+          ],
+          1
+        ],
+        "utc": "2026-12-03T16:24:07.277Z",
+        "status": "returned",
+        "count": 21
+      },
+      {
+        "name": "comic.loadInfo",
+        "args": [
+          "发情期 (火影忍者 同人) | Temporada De Apareamiento (Naruto)"
+        ],
+        "utc": "2026-12-03T16:24:08.764Z",
+        "status": "returned"
+      },
+      {
+        "name": "comic.loadEp",
+        "args": [
+          "发情期 (火影忍者 同人) | Temporada De Apareamiento (Naruto)",
+          "1"
+        ],
+        "utc": "2026-12-03T16:24:08.928Z",
+        "status": "returned",
+        "count": 28
+      },
+      {
+        "name": "comic.onImageLoad",
+        "args": [
+          "returned image[0]",
+          "发情期 (火影忍者 同人) | Temporada De Apareamiento (Naruto)",
+          "1"
+        ],
+        "utc": "2026-12-03T16:24:09.158Z",
+        "status": "returned"
+      },
+      {
+        "name": "image.fetch",
+        "args": [
+          0
+        ],
+        "utc": "2026-12-03T16:24:09.159Z",
+        "status": "returned",
+        "bytes": 97863
+      },
+      {
+        "name": "image.decode",
+        "args": [
+          0
+        ],
+        "utc": "2026-12-03T16:24:10.410Z",
+        "status": "returned",
+        "width": 750,
+        "height": 1000,
+        "bytes": 97863
+      }
+    ],
+    "http": [
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:24:07.278Z",
+        "method": "GET",
+        "sent": true,
+        "host": "jcomic.net",
+        "status": 200,
+        "bytes": 46030
+      },
+      {
+        "phase": "comic.loadInfo",
+        "utc": "2026-12-03T16:24:08.765Z",
+        "method": "GET",
+        "sent": true,
+        "host": "jcomic.net",
+        "status": 200,
+        "bytes": 12644
+      },
+      {
+        "phase": "comic.loadEp",
+        "utc": "2026-12-03T16:24:08.928Z",
+        "method": "GET",
+        "sent": true,
+        "host": "jcomic.net",
+        "status": 200,
+        "bytes": 29835
+      },
+      {
+        "phase": "image.fetch",
+        "utc": "2026-12-03T16:24:09.159Z",
+        "method": "GET",
+        "sent": true,
+        "host": "img.jcomic.net",
+        "status": 200,
+        "bytes": 97863
+      }
+    ],
+    "client": {
+      "name": "venerax",
+      "repository": "Kyosee/VeneraX",
+      "commit": "a4e20b9f14061fd333e89ca31c6458571e7a7e00",
+      "version": "2.3.6",
+      "bootstrapSha256": "bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a",
+      "scope": "全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟"
+    },
+    "comicSelection": {
+      "id": "发情期 (火影忍者 同人) | Temporada De Apareamiento (Naruto)",
+      "origin": "search returned"
+    },
+    "episodeSelection": {
+      "id": "1",
+      "origin": "detail returned"
+    },
+    "finishedUTC": "2026-12-03T16:24:10.468Z",
+    "outboundCount": 4
+  },
+  "Komiic": {
+    "key": "Komiic",
+    "runId": "2026-12-03T16:23:00.691Z-Komiic",
+    "startedUTC": "2026-12-03T16:23:00.693Z",
+    "pin": "a04e05591f7832f7166d6660546613c114d6738a",
+    "sourceSHA256": "a467325b6be833afc676099e66563a9af849641ef9e548d1f2304cd2d883d1e8",
+    "version": "1.0.3",
+    "cli": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
+    "anonymous": true,
+    "stages": [
+      {
+        "name": "source.load",
+        "args": [],
+        "utc": "2026-12-03T16:23:00.715Z",
+        "status": "returned"
+      },
+      {
+        "name": "init",
+        "args": [],
+        "utc": "2026-12-03T16:23:00.718Z",
+        "status": "returned"
+      },
+      {
+        "name": "search.load",
+        "args": [
+          "火影忍者",
+          [],
+          1
+        ],
+        "utc": "2026-12-03T16:23:00.719Z",
+        "status": "returned",
+        "count": 3
+      },
+      {
+        "name": "comic.loadInfo",
+        "args": [
+          "207"
+        ],
+        "utc": "2026-12-03T16:23:02.295Z",
+        "status": "returned"
+      },
+      {
+        "name": "comic.loadEp",
+        "args": [
+          "207",
+          "2847"
+        ],
+        "utc": "2026-12-03T16:23:02.817Z",
+        "status": "returned",
+        "count": 190
+      },
+      {
+        "name": "comic.onImageLoad",
+        "args": [
+          "returned image[0]",
+          "207",
+          "2847"
+        ],
+        "utc": "2026-12-03T16:23:03.078Z",
+        "status": "returned"
+      },
+      {
+        "name": "image.fetch",
+        "args": [
+          0
+        ],
+        "utc": "2026-12-03T16:23:03.078Z",
+        "status": "returned",
+        "bytes": 327722
+      },
+      {
+        "name": "image.decode",
+        "args": [
+          0
+        ],
+        "utc": "2026-12-03T16:23:03.581Z",
+        "status": "returned",
+        "width": 980,
+        "height": 1412,
+        "bytes": 327722
+      }
+    ],
+    "http": [
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:00.794Z",
+        "method": "POST",
+        "sent": true,
+        "host": "komiic.com",
+        "status": 200,
+        "bytes": 2339
+      },
+      {
+        "phase": "comic.loadInfo",
+        "utc": "2026-12-03T16:23:02.295Z",
+        "method": "POST",
+        "sent": true,
+        "host": "komiic.com",
+        "status": 200,
+        "bytes": 116
+      },
+      {
+        "phase": "comic.loadInfo",
+        "utc": "2026-12-03T16:23:02.421Z",
+        "method": "POST",
+        "sent": true,
+        "host": "komiic.com",
+        "status": 200,
+        "bytes": 9297
+      },
+      {
+        "phase": "comic.loadInfo",
+        "utc": "2026-12-03T16:23:02.422Z",
+        "method": "POST",
+        "sent": true,
+        "host": "komiic.com",
+        "status": 200,
+        "bytes": 10832
+      },
+      {
+        "phase": "comic.loadEp",
+        "utc": "2026-12-03T16:23:02.817Z",
+        "method": "POST",
+        "sent": true,
+        "host": "komiic.com",
+        "status": 200,
+        "bytes": 20552
+      },
+      {
+        "phase": "image.fetch",
+        "utc": "2026-12-03T16:23:03.078Z",
+        "method": "GET",
+        "sent": true,
+        "host": "komiic.com",
+        "status": 200,
+        "bytes": 327722
+      }
+    ],
+    "client": {
+      "name": "venerax",
+      "repository": "Kyosee/VeneraX",
+      "commit": "a4e20b9f14061fd333e89ca31c6458571e7a7e00",
+      "version": "2.3.6",
+      "bootstrapSha256": "bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a",
+      "scope": "全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟"
+    },
+    "comicSelection": {
+      "id": "207",
+      "origin": "search returned"
+    },
+    "episodeSelection": {
+      "id": "2847",
+      "origin": "detail returned"
+    },
+    "finishedUTC": "2026-12-03T16:23:03.658Z",
+    "outboundCount": 6
+  },
+  "goda": {
+    "key": "goda",
+    "runId": "2026-12-03T16:23:02.432Z-goda",
+    "startedUTC": "2026-12-03T16:23:02.433Z",
+    "pin": "a04e05591f7832f7166d6660546613c114d6738a",
+    "sourceSHA256": "dc94b8d5074e342633b2f1c4ca74e9d7cfa3a6952890ab9a56f5c675a1a16fc5",
+    "version": "1.2.1",
+    "cli": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
+    "anonymous": true,
+    "stages": [
+      {
+        "name": "source.load",
+        "args": [],
+        "utc": "2026-12-03T16:23:02.437Z",
+        "status": "returned"
+      },
+      {
+        "name": "init",
+        "args": [],
+        "utc": "2026-12-03T16:23:02.439Z",
+        "status": "returned"
+      },
+      {
+        "name": "search.load",
+        "args": [
+          "火影忍者全彩版",
+          [],
+          1
+        ],
+        "utc": "2026-12-03T16:23:02.440Z",
+        "status": "returned",
+        "count": 5
+      },
+      {
+        "name": "comic.loadInfo",
+        "args": [
+          "/manga/huoyingrenzhequancaiban-jiyingshe"
+        ],
+        "utc": "2026-12-03T16:23:03.877Z",
+        "status": "returned"
+      },
+      {
+        "name": "comic.loadEp",
+        "args": [
+          "/manga/huoyingrenzhequancaiban-jiyingshe",
+          "5205@412417"
+        ],
+        "utc": "2026-12-03T16:23:06.161Z",
+        "status": "returned",
+        "count": 57
+      },
+      {
+        "name": "image.fetch",
+        "args": [
+          0
+        ],
+        "utc": "2026-12-03T16:23:06.443Z",
+        "status": "returned",
+        "bytes": 133120
+      },
+      {
+        "name": "image.decode",
+        "args": [
+          0
+        ],
+        "utc": "2026-12-03T16:23:08.645Z",
+        "status": "returned",
+        "width": 623,
+        "height": 960,
+        "bytes": 133120
+      }
+    ],
+    "http": [
+      {
+        "phase": "search.load",
+        "utc": "2026-12-03T16:23:02.472Z",
+        "method": "GET",
+        "sent": true,
+        "host": "godamh.com",
+        "status": 200,
+        "bytes": 40390
+      },
+      {
+        "phase": "comic.loadInfo",
+        "utc": "2026-12-03T16:23:03.877Z",
+        "method": "GET",
+        "sent": true,
+        "host": "godamh.com",
+        "status": 200,
+        "bytes": 63053
+      },
+      {
+        "phase": "comic.loadInfo",
+        "utc": "2026-12-03T16:23:04.512Z",
+        "method": "GET",
+        "sent": true,
+        "host": "v2.apikk.top",
+        "status": 200,
+        "bytes": 27057
+      },
+      {
+        "phase": "comic.loadEp",
+        "utc": "2026-12-03T16:23:06.162Z",
+        "method": "GET",
+        "sent": true,
+        "host": "v2.apikk.top",
+        "status": 200,
+        "bytes": 10840
+      },
+      {
+        "phase": "image.fetch",
+        "utc": "2026-12-03T16:23:06.443Z",
+        "method": "GET",
+        "sent": true,
+        "host": "c-nd3-1.6wm.top",
+        "status": 200,
+        "bytes": 133120
+      }
+    ],
+    "client": {
+      "name": "venerax",
+      "repository": "Kyosee/VeneraX",
+      "commit": "a4e20b9f14061fd333e89ca31c6458571e7a7e00",
+      "version": "2.3.6",
+      "bootstrapSha256": "bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a",
+      "scope": "全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟"
+    },
+    "comicSelection": {
+      "id": "/manga/huoyingrenzhequancaiban-jiyingshe",
+      "origin": "search returned"
+    },
+    "episodeSelection": {
+      "id": "5205@412417",
+      "origin": "detail returned"
+    },
+    "finishedUTC": "2026-12-03T16:23:08.711Z",
+    "outboundCount": 5
+  }
+}
