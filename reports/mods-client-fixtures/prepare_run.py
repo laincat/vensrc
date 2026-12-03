@@ -87,6 +87,11 @@ def live(keys):
         target = profile_root / file
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(cached, target)
+    restrict_anonymous_reading(run)
+    return run_cases(run, keys, pin, adapter, patches)
+
+
+def restrict_anonymous_reading(run):
     # Restrict the CLI stage scheduler and latch the first denial at the transport,
     # before any source-internal fallback or following stage can issue a request.
     for file, edits in {
@@ -114,6 +119,11 @@ def live(keys):
                 raise ValueError(f'Unexpected {file} fixture anchor')
             text = text.replace(before, after)
         target.write_text(text, encoding='utf8', newline='\n')
+
+
+def run_cases(run, keys, pin, adapter, patches):
+    import cloud_audit as audit
+
     catalog = audit.load(ROOT / 'monitor/catalog.json')['sources']
     pending = audit.load(ROOT / 'data/pending-updates.json')['updates']
     originals = {item['key']: item for item in catalog if item['key'] in ('hot_manga', 'jm')
