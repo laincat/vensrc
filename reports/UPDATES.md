@@ -1,15 +1,15 @@
 # 上游变更与待审阅候选
 
-检查时间：2026-12-03T11:56:34.964181+00:00（UTC）。
-检查 73 个已登记仓库；发现 520 个未审阅源码构建。
+检查时间：2026-12-03T16:07:34.042214+00:00（UTC）。
+检查 73 个已登记仓库；发现 521 个未审阅源码构建。
 
 发现阶段只下载计算哈希、读取声明字段和主机名，不通过 list、init 或巡检执行。待审构建分三条通道：
 
-- **自动收录**（114 个）：已登记仓库的新 key 或已有 key 的严格升级；复核来源、排除规则、重复源和两端同轮匿名阅读后写入清单。
+- **自动收录**（115 个）：已登记仓库的新 key 或已有 key 的严格升级；复核来源、排除规则、重复源和两端同轮匿名阅读后写入清单。
 - **试跑但不收录**（406 个）：新增目的地、凭据能力或重复来源等情况照常隔离试跑，结果见 [候选试跑短名单](CANDIDATES.md)，收录仍需人工审阅。
 - **不执行**（37 个文件）：未登记仓库只列出，不下载、不执行。
 
-每轮最多试跑 40 个候选，自动收录通道优先；本轮安排 0 个。
+每轮最多试跑 40 个候选，自动收录通道优先；本轮安排 1 个。
 
 候选排除官方原版、转引，以及未严格高于官方版本的社区同 key 源。
 
@@ -331,6 +331,7 @@
 | 绅士会所 | hentaiclub | 1.0.1 | meaninglesslyy/venera-config | 1.6.0 | 自动收录 | 1.0.0 → 1.0.1，未新增主机名 | 20acc17ba134a94094f9a57ca1c524d9e54ffbe6301bbd880d48f8b1fbe20ef8 |
 | Everia Club | everiaclub | 1.1.0 | meaninglesslyy/venera-config | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | c93c0d36386bcc781d7edadb27a88c81f4d18c0c1c806ee778206a45cbdd31b4 |
 | CosBlay | cosblay | 1.0.0 | meaninglesslyy/venera-config | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | b90e424a9b85056d234b340dc1ac02bfe11b3abf07ace4e5424c2d1d522be50e |
+| CosplayRule34 | cosplayrule34 | 1.0.0 | meaninglesslyy/venera-config | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 265964f453dae39739036af803a7930b1a0530d9b764f465adaa3d28c2e02352 |
 | 香蕉漫画｜仅外部入口 | banana_external | 1.0.0 | Meloon-dr/venera-sources | 1.16.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 164c97511925503496ca1072f21b2d4cb7bd36cf5ad74dc8b52141010ef87529 |
 | 包子漫画｜仅外部入口 | baozi_external | 1.0.0 | Meloon-dr/venera-sources | 1.16.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 27f1e31e78a06be99888aefe5c608e28ff45aa7478d7ae979df6878f8c716d82 |
 | 动漫屋 | dm5_comics | 0.2.2 | Meloon-dr/venera-sources | 1.16.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | f40677fdcd9f50868dec7604ce926f96054c4c8b5f521b2d6e6473a6b2a33660 |
@@ -607,26 +608,26 @@
 
 仅列本次 GitHub 更新排序搜索第一页的未登记仓库，尚未认定为漫画源，不代表全网穷尽。
 
-- `lwtor/venera-native`：Android 原生漫画阅读器，使用 Kotlin 与 Jetpack Compose 构建，兼容 Venera 漫画源生态。
-- `NagasakiAno/VENERA_NEXT`：强大！可爱！自动化！一往无前！
 - `venerahome/venerahome.github.io`：Venera Hasanova · Imoti Premier · Property in Greece
 - `CyrilPeng/Venera-Next`：VeneraNext 是一个跨平台漫画阅读器，支持本地漫画、WebDAV 漫画源、第三方网络漫画源，支持 Android、iOS、Windows、鸿蒙、Linux、macOS 平台。
+- `Suuunyh/venera-direct-sources`：
+- `CangShui/VenHM`：兼容Venera源的鸿蒙开源漫画阅读器
+- `NONO-ChisaKotegawa/venera-sources`：Venera 漫画源订阅 · 中文漫画站
+- `lwtor/venera-native`：Android 原生漫画阅读器，使用 Kotlin 与 Jetpack Compose 构建，兼容 Venera 漫画源生态。
+- `NagasakiAno/VENERA_NEXT`：强大！可爱！自动化！一往无前！
 - `Kyosee/VeneraX`：基于 Venera 增强的跨平台漫画阅读器，支持 AI 翻译、鸿蒙系统及更多功能。 ／ An enhanced, cross-platform comic reader based on Venera, featuring AI translation, HarmonyOS support, and more.
 - `laincat/Nekophage`：Nekularity 的桌面端：Venera 兼容源阅读与视频播放（Go + MyGo）
 - `laincat/VeneraCat-Sources`：Shared cross-platform source collection and converters for VeneraCat
 - `laincat/VeneraCat-Core`：Shared Go core for the Nekularity (iOS) and Nekophage (desktop) clients: Venera-compatible comic sources, video plugins, .venera backups. GPL-3.0
-- `CangShui/VenHM`：兼容Venera源的鸿蒙开源漫画阅读器
 - `aldobarduconeto/Venera`：Leitor multiplataforma de quadrinhos locais e de fontes online. O aplicativo é desenvolvido com Flutter e oferece suporte a fontes extensíveis escritas em JavaScript.
 - `huangjun7hb/venera-next-sources`：
 - `bangbang23333/venera-web`：自托管漫画阅读器：复用 Venera JS 源与本地漫画目录，Web/PWA 版 Venera（Node + Fastify + React）
 - `zh123saa/venera-sources`：
 - `SayrainhurryVON/venera--source`：
 - `Venera-Works/Venera-Plus`：VeneraPlus 是一个跨平台漫画阅读器。
-- `NONO-ChisaKotegawa/venera-sources`：Venera 漫画源订阅 · 15 个中文漫画站
 - `Yo1sing/Venera-Edge`：A comic app, but built with FRB (Flutter Rust Bridge).
 - `noelle-silva/Venera`：
 - `yuxuanmian/venera`：A comic app
-- `Suuunyh/venera-direct-sources`：
 - `3176289965f-ai/my-venera-sources`：
 - `vibub/Venera-Source`：
 - `HALFFMWY/Venera-duo`：

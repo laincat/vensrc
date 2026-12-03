@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-03T12:12:09.720134+00:00",
-  "runUrl": "https://github.com/laincat/vensrc/actions/runs/47100477847",
+  "checkedAt": "2026-12-03T16:24:33.113037+00:00",
+  "runUrl": "https://github.com/laincat/vensrc/actions/runs/47146262256",
   "trialLimit": 40,
-  "testedThisRound": 0,
+  "testedThisRound": 1,
   "untested": 0,
   "results": {
     "926ea5a941994d321df046149a91220244ba710e3dde52356939d7af1d19d67a": {
@@ -17242,6 +17242,41 @@
         }
       },
       "outcome": "passed"
+    },
+    "265964f453dae39739036af803a7930b1a0530d9b764f465adaa3d28c2e02352": {
+      "key": "cosplayrule34",
+      "name": "CosplayRule34",
+      "version": "1.0.0",
+      "repository": "meaninglesslyy/venera-config",
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/9eff2e7fd4f1578f6aa368a1a5b6f0f1e48b5bad/real_person_photo_book/cosplayrule34.js",
+      "lane": "auto",
+      "reason": "new_key",
+      "detail": "登记仓库的新 key，使用匿名样本",
+      "newHosts": [
+        "cdn.jsdelivr.net",
+        "cosplayrule34.com"
+      ],
+      "baselineVersion": "",
+      "reviewVersion": 3,
+      "checkedAt": "2026-12-03T16:24:33.113037+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/47146262256",
+      "profiles": {
+        "venerax": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "search.load",
+          "category": "反爬拦截",
+          "reason": "请求失败：https://cosplayrule34.com/search/%E7%81%AB%E5%BD%B1?sort=%5BREDACTED%5D&page=%5BREDACTED%5D (Cloudflare challenge requires browser verification)"
+        },
+        "venera-next": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "search.load",
+          "category": "反爬拦截",
+          "reason": "请求失败：https://cosplayrule34.com/search/%E7%81%AB%E5%BD%B1?sort=%5BREDACTED%5D&page=%5BREDACTED%5D (Cloudflare challenge requires browser verification)"
+        }
+      },
+      "outcome": "failed"
     }
   }
 }

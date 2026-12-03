@@ -1,7 +1,7 @@
 # 上游候选试跑短名单
 
-核验时间：2026-12-03T12:12:09.720134+00:00（UTC）。本轮试跑 0 个候选（每轮上限 40 个），还有 0 个等待首次试跑。
-待审构建 520 个：自动收录通道 114 个，试跑但不收录 406 个；未登记仓库的 37 个文件只列出、不下载执行（见 UPDATES.md）。
+核验时间：2026-12-03T16:24:33.113037+00:00（UTC）。本轮试跑 1 个候选（每轮上限 40 个），还有 0 个等待首次试跑。
+待审构建 521 个：自动收录通道 115 个，试跑但不收录 406 个；未登记仓库的 37 个文件只列出、不下载执行（见 UPDATES.md）。
 试跑与已审阅构建使用同一隔离容器，VeneraX 与 Venera-Next 各跑一次；「通过」指核心阅读链路通过，不代表其他能力可用。
 
 ## 已排入自动收录（下一轮开始时再次复核并写入清单）
@@ -17,7 +17,7 @@
 | --- | --- | --- | --- | --- | --- |
 | jm | 1.9.3 | 1.9.2 | 未选中新构建（保留旧构建） | 0 |  |
 | jm | 1.9.4 | 1.9.3 | 未选中新构建（保留旧构建） | 0 |  |
-| mycomic | 1.2.0 | 1.1.0 | 新构建 | 6 | 2026-12-01T11:03:55.618094+00:00 |
+| mycomic | 1.2.0 | 1.1.0 | 新构建 | 7 | 2026-12-01T11:03:55.618094+00:00 |
 
 ## 试跑通过、等待人工确认
 
@@ -224,6 +224,7 @@
 | copy_manga_multi_accounts | 拷贝漫画M | 1.4.2 | hea784/venera-configs | 自动收录通道，两端试跑未全部通过 | 无 | 断在 试跑未完成：候选请求地址无法核对 | 断在 试跑未完成：候选请求地址无法核对 |
 | copy_manga_multi_accounts | 拷贝漫画M | 1.4.2 | Magentadots/venera-configs | 同 key 同版本有多个不同构建，需人工选择 | 无 | 断在 search.load：worker_crash：Worker exited before completion (1) | 断在 search.load：worker_crash：Worker exited before completion (1) |
 | cosblay | CosBlay | 1.0.0 | meaninglesslyy/venera-config | 自动收录通道，两端试跑未全部通过 | cdn.jsdelivr.net、cn.cosblay.com、cosblay.com | 断在 search.load：反爬拦截：Cloudflare challenge requires browser verification | 断在 search.load：反爬拦截：Cloudflare challenge requires browser verification |
+| cosplayrule34 | CosplayRule34 | 1.0.0 | meaninglesslyy/venera-config | 自动收录通道，两端试跑未全部通过 | cdn.jsdelivr.net、cosplayrule34.com | 断在 search.load：反爬拦截：请求失败：https://cosplayrule34.com/search/%E7%81%AB%E5%BD%B1?sort=%5BREDACTED%5D&page=%5BREDACTED%5D (Cloudflare challenge requires browser verification) | 断在 search.load：反爬拦截：请求失败：https://cosplayrule34.com/search/%E7%81%AB%E5%BD%B1?sort=%5BREDACTED%5D&page=%5BREDACTED%5D (Cloudflare challenge requires browser verification) |
 | cosplaytele | CosplayTele | 1.0.4 | maplessovo/venera-configs | 版本 1.0.4 未严格高于清单现有版本 1.7.0 | 无 | 断在 comic.loadEp：源配置错误：CosplayTele 未找到公开图片集 | 断在 comic.loadEp：源配置错误：CosplayTele 未找到公开图片集 |
 | cosplaytele_25_190983 | CosplayTele | 0.2.0 | KadishJoey/venera-json | 与清单现有源重名或属于已合并的 key | 无 | 断在 comic.loadEp：HTTP 错误：HTTP 404 | 断在 comic.loadEp：HTTP 错误：HTTP 404 |
 | cw_57_cc4798 | 包子漫画cw | 0.2.0 | KadishJoey/venera-json | 自动收录通道，两端试跑未全部通过 | cn.webmota.com | 断在 comic.loadInfo：返回结构或样本不满足契约：详情缺少标题或封面 | 断在 comic.loadInfo：返回结构或样本不满足契约：详情缺少标题或封面 |
