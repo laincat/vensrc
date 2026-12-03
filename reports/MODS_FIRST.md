@@ -1,4 +1,6 @@
-# 首次 MOD 订阅切换审阅单
+# 首次 MOD 订阅切换审阅单（历史送审版）
+
+本页记录 1.0.1／1.4.2 的旧候选。新版本的正式审核需以新冻结 SHA 的当轮实测和暂存结果为准。
 
 本分支保存三个候选附件。[主订阅](../subscriptions/index.json) · [扩展订阅](../subscriptions/extended.json) · [MOD](../subscriptions/mods.json) · [逐 key 迁移、源码和附件 SHA-256](../data/mods-first-review.json) · [热度样本、窗口、覆盖和门槛](../docs/人气分层证据.md) · [VeneraX 实测与迁移](VENERAX_ACCEPTANCE.md) · [98 项完整归属及逐站依据](SUBSCRIPTION_MEMBERSHIP_REVIEW.md)
 
@@ -13,7 +15,7 @@
 
 ## 基线和证据
 
-线上对照为 `rolling-6470444848b0529b`，提交 `5be681c46cd266f3596b46545dd4d6f989c89951`。主订阅 23 项，扩展 75 项。`scripts/mods_review.py` 从 Git 读取该提交的两个索引，先核对 GitHub Release 公布的两个 SHA-256，再用同一组 98 个已收录 key 重算归属。可在本审核分支执行 `python scripts/popularity.py`、`python scripts/mods_review.py` 复算。
+线上对照为 `rolling-6470444848b0529b`，提交 `5be681c46cd266f3596b46545dd4d6f989c89951`。主订阅 23 项，扩展 75 项。`scripts/mods_review.py` 从 Git 读取该提交的两个索引，先核对 GitHub Release 公布的两个 SHA-256，再用同一组 98 个已收录 key 重算归属。重现本页历史数字时请使用提交 `c6dd46190b55ee42fdad414be1a95a786662962a` 的独立 checkout；当前分支通过正常巡检重新决定资格并生成三附件。
 
 本次 98 个 key 全数保留。主订阅原有 23 项，其中 6 项留在主订阅、16 项迁到扩展、1 项迁到 MOD。扩展原有 75 项，其中 53 项留在扩展、21 项迁到主订阅、1 项迁到 MOD。新分布为主 27、扩展 69、MOD 2。只订主或扩展的用户若要继续接收所有原有更新，需要添加对应的新仓库并检查已安装源的关联。
 
