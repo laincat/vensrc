@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/review-venerax-ui.yml
       - reports/mods-client-fixtures/installed_ui.py
+      - subscriptions/mods.json
   workflow_dispatch:
 permissions:
   contents: read

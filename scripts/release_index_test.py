@@ -362,7 +362,7 @@ class ReleaseIndexTests(unittest.TestCase):
             notes = audit.load(note_path)
             lock = data["sources.lock.json"][0]
             lock.update(repository="laincat/vensrc", sourceNote=lock["description"])
-            description = "v1.0.0：移至 MOD 订阅。"
+            description = "v1.0.0 本版：移至 MOD 订阅。\n相对原来源：列表显示作品标题。"
             lock["description"] = data["index.json"][0]["description"] = description
             for name, value in (("mods.json", data["index.json"]), ("index.json", [])):
                 audit.save(root / "subscriptions" / name, value)
@@ -370,14 +370,32 @@ class ReleaseIndexTests(unittest.TestCase):
             audit.save(root / "data/audit-status.json", data["audit-status.json"])
             data["sources.lock.json"][0]["channel"] = "mods"
             audit.save(root / "data/sources.lock.json", data["sources.lock.json"])
-            for version, summary in (("1.0.1", "移至 MOD 订阅。"), ("1.0.0", "引用源：laincat/vensrc")):
-                notes["modChangelogs"] = {lock["sha256"]: {"version": version, "summary": summary}}
+            change = {"version": "1.0.0", "summary": "移至 MOD 订阅。", "comparison": "列表显示作品标题。"}
+            for digest, override in (("b" * 64, {}), (lock["sha256"], {"version": "1.0.1"}),
+                                     (lock["sha256"], {"summary": "引用源：laincat/vensrc"}),
+                                     (lock["sha256"], {"comparison": " "}),
+                                     (lock["sha256"], {"comparison": None})):
+                notes["modChangelogs"] = {digest: {**change, **override}}
                 audit.save(note_path, notes)
                 with self.assertRaisesRegex(AssertionError, "更新日志"):
                     release.validate(root)
-            notes["modChangelogs"][lock["sha256"]]["summary"] = "移至 MOD 订阅。"
+            notes["modChangelogs"] = {lock["sha256"]: change}
             audit.save(note_path, notes)
             release.validate(root)
+            for field, stale, message in (("description", description.splitlines()[0], "订阅描述"),
+                                          ("sourceNote", description, "来源备注")):
+                original = lock[field]
+                lock[field] = stale
+                if field == "description":
+                    data["index.json"][0][field] = stale
+                    audit.save(root / "subscriptions/mods.json", data["index.json"])
+                audit.save(root / "data/sources.lock.json", [lock])
+                with self.assertRaisesRegex(AssertionError, message):
+                    release.validate(root)
+                lock[field] = original
+                data["index.json"][0]["description"] = description
+                audit.save(root / "subscriptions/mods.json", data["index.json"])
+                audit.save(root / "data/sources.lock.json", [lock])
             clients = data["client-results.json"]
             source = clients["records"][0]["source"]
             for field in ("name", "version"):

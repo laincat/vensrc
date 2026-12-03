@@ -105,7 +105,9 @@ def validate(root, check_latest=False):
             assert audit.channel_for(item, root) == channel, "订阅通道与审阅构建不一致"
             assert entry["description"] == audit.subscription_description(channel, item, note_config), "订阅描述与审阅文案不一致"
             if channel == "mods":
-                assert locked["repository"] == item["repository"] and locked["sourceNote"] == audit.source_annotation(item, note_config["notes"])
+                assert locked["repository"] == item["repository"], "MOD 锁定仓库与固定来源不一致"
+                assert locked["sourceNote"] == audit.source_annotation(item, note_config["notes"]), \
+                    "MOD 锁定清单的来源备注与审阅记录不一致"
                 assert all(entry[field] == record["source"].get(field) for field in ("name", "version")), \
                     "MOD 订阅显示名或版本与实际加载的源码声明不一致"
             for key, value in entry.items():
