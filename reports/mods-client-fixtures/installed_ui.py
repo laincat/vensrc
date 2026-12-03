@@ -4,6 +4,7 @@ import hashlib
 import http.server
 import json
 import os
+import re
 from contextlib import closing
 from pathlib import Path
 import sqlite3
@@ -42,29 +43,87 @@ def download(url, digest):
     return data
 
 
+MYHL_BOOK = 'https://tk.myhl03.sbs/2026/10/%e5%b0%8f%e4%b8%81ding%e3%80%8anikke-%e6%af%92%e8%9b%87%e3%80%8b/'
+REPAIR_SAMPLES = {
+    'hot_manga': ('热辣漫画 · Vensrc MOD', 'huoyingrenzhetedian', '09a0024c-e0fb-11e8-a1df-00163e0ca5bd', 29663848),
+    'hachiraw': ('Hachiraw', '/manga-diner-raw/', '5119/1474625', 396621182),
+    'private_myhl': ('魅影画廊（私人）', MYHL_BOOK, MYHL_BOOK, 987896974),
+}
+REPAIR_BUILDS = {}
+
+
+def load_repairs():
+    directory = Path(__file__).resolve().parent
+    repairs = json.loads((directory / 'repair-pins.json').read_text(encoding='utf8'))
+    previous = json.loads((directory.parent / 'PIN_COMPARE_FIVE.json').read_text(encoding='utf8'))['pairs']
+    if not repairs or set(repairs) - REPAIR_SAMPLES.keys():
+        raise ValueError('Expected verified repair keys in repair-pins.json')
+    selected = {}
+    # Complete the same-origin batch update before checkpointing library switches.
+    for key in REPAIR_SAMPLES:
+        if key not in repairs:
+            continue
+        new = repairs[key]
+        name, book, episode, kind = REPAIR_SAMPLES[key]
+        if key == 'hot_manga':
+            old = dict(version='1.0.2', commit=PIN, path='sources/hot_manga.js', sha256=SOURCES[key][5])
+            repository = 'laincat/vensrc'
+        else:
+            old = previous[key]['pins']['old']
+            repository = previous[key]['repository']
+        old_url = f"https://raw.githubusercontent.com/{repository}/{old['commit']}/{old['path']}"
+        if (not re.fullmatch(r'https://raw\.githubusercontent\.com/[\w.-]+/[\w.-]+/[0-9a-f]{40}/[\w./-]+\.js', new['url'])
+                or not re.fullmatch('[a-f0-9]{64}', new['sha256']) or new['sha256'] == old['sha256']
+                or not all(isinstance(new[k], str) and new[k].strip() for k in ('name','version','fileName'))
+                or new['fileName'] != new['url'].split('/')[-1]):
+            raise ValueError(f'Invalid pinned repair for {key}')
+        old_row = dict(key=key, name=name, version=old['version'], url=old_url, fileName=old['path'].split('/')[-1])
+        new_row = {field: new[field] for field in ('name','version','fileName','url')}
+        new_row.update(key=key, description=f'Verified repair fixture for {key}')
+        REPAIR_BUILDS[key] = (old_row, new_row, episode)
+        selected[key] = (name, old['version'], new['version'], old['commit'], old['sha256'], new['sha256'], 'MOD' if key == 'hot_manga' else 'extended', book, kind)
+    SOURCES.clear()
+    SOURCES.update(selected)
+
+
+def installed_file(key):
+    return REPAIR_BUILDS[key][0]['fileName'] if key in REPAIR_BUILDS else key+'.js'
+
+
 def seed(profile, catalogs, base):
     scripts = profile / 'comic_source'
     scripts.mkdir(parents=True)
     entries = {name: [] for name in ('index', 'extended', 'MOD')}
     manifest = Path(__file__).resolve().parents[2] / 'subscriptions' / 'mods.json'
     manifest_bytes = manifest.read_bytes()
+    if REPAIR_BUILDS:
+        manifest_bytes = json.dumps([build[1] for build in REPAIR_BUILDS.values()], ensure_ascii=False).encode('utf8')
     entries['MOD'] = json.loads(manifest_bytes)
     mods = {entry['key']: entry for entry in entries['MOD']}
     origins, provenance = {}, {}
     with closing(sqlite3.connect(profile / 'history.db')) as history, closing(sqlite3.connect(profile / 'local_favorite.db')) as shelf, history, shelf:
         history.execute('CREATE TABLE history (id TEXT,title TEXT,subtitle TEXT,cover TEXT,time INT,type INT,ep INT,page INT,readEpisode TEXT,max_page INT,chapter_group INT,hidden INT,PRIMARY KEY(id,type))')
         shelf.execute('CREATE TABLE Shelf (id TEXT,name TEXT,author TEXT,type INT,tags TEXT,cover_path TEXT,time TEXT,display_order INT,translated_tags TEXT,authors TEXT,comic_status TEXT,update_time_meta TEXT,extra_meta TEXT,PRIMARY KEY(id,type))')
+        if REPAIR_BUILDS:
+            history.execute('CREATE TABLE image_favorites (id TEXT,title TEXT NOT NULL,sub_title TEXT,author TEXT,tags TEXT,translated_tags TEXT,time INT,max_page INT,source_key TEXT NOT NULL,image_favorites_ep TEXT NOT NULL,other TEXT NOT NULL,PRIMARY KEY(id,source_key))')
         for key, (name, old, new, pin, old_hash, new_hash, channel, book, kind) in SOURCES.items():
             history.execute('INSERT INTO history VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', (book,key,'','',1700000000,kind,1,7,'1',20,0,0))
             shelf.execute('INSERT INTO Shelf VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', (book,key,'',kind,'','','2024-01-01',0,'','[]','','','{}'))
             mod = mods[key]
-            if (mod['url'] != f'{RAW}{PIN}/sources/{key}.js' or mod['version'] != new or
+            if (mod['url'] != (REPAIR_BUILDS[key][1]['url'] if REPAIR_BUILDS else f'{RAW}{PIN}/sources/{key}.js') or mod['version'] != new or
                     not isinstance(mod.get('description'), str) or not mod['description'].strip()):
                 raise ValueError(f'Unexpected MOD catalog entry for {key}')
             download(mod['url'], new_hash)
             url = f'{RAW}{pin}/sources/{key}.js'
-            (scripts / f'{key}.js').write_bytes(download(url, old_hash))
-            entries[channel].append(dict(name=name, key=key, version=old, fileName=key+'.js', url=url))
+            old_row = dict(name=name, key=key, version=old, fileName=key+'.js', url=url)
+            if REPAIR_BUILDS:
+                old_row, _, episode = REPAIR_BUILDS[key]
+                chapters = [dict(eid=episode, ep=1, epName=key, maxPage=20, imageFavorites=[dict(page=7, imageKey='')])]
+                history.execute('INSERT INTO image_favorites VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+                                (book,key,'','','','',1700000000,20,key,json.dumps(chapters),'{}'))
+            (scripts / installed_file(key)).write_bytes(download(old_row['url'], old_hash))
+            if channel != 'MOD':
+                entries[channel].append(old_row)
             marker = {'reviewMarker': MARK}
             if key == 'wnacg':
                 marker['account'] = 'ok'  # Local UI login flag only. No account or cookies.
@@ -91,22 +150,32 @@ def checkpoint(profile, label, states):
     for key, state in states.items():
         _, _, _, _, old_hash, new_hash, channel, book, kind = SOURCES[key]
         scripts = profile / 'comic_source'
-        digest = hashlib.sha256((scripts / f'{key}.js').read_bytes()).hexdigest()
+        digest = hashlib.sha256((scripts / installed_file(key)).read_bytes()).hexdigest()
         path = scripts / f'{key}.data'
         data = json.loads(path.read_text(encoding='utf8')) if path.exists() else {}
         origin = config['comicSourceProvenance'][key]
         with closing(sqlite3.connect((profile / 'history.db').as_uri()+'?mode=ro', uri=True)) as db:
             reading = db.execute('SELECT ep,page FROM history WHERE id=? AND type=?',(book,kind)).fetchall()
+            episode_ids = []
+            if REPAIR_BUILDS:
+                rows = db.execute('SELECT image_favorites_ep FROM image_favorites WHERE id=? AND source_key=?',(book,key))
+                episode_ids = [(chapter['eid'], chapter['ep'], page['page']) for (value,) in rows
+                               for chapter in json.loads(value) for page in chapter['imageFavorites']]
         with closing(sqlite3.connect((profile / 'local_favorite.db').as_uri()+'?mode=ro', uri=True)) as db:
             saved = db.execute('SELECT name FROM Shelf WHERE id=? AND type=?',(book,kind)).fetchall()
         expected_lib = 'MOD' if state == 'new' else channel
         marker = data.get('reviewMarker') == MARK
         login = data.get('account') == 'ok'
-        passed = (reading == [(1,7)] and saved == [(key,)] and marker == (state == 'seed') and
+        passed = (reading == [(1,7)] and saved == [(key,)] and marker == (state == 'seed' or channel == 'MOD') and
                   login == (key == 'wnacg' and state == 'seed') and origin['originId'] == expected_lib and
                   origin['updateLibraryId'] == expected_lib and digest == (new_hash if state == 'new' else old_hash))
+        if REPAIR_BUILDS:
+            passed = passed and episode_ids == [(REPAIR_BUILDS[key][2],1,7)]
         results[key] = dict(passed=passed, sha256=digest, origin=origin, book=book, type=kind, history=reading,
                             Shelf=saved, syntheticMarker=marker, syntheticLoginFlag=login)
+        if REPAIR_BUILDS:
+            build = REPAIR_BUILDS[key][int(state == 'new')]
+            results[key].update(seededImageFavorite=episode_ids, installedFile=installed_file(key), pinnedCatalogEntry=build)
     dump(EVIDENCE / f'{label}.json', results)
     if not all(row['passed'] for row in results.values()):
         raise AssertionError(label)
@@ -116,6 +185,8 @@ def run():
     if (os.name != 'nt' or os.getenv('GITHUB_ACTIONS') != 'true' or os.getenv('REVIEW_RUNNER_ENVIRONMENT') != 'github-hosted'
             or os.getenv('GITHUB_REF') != 'refs/heads/review/mods-first'):
         raise RuntimeError('Requires review/mods-first on GitHub-hosted Windows')
+    if os.getenv('REVIEW_SUITE') == 'repairs':
+        load_repairs()
     import psutil
     from pywinauto import Desktop
     EVIDENCE.mkdir()
@@ -192,7 +263,7 @@ def run():
         find(text, **kwargs).click_input()
         time.sleep(.6)
 
-    def switch_icon(row):
+    def row_action(row, manual_update=False):
         # VeneraX merges the icon buttons into the source row's UIA label.
         # Match the branch icon from the real 2.3.6 window in run 47064242726.
         # Require its two upper squares and lower-right square in this row.
@@ -201,20 +272,23 @@ def run():
         frame = window.rectangle()
         glyph = [0x7f07f,0x7f07f,0x73fe3,0x73fe3,0x73763,0x7f77f,0x7f77f,0x700,
                  0x700,0x77f,0x77f,0x763,0x7e3,0x3e3,0x7f,0x7f]
+        if manual_update:
+            glyph = [0x1fc2,0x3ff6,0x707e,0xc01e,0x1c23e,0x1867e,0x38600,0x38600,
+                     0x38706,0x38186,0x180ce,0x1c00c,0xc01c,0xf038,0x7ff0,0x1fc0]
         pixels = image.load()
-        band_left = image.width-150
+        band_left = image.width-200
         band_top = max(0,bounds.top-frame.top)
         lines = [int(''.join('1' if pixels[x,y]<175 else '0' for x in range(band_left,image.width)),2)
                  for y in range(band_top,min(image.height,bounds.bottom-frame.top))]
         matches = []
         for y in range(len(lines)-len(glyph)+1):
-            for x in range(100):
-                shift = 150-x-19
+            for x in range(180):
+                shift = 200-x-19
                 distance = sum((mask ^ ((line >> shift) & 0x7ffff)).bit_count() for mask,line in zip(glyph,lines[y:]))
                 if distance<32:
                     matches.append((distance,band_left+x+9,band_top+y+8))
         if not matches:
-            raise RuntimeError(f'Cannot identify switch icon in {row.window_text()}')
+            raise RuntimeError(f'Cannot identify source action in {row.window_text()}')
         _,x,y = min(matches)
         window.click_input(coords=(x,y))
 
@@ -227,7 +301,7 @@ def run():
         find('Shelf')
         for key in SOURCES:
             find(key)
-        capture(label+'-Shelf')
+        shelf_rows = capture(label+'-Shelf')
         window.click_input(coords=(44,129))
         for _ in range(6):
             try:
@@ -236,10 +310,12 @@ def run():
             except RuntimeError:
                 window.wheel_mouse_input(wheel_dist=5)
         find('Back')
-        history_text = '\n'.join(e.window_text() for e in window.descendants())
-        capture(label+'-history')
-        if any(key not in history_text for key in SOURCES) or history_text.count('Page 7') < 2:
-            raise RuntimeError('History did not render both page-7 rows')
+        history_rows = capture(label+'-history')
+        for key in SOURCES:
+            source_name = mods[key]['name'] if states[key] == 'new' else SOURCES[key][0]
+            for rows in (shelf_rows, history_rows):
+                if not any(key in row.splitlines() and source_name in row.splitlines() and 'Page 7' in row for row in rows):
+                    raise RuntimeError(f'Missing rendered {key} / {source_name} / Page 7 on {label}')
         click('Back')
 
     def sources_page():
@@ -281,14 +357,43 @@ def run():
         find('Review MOD')
         click('Back')
         click('Check updates')
+        if 'hot_manga' in REPAIR_BUILDS:
+            find('Updates')
+            hot = mods['hot_manga']
+            observe('batch-offer', 'Same MOD library batch update', 'hot_manga', [f"{hot['name']}: {hot['version']}"])
+            checkpoint(profile,'batch-before',states)
+            click('Update')
         for phase in ('new','rollback'):
             for key,(name,old,new,_,_,_,channel,_,_) in SOURCES.items():
-                title = name if phase=='new' else name+' · Vensrc MOD'
+                title = name if phase=='new' else mods[key]['name']
                 row = find(title)
+                target = 'MOD' if phase=='new' else channel
+                if channel == 'MOD':
+                    if phase == 'rollback':
+                        capture('same-library-rollback-before')
+                        checkpoint(profile,'same-library-rollback-before',states)
+                        rollback_rows = [REPAIR_BUILDS[key][0] if r['key'] == key else r for r in mods.values()]
+                        dump(catalogs/'MOD.json', rollback_rows)
+                        dump(EVIDENCE/'rollback-MOD-catalog.json', rollback_rows)
+                        click('Check updates')
+                        find('No updates')
+                        row_action(find(title), manual_update=True)
+                    deadline = time.monotonic() + 45
+                    version = new if phase == 'new' else old
+                    while time.monotonic() < deadline:
+                        text = find(title).window_text()
+                        if version in text.splitlines() and 'Review MOD' in text:
+                            break
+                        time.sleep(.4)
+                    else:
+                        raise RuntimeError(f'Missing installed {key} {version} from Review MOD')
+                    states[key] = phase
+                    capture(f'same-library-{phase}-{key}-after')
+                    checkpoint(profile,f'same-library-{phase}-{key}-after',states)
+                    continue
                 capture(f'{phase}-{key}-before')
                 checkpoint(profile,f'{phase}-{key}-before',states)
-                switch_icon(row)
-                target = 'MOD' if phase=='new' else channel
+                row_action(row)
                 find('Review '+target)
                 version = new if phase == 'new' else old
                 observe(f'{phase}-{key}-picker', 'Switch library picker', key,
@@ -301,7 +406,15 @@ def run():
                 observe(f'{phase}-{key}-confirm', 'Switch confirmation', key,
                         [title, f'Review {target} (v{version})', 'clears its login and local data'])
                 click('Confirm')
-                find(name+' · Vensrc MOD' if phase=='new' else name,timeout=45)
+                expected_name = mods[key]['name'] if phase=='new' else name
+                deadline = time.monotonic() + 45
+                while time.monotonic() < deadline:
+                    row_text = find(expected_name, timeout=45).window_text()
+                    if version in row_text.splitlines() and f'From Review {target}' in row_text:
+                        break
+                    time.sleep(.4)
+                else:
+                    raise RuntimeError(f'Switch did not render {expected_name} {version} from Review {target}')
                 capture(f'{phase}-{key}-after')
                 states[key] = phase
                 checkpoint(profile,f'{phase}-{key}-after',states)
@@ -312,7 +425,7 @@ def run():
             home_views(phase+'-reopened')
             sources_page()
             for key,(name,*_) in SOURCES.items():
-                find(name+' · Vensrc MOD' if phase=='new' else name)
+                find(mods[key]['name'] if phase=='new' else name)
             capture(phase+'-reopened')
             checkpoint(profile,phase+'-reopened',states)
     except Exception as exc:

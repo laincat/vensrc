@@ -6,7 +6,14 @@ on:
       - .github/workflows/review-venerax-ui.yml
       - reports/mods-client-fixtures/installed_ui.py
       - subscriptions/mods.json
+      - reports/mods-client-fixtures/repair-pins.json
   workflow_dispatch:
+    inputs:
+      suite:
+        type: choice
+        description: Installed fixture suite
+        options: [previous, repairs]
+        default: previous
 permissions:
   contents: read
 jobs:
@@ -25,6 +32,7 @@ jobs:
         run: python -m pip install pywinauto==0.6.9 pillow==11.3.0 psutil==7.0.0
       - name: Install release and exercise its native window
         env:
+          REVIEW_SUITE: ${{ inputs.suite || (contains(github.event.head_commit.message, '[repair-ui]') && 'repairs') || 'previous' }}
           REVIEW_RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: python -X utf8 reports/mods-client-fixtures/installed_ui.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
