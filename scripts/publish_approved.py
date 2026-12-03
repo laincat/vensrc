@@ -8,17 +8,18 @@ import tempfile
 from urllib.request import Request, urlopen
 
 REPO = 'laincat/vensrc'
-COMMIT = '0a3f5c0d6c9f79a11d4838c2834f145a13ca6d4e'
-BATCH = 'reports/batches/jm-original-1.9.4'
-TAG = 'rolling-7fa5ce36435a0eeb'
-PREVIOUS = 'rolling-d089cb8b3f4fb454'
-PREVIOUS_INDEX_SHA = 'fe26ac74c255eb8289ef252e18e4ff9bf93cad1a1a7401fac13bc1eb5a976f16'
-CANDIDATE = 'b57d52ab8aa927a11d143e7539a8115a4372a185'
-AUTHOR_ROOT = 'https://raw.githubusercontent.com/BB-CHICKEN/venera-jm/5996229a5b7387c66082b19ba5dc5d4e0f3e1aef'
-SCRIPT_SHA = 'fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584'
+COMMIT = 'ec5e246bf6761997b446d4bef537f6f0bc2186f5'
+BATCH = 'reports/batches/official-four-a04e055'
+TAG = 'rolling-81e82523a37eff89'
+PREVIOUS = 'rolling-7fa5ce36435a0eeb'
+PREVIOUS_SHA = {
+    'index.json': '7cebb10c70a4d87bac2dd1c00c126d94d1c9d2def62a575f74712e49eb675fb7',
+    'extended.json': '45ee8aee7cad0a35392dfe7c9e98fe1057c3a7aba1598a2fd5ba05a7cada5c89',
+    'mods.json': '5834ebffb08eca8caa90d400f56233d8d00d3420283fa12132190acaacf4d28f',
+}
 ASSETS = {
-    'index.json': (26, '7cebb10c70a4d87bac2dd1c00c126d94d1c9d2def62a575f74712e49eb675fb7'),
-    'extended.json': (62, '45ee8aee7cad0a35392dfe7c9e98fe1057c3a7aba1598a2fd5ba05a7cada5c89'),
+    'index.json': (28, '4158d99ca33414038fc311b70f3498022f605b01fa7d88d76d968529adbbe0e3'),
+    'extended.json': (64, 'fc3392600461b006a7198e7f169ed65e900ec1e3a921ce52bb85cec8901371a6'),
     'mods.json': (4, '5834ebffb08eca8caa90d400f56233d8d00d3420283fa12132190acaacf4d28f'),
 }
 MOD_KEYS = {'hot_manga', 'wnacg', 'private_myhl', 'hachiraw'}
@@ -53,27 +54,22 @@ def verify(files):
         keys.update(members)
         if name == 'mods.json':
             require(members == MOD_KEYS, 'Unexpected MOD keys')
-    require(len(keys) == 92, 'Unexpected key count')
+    require(len(keys) == sum(count for count, _ in ASSETS.values()), 'Unexpected key count')
     checksums = ''.join(f'{ASSETS[n][1]}  {n}\n' for n in sorted(ASSETS))
     require(TAG == 'rolling-' + hashlib.sha256(checksums.encode()).hexdigest()[:16], 'Wrong tag')
 
 
 def verify_delta(files):
-    candidate, = json.loads(download(f'https://raw.githubusercontent.com/{REPO}/{CANDIDATE}/reports/candidates/BB-CHICKEN-jm-1.9.4.json'))
-    script_url = AUTHOR_ROOT + '/recode-jm.js'
-    author, = json.loads(download(AUTHOR_ROOT + '/index.json'))
-    version = json.loads(download(AUTHOR_ROOT + '/version.json'))
-    require(author['key'] == 'jm' and author['name'] == '禁漫天堂' and author['version'] == '1.9.4', 'Unexpected author identity')
-    require(author['url'] in (script_url, 'https://github.com/BB-CHICKEN/venera-jm/releases/latest/download/recode-jm.js'), 'Unexpected author URL')
-    require(version['version'] == author['version'] and author['description'] == version['notes'], 'Author text differs')
-    require(candidate == {**author, 'url': script_url}, 'Author entry differs from approval')
-    require(hashlib.sha256(download(script_url)).hexdigest() == SCRIPT_SHA, 'JM script differs')
+    from official_four import approved_rows
+    evidence = download(f'https://raw.githubusercontent.com/{REPO}/{COMMIT}/{BATCH}/reading-evidence.json')
+    additions = approved_rows(download, json.loads(evidence))
     old_base = f'https://github.com/{REPO}/releases/download/{PREVIOUS}'
-    old = download(old_base + '/index.json')
-    require(hashlib.sha256(old).hexdigest() == PREVIOUS_INDEX_SHA, 'Previous main index differs')
-    require(json.loads(files['index.json']) == json.loads(old) + [candidate], 'Delta must be exactly one JM row')
-    for name in ('extended.json', 'mods.json'):
-        require(files[name] == download(f'{old_base}/{name}'), f'Previous asset differs: {name}')
+    for name in ASSETS:
+        old = download(f'{old_base}/{name}')
+        require(hashlib.sha256(old).hexdigest() == PREVIOUS_SHA[name], 'Previous asset differs: ' + name)
+        require(json.loads(files[name]) == json.loads(old) + additions[name], 'Unapproved delta: ' + name)
+        if not additions[name]:
+            require(files[name] == old, 'Unchanged asset bytes differ: ' + name)
 
 
 def stage(directory):
@@ -124,7 +120,7 @@ def publish():
         public = {n: download(f'https://github.com/{REPO}/releases/latest/download/{n}') for n in ASSETS}
         verify(public)
         verify_delta(public)
-        print(f'Verified {latest["html_url"]}, commit {COMMIT}, 26/62/4, 92 unique keys.')
+        print(f'Verified {latest["html_url"]}, commit {COMMIT}, 28/64/4, 96 unique keys.')
 
 
 if __name__ == '__main__':

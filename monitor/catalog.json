@@ -1290,17 +1290,17 @@
       "settings": {}
     },
     {
-      "url": "https://raw.githubusercontent.com/handahao666-boop/venera_comic_source/3349bdd9cb92554826c179e70216eb7f46660d4b/goda.js",
+      "url": "https://raw.githubusercontent.com/venera-app/venera-configs/a04e05591f7832f7166d6660546613c114d6738a/goda.js",
       "key": "goda",
       "name": "GoDa漫画",
       "version": "1.2.1",
       "minAppVersion": "1.4.0",
-      "repository": "handahao666-boop/venera_comic_source",
+      "repository": "venera-app/venera-configs",
       "fileName": "goda.js",
       "sample": {
         "comicId": "/manga/huoyingrenzhequancaiban-jiyingshe",
         "epId": "5205@412417",
-        "keyword": "火影"
+        "keyword": "火影忍者全彩版"
       },
       "officialKey": true,
       "priority": 20,
@@ -1901,6 +1901,32 @@
       ],
       "id": "2aa5b4e7d4b32bf282f86168b22af091d7436f4e3ad603defb7b6df738a36908",
       "sha256": "2aa5b4e7d4b32bf282f86168b22af091d7436f4e3ad603defb7b6df738a36908",
+      "runtimeProfile": "venerax",
+      "verifyProfiles": [
+        "venera-next"
+      ],
+      "settings": {}
+    },
+    {
+      "url": "https://raw.githubusercontent.com/venera-app/venera-configs/a04e05591f7832f7166d6660546613c114d6738a/komiic.js",
+      "key": "Komiic",
+      "name": "Komiic",
+      "version": "1.0.3",
+      "minAppVersion": "1.0.0",
+      "repository": "venera-app/venera-configs",
+      "fileName": "komiic.js",
+      "sample": {
+        "comicId": "207",
+        "epId": "2847",
+        "keyword": "火影忍者"
+      },
+      "officialKey": true,
+      "priority": 10,
+      "trackedBy": [
+        "venera-app/venera-configs"
+      ],
+      "id": "a467325b6be833afc676099e66563a9af849641ef9e548d1f2304cd2d883d1e8",
+      "sha256": "a467325b6be833afc676099e66563a9af849641ef9e548d1f2304cd2d883d1e8",
       "runtimeProfile": "venerax",
       "verifyProfiles": [
         "venera-next"
