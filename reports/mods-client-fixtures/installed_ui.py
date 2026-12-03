@@ -101,16 +101,16 @@ def checkpoint(profile, label, states):
 
 
 def run():
-    if (os.name != 'nt' or os.getenv('GITHUB_ACTIONS') != 'true' or os.getenv('RUNNER_ENVIRONMENT') != 'github-hosted'
+    if (os.name != 'nt' or os.getenv('GITHUB_ACTIONS') != 'true' or os.getenv('REVIEW_RUNNER_ENVIRONMENT') != 'github-hosted'
             or os.getenv('GITHUB_REF') != 'refs/heads/review/mods-first'):
         raise RuntimeError('Requires review/mods-first on GitHub-hosted Windows')
+    import psutil
     from pywinauto import Desktop
     EVIDENCE.mkdir()
     work = Path(tempfile.mkdtemp(dir=os.environ['RUNNER_TEMP']))
     installer = work / 'setup.exe'
     installer.write_bytes(download(INSTALLER, '5b262f1c759c21bb2c4f354d9b130e0748529045f0d8b7f594fdffe3cf2567c9'))
     dest = work / 'installed'
-    subprocess.run([installer, '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', f'/DIR={dest}'], check=True)
     exe = dest / 'venera.exe'
     catalogs = work / 'catalogs'
     catalogs.mkdir()
@@ -120,16 +120,28 @@ def run():
     if profile.exists():
         raise RuntimeError('Expected a fresh runner profile')
     seed(profile,catalogs,f'http://127.0.0.1:{server.server_port}')
+    subprocess.run([installer, '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', f'/DIR={dest}'], check=True)
     states = dict.fromkeys(SOURCES,'seed')
     desktop = Desktop(backend='uia')
 
     def launch():
         nonlocal proc
-        proc = subprocess.Popen([exe], cwd=dest)
-        window = desktop.window(process=proc.pid, title_re='(?i).*venera.*')
-        window.wait('visible',timeout=50)
-        window.maximize()
-        return window.wrapper_object()
+        # The Inno installer can launch the app itself. A second invocation
+        # forwards to the first instance and exits without owning a window.
+        matches = [p for p in psutil.process_iter(['exe']) if p.info['exe'] and Path(p.info['exe']) == exe]
+        proc = matches[0] if matches else psutil.Popen([exe], cwd=dest, stdout=open(work/'stdout.log','ab'), stderr=open(work/'stderr.log','ab'))
+        deadline = time.monotonic()+50
+        while proc.is_running() and time.monotonic()<deadline:
+            windows = desktop.windows(process=proc.pid, visible_only=True)
+            if windows:
+                window = max(windows, key=lambda w: w.rectangle().area())
+                window.maximize()
+                return window
+            time.sleep(.5)
+        for name in ('stdout.log','stderr.log'):
+            if (work/name).exists():
+                (EVIDENCE/name).write_bytes((work/name).read_bytes()[-8000:])
+        raise RuntimeError(f'No installed app window for PID {proc.pid}, running={proc.is_running()}, sessions={subprocess.getoutput("query session")}')
 
     def capture(label):
         window.capture_as_image().save(EVIDENCE / f'{label}.png')
@@ -197,11 +209,11 @@ def run():
             checkpoint(profile,phase+'-reopened',states)
     except Exception as exc:
         dump(EVIDENCE/'blocker.json',dict(error=str(exc), completedStates=states))
-        if window is not None and proc.poll() is None:
+        if window is not None and proc.is_running():
             capture('last-observed')
         raise
     finally:
-        if proc is not None and proc.poll() is None:
+        if proc is not None and proc.is_running():
             proc.terminate()
         server.shutdown()
 
