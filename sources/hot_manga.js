@@ -1,4 +1,6 @@
 /// 热辣漫画（2024manga）自建维护版
+/// 审阅候选。分组分页参考 relamanhua.js（Apache-2.0，基于 Keiyoushi contributors' Mihon extension）。
+/// 此版调整偏移、去重、排序和权限判断，保留 hot_manga 的公开接口与章节 ID。见同目录 README.md 与 LICENSE.txt。
 ///
 /// 为什么单独维护：官方源 venera-app/venera-configs 的 hot_manga.js 在
 /// `comic.onClickTag` 里对「更新」「状态」两个命名空间直接 `throw "未支持此类Tag检索"`，
@@ -9,7 +11,7 @@ class HotManga extends ComicSource {
 
     key = "hot_manga"
 
-    version = "1.0.2"
+    version = "1.0.3"
 
     minAppVersion = "1.6.0"
 
@@ -81,7 +83,23 @@ class HotManga extends ComicSource {
             throw "接口返回的不是 JSON，域名可能已被替换"
         }
         if (body.code !== 200) throw body.message || `接口错误码 ${body.code}`
+        this._requirePublic(body)
+        this._requirePublic(body.results)
         return body.results || {}
+    }
+
+    _restricted(row) {
+        if (!row) return false
+        const flags = [row.is_lock, row.locked, row.is_locked, row.is_private, row.private,
+            row.access_denied, row.b_hidden, row.b_404, row.ban]
+        const disabled = [false, 0, "0", "false"]
+        return flags.some(flag => flag != null && !disabled.includes(flag)) ||
+            [row.can_read, row.can_access, row.is_public].some(flag => disabled.includes(flag)) ||
+            row.visibility === "private"
+    }
+
+    _requirePublic(row) {
+        if (this._restricted(row)) throw "原站限制访问，此内容无法公开阅读"
     }
 
     _comic(raw) {
@@ -98,7 +116,7 @@ class HotManga extends ComicSource {
     /// total 转为有限非负数时按每页数量向上取整，最少一页。显式 null 转为 0，得到一页；
     /// total 缺失时 maxPage 保持 null，表示不限页数。
     _list(results) {
-        const comics = (results.list || []).filter((raw) => raw && raw.path_word && raw.name)
+        const comics = (results.list || []).filter((raw) => raw && raw.path_word && raw.name && !this._restricted(raw))
             .map((raw) => this._comic(raw))
         let maxPage = null
         const total = Number(results.total)
@@ -174,7 +192,7 @@ class HotManga extends ComicSource {
             const authorPath = (this.loadData("authorPaths") || {})[text]
             if (authorPath) {
                 const results = await this._get("/api/v3/comics", {
-                    ...paging, ordering: "-datetime_updated", author: authorPath,
+                    ...paging, free_type: 1, ordering: "-datetime_updated", author: authorPath,
                 })
                 return this._list(results)
             }
@@ -191,6 +209,7 @@ class HotManga extends ComicSource {
                 in_mainland: "true", platform: 3,
             })
             const info = detail.comic
+            this._requirePublic(info)
             if (!info) throw "详情接口没有返回漫画信息"
             const authors = (info.author || []).map((item) => item.name).filter(Boolean)
             if (authors.length) {
@@ -202,6 +221,7 @@ class HotManga extends ComicSource {
             }
             const chapters = {}
             for (const [groupKey, group] of Object.entries(detail.groups || {})) {
+                if (!group || this._restricted(group)) continue
                 const path = group.path_word || groupKey
                 const name = group.name || groupKey
                 chapters[name] = await this._chapters(id, path)
@@ -224,14 +244,20 @@ class HotManga extends ComicSource {
         },
 
         loadEp: async (comicId, epId) => {
+            const legacy = /^ep_([\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})$/i.exec(epId)
             const detail = await this._get(
-                `/api/v3/comic/${encodeURIComponent(comicId)}/chapter/${encodeURIComponent(epId)}`,
+                `/api/v3/comic/${encodeURIComponent(comicId)}/chapter/${encodeURIComponent(legacy ? legacy[1] : epId)}`,
                 { platform: 3, _update: "true" })
             const chapter = detail.chapter
+            this._requirePublic(detail.comic)
+            this._requirePublic(chapter)
             if (!chapter) throw "章节接口没有返回内容"
             const quality = this.loadSetting("imageQuality") || "h1500x"
             const images = (chapter.contents || [])
-                .map((item) => String(item.url || ""))
+                .map((item) => {
+                    this._requirePublic(item)
+                    return String(item.url || "")
+                })
                 .filter(Boolean)
                 // 接口按 h1500x / h800x 两种规格出图，换档时只替换这一段。
                 .map((url) => url.replace(/h\d+x\.(webp|jpe?g|png)$/i, `${quality}.$1`))
@@ -248,23 +274,34 @@ class HotManga extends ComicSource {
     }
 
     async _chapters(comicId, groupPath) {
-        const result = {}
+        const rows = new Map()
+        const restricted = new Set()
         const limit = 100
-        let offset = 0
-        let total = Infinity
-        while (offset < total) {
+        for (let offset = 0; ;) {
             const page = await this._get(
                 `/api/v3/comic/${encodeURIComponent(comicId)}/group/${encodeURIComponent(groupPath)}/chapters`,
                 { limit, offset })
-            const list = page.list || []
-            for (const item of list) {
-                if (item && item.uuid) result[item.uuid] = String(item.name || item.uuid)
+            const list = page.list
+            if (!Array.isArray(list)) throw "章节列表格式无效"
+            const total = page.total == null ? NaN : Number(page.total)
+            if (!list.length) {
+                if (offset < total) throw "章节分页提前结束"
+                break
             }
-            total = Number(page.total)
-            if (!Number.isFinite(total)) total = list.length ? offset + list.length : 0
-            if (!list.length) break
-            offset += limit
+            const before = rows.size
+            for (const item of list) {
+                if (!item || !item.uuid) continue
+                if (this._restricted(item)) restricted.add(item.uuid)
+                if (!rows.has(item.uuid)) rows.set(item.uuid, item)
+            }
+            if (rows.size === before) throw "章节分页没有返回新条目"
+            offset += list.length
+            if (Number.isSafeInteger(total) && total >= 0 && offset >= total) break
         }
-        return result
+        const items = Array.from(rows.values()).filter(item => !restricted.has(item.uuid))
+        if (items.every(item => Number.isFinite(item.ordered))) {
+            items.sort((a, b) => a.ordered - b.ordered)
+        }
+        return Object.fromEntries(items.map(item => [item.uuid, String(item.name || item.uuid)]))
     }
 }
