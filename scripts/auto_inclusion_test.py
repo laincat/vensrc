@@ -695,7 +695,8 @@ class ModPromotionTests(unittest.TestCase):
         self.assertFalse(self.space.publish(self.payload(candidate), [candidate])[0]["pending"])
         audit.save(self.space.root / "monitor/source-notes.json", {
             "schemaVersion": 1, "notes": {}, "modChangelogs": {
-                candidate["sha256"]: {"version": "1.0.1", "summary": "更新列表标题读取。"}}})
+                candidate["sha256"]: {"version": "1.0.1", "summary": "更新列表标题读取。",
+                                      "comparison": "列表优先显示作品标题。"}}})
         self.assertEqual(self.space.gate(candidate)["baseline"]["id"], self.old["id"])
         for change in (lambda p: p["records"].pop(),
                        lambda p: p["candidateRecords"][0]["source"].update(status="partial"),

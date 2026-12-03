@@ -213,10 +213,16 @@ def subscription_description(channel, item, config):
     if channel != "mods":
         return source_annotation(item, config["notes"])
     change = config.get("modChangelogs", {}).get(item["sha256"])
-    assert change and change["version"] == item["version"], "MOD 缺少与固定源码及版本匹配的更新日志"
-    summary = change["summary"].strip()
-    assert summary and not re.search(r"引用源|巡检|https?://|github\.com|laincat/vensrc", summary, re.I), "MOD 更新日志应为用户可见的变更摘要"
-    return f"v{item['version']}：{summary}"
+    assert isinstance(change, dict) and change.get("version") == item["version"], \
+        "MOD 缺少与固定源码及版本匹配的更新日志"
+    sections = []
+    for field, label in (("summary", "本版"), ("comparison", "相对原来源")):
+        value = change.get(field)
+        assert isinstance(value, str) and value.strip() and not re.search(
+            r"引用源|巡检|https?://|github\.com|laincat/vensrc|[\r\n]", value, re.I), \
+            f"MOD 更新日志缺少有效的{label}摘要"
+        sections.append(f"{label}：{value.strip()}")
+    return f"v{item['version']} " + "\n".join(sections)
 
 
 def validate_catalog(catalog):
