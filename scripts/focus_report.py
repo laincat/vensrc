@@ -62,7 +62,7 @@ def publish(root):
                 cells.append(("通过" if audit.core(source) else "未通过") +
                              "／" + audit.LABELS[source["status"]])
             locked = locks.get(item["id"])
-            channel = ("主订阅" if locked["channel"] == "main" else "扩展订阅") if locked else "未收录"
+            channel = {"main": "主订阅", "extended": "扩展订阅", "mods": "MOD"}[locked["channel"]] if locked else "未收录"
             lines.append("| " + " | ".join(audit.text(v) for v in (
                 item["key"], item["version"] + "／" + policy["versions"].get(item["key"], "无"),
                 item["repository"], channel, *cells,

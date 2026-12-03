@@ -60,7 +60,7 @@ def load(path):
 
 
 def generated_path(root, name):
-    if name in ("index.json", "extended.json"):
+    if name in ("index.json", "extended.json", "mods.json"):
         folder = "subscriptions"
     elif name.endswith(".md"):
         folder = "reports"
@@ -433,6 +433,8 @@ def discover(work):
         try:
             commit = resolve(repo)
             files = config.get("files", {}).get(repo)
+            if repo.casefold() == SELF_MAINTAINED and files is None:
+                files = sorted({source_path(item) for item in catalog["sources"] if maintained_mod(item)})
             if files is not None:
                 if not isinstance(files, list) or not files or any(
                     not isinstance(file, str) or not re.fullmatch(r"[\w./-]+\.js", file)
@@ -513,8 +515,8 @@ def discover(work):
     updates, repositories = {}, []
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         for candidates, repository in pool.map(
-                inspect, [repo for repo in config["repositories"]
-                          if repo.casefold() != OFFICIAL_REPOSITORY]):
+                inspect, sorted({repo for repo in config["repositories"] if repo.casefold() != OFFICIAL_REPOSITORY}
+                                | {item["repository"] for item in catalog["sources"] if maintained_mod(item)})):
             repositories.append(repository)
             for candidate in candidates:
                 if candidate["id"] in updates:
@@ -795,6 +797,16 @@ def validate_client_record(record, item, payload):
         assert loaded and loaded["status"] == "passed"
 
 
+def maintained_mod(item):
+    return item.get("repository", "").casefold() == SELF_MAINTAINED
+
+
+def channel_for(item, root):
+    if maintained_mod(item):
+        return "mods"
+    return "main" if item["key"] in load(root / "monitor/popularity.json")["mainKeys"] else "extended"
+
+
 def publish(payload, destination):
     (destination / "reports").mkdir(parents=True, exist_ok=True)
     catalog = validate_catalog(load(ROOT / "monitor/catalog.json"))
@@ -838,7 +850,7 @@ def publish(payload, destination):
                 assert source["version"] == item["version"], "社区升级版必须使用 CLI 实际加载版本比较"
         display_item = {**item, "sample": record.get("sample", item["sample"])}
         rows.append((display_item, source, success))
-        score = (not excluded(item), success,
+        score = (not excluded(item), success, maintained_mod(item),
                  source["status"] == "passed", item.get("priority", 0),
                  tuple(int(x) for x in re.findall(r"\d+", item["version"])[:3]))
         if item["key"] not in selected or score > selected[item["key"]][0]:
@@ -848,7 +860,8 @@ def publish(payload, destination):
     previous = load(ROOT / "data/sources.lock.json")
     if previous and current_core == 0:
         raise ValueError("全批核心链路失败；保留上次订阅，本次运行不得发布为成功")
-    main, extended, locks = [], [], []
+    main, extended, mods, locks = [], [], [], []
+    channels = {"main": main, "extended": extended, "mods": mods}
     checked = payload["checkedAt"]
     for _, item, source, sample in selected.values():
         if excluded(item) or not core(source):
@@ -861,8 +874,8 @@ def publish(payload, destination):
             "minAppVersion": item["minAppVersion"],
             "description": source_annotation(item, annotations),
         }
-        channel = "main" if status == "passed" else "extended"
-        (main if channel == "main" else extended).append(entry)
+        channel = channel_for(item, ROOT)
+        channels[channel].append(entry)
         locks.append({
             **entry, "sha256": item["sha256"], "minAppVersion": item["minAppVersion"],
             **({"officialVersion": exclusions["versions"][item["key"]]}
@@ -882,9 +895,10 @@ def publish(payload, destination):
         })
     main.sort(key=lambda i: i["key"])
     extended.sort(key=lambda i: i["key"])
+    mods.sort(key=lambda i: i["key"])
     locks.sort(key=lambda i: i["key"])
-    assert len({i["key"] for i in main + extended}) == len(locks)
-    for name, data in (("index.json", main), ("extended.json", extended), ("sources.lock.json", locks)):
+    assert len({i["key"] for i in main + extended + mods}) == len(locks)
+    for name, data in (("index.json", main), ("extended.json", extended), ("mods.json", mods), ("sources.lock.json", locks)):
         save(generated_path(destination, name), data)
     save(destination / "data/official-exclusions.json", exclusions)
     zone_date = datetime.fromisoformat(checked).astimezone(
@@ -895,7 +909,7 @@ def publish(payload, destination):
         f"巡检工具：`Gandum2077/venera-patrol-cli` {payload['cli']['version']}，"
         f"提交 `{payload['cli']['commit']}`。",
         f"依赖锁 SHA-256：`{payload['cli']['packageLockSha256']}`。",
-        f"本次审阅清单：{len(rows)} 个构建；主索引 **{len(main)}** 项，扩展索引 **{len(extended)}** 项。", "",
+        f"本次审阅清单：{len(rows)} 个构建；主索引 **{len(main)}** 项，扩展索引 **{len(extended)}** 项，MOD **{len(mods)}** 项。", "",
         f"官方版本基线覆盖 **{len(exclusions['keys'])}** 个 key。官方仓库原版仅在「同一 key 没有社区构建」时"
         "作为唯一可用版本参与订阅，其余只保留诊断证据；社区同 key 构建仍需版本严格高于官方基线。"
         "同版、低版或版本无法比较均排除。",
@@ -906,9 +920,9 @@ def publish(payload, destination):
         f"原始索引 SHA-256：`{exclusions['indexSha256']}`。"
         "按三段数字比较版本；后续检测追加 key 并提高官方版本基线，不降低历史基线，"
         "清单见 ../data/official-exclusions.json。", "",
-        "固定漫画及章节、源码字节哈希和 CLI 提交均保留。主索引必须同次通过入口、详情、章节、图片下载与解码，且整次报告为 passed；"
-        "扩展索引要求相同核心链路通过，其他能力可有失败或跳过。旧成功结果不代替新失败。", "",
-        "订阅快照滚动发布到 Releases，仅有主订阅和扩展订阅两个附件；中文报告与完整证据保存在仓库 reports/、data/。"
+        "三个索引均要求同次通过入口、详情、章节、图片下载与解码。本仓维护版独占 MOD；"
+        "原版按审阅过的站点热度名单分入主订阅或扩展。能力限制和双端结果独立记录。", "",
+        "订阅快照滚动发布到 Releases，包含主订阅、扩展订阅与 MOD 三个附件；中文报告与完整证据保存在仓库 reports/、data/。"
         "最终只保留最新一版；附件校验不完整时保留上一版。", "",
         "GitHub 托管 runner 的网络与用户设备不同；未在用户设备验证导入或阅读。"
         "全部已审阅构建使用已核验的 VeneraX 原始 bootstrap，"
@@ -931,7 +945,7 @@ def publish(payload, destination):
     for item in upgrades:
         lines.append("| " + " | ".join(text(value) for value in (
             item["name"], item["key"], item["version"], item["officialVersion"],
-            "主索引" if item["channel"] == "main" else "扩展索引")) + " |")
+            {"main": "主索引", "extended": "扩展索引", "mods": "MOD"}[item["channel"]])) + " |")
     lines += ["", "## 未进入订阅的官方原版与低版本构建", "",
               "官方仓库原版仅在「同一 key 没有社区构建」时作为补充参与订阅；已有社区构建时只保留诊断证据。"
               "社区同 key 构建仍须版本严格高于官方基线，核心通过也不能豁免版本门槛。",
@@ -975,7 +989,8 @@ def publish(payload, destination):
                         item["sha256"], item["url"], item.get("runtimeProfile", "原版 1.6.3 Runtime"),
                         disposition, source_annotation(item, annotations)])
     lines += ["", "## 主索引", "", "、".join(i["name"] for i in main) or "本次没有符合主索引标准的源。",
-              "", "## 扩展索引", "", "、".join(i["name"] for i in extended) or "本次没有扩展源。", ""]
+              "", "## 扩展索引", "", "、".join(i["name"] for i in extended) or "本次没有扩展源。",
+              "", "## MOD 索引", "", "、".join(i["name"] for i in mods) or "本次没有 MOD。", ""]
     destination.mkdir(parents=True, exist_ok=True)
     write_report(destination / "reports/RESULTS.md", lines)
     with (destination / "data/sources.zh.csv").open("w", encoding="utf-8-sig", newline="") as stream:
@@ -984,7 +999,7 @@ def publish(payload, destination):
             writer.writerow([csv_cell(value) for value in row])
     save(destination / "data/audit-status.json", {
         "checkedAt": checked, "cli": payload["cli"], "catalogSha256": payload["catalogSha256"],
-        "builds": len(rows), "main": len(main), "extended": len(extended),
+        "builds": len(rows), "main": len(main), "extended": len(extended), "mods": len(mods),
         "runUrl": os.environ.get("AUDIT_RUN_URL", ""),
         "clientExecutions": len(payload["records"]) + len(payload.get("clientRecords", [])),
         "officialExclusionsSha256": sha((destination / "data/official-exclusions.json").read_bytes()),
@@ -993,7 +1008,7 @@ def publish(payload, destination):
         "officialOverrides": len(upgrades),
     })
     publish_clients(payload, catalog, destination)
-    print(f"中文报告已生成：主索引 {len(main)} 项、扩展索引 {len(extended)} 项。", flush=True)
+    print(f"中文报告已生成：主索引 {len(main)} 项、扩展索引 {len(extended)} 项、MOD {len(mods)} 项。", flush=True)
 
 
 def publish_clients(payload, catalog, destination):
@@ -1009,7 +1024,7 @@ def publish_clients(payload, catalog, destination):
              f"核验时间：{payload['checkedAt']}（UTC）。",
              f"最新上游 CLI 提交：`{payload['cli']['commit']}`；同时加载本仓库记录哈希的接口适配层。",
              "全部已审阅源码逐个使用相同固定输入；VeneraX 为订阅选择依据，Next 为独立对照。",
-             "官方原版排除；社区同 key 版本必须严格高于官方，并独立满足本次核心阅读与主／扩展门槛。",
+             "官方原版仅在同 key 无社区构建时补充；社区同 key 版本须严格高于官方。通过核心阅读后按维护归属与站点热度分组。",
              "结果为 Node 宿主上的真实客户端 JS 接口巡检，不代表 Flutter UI 或用户设备实测。",
              "两边分时执行，差异也可能来自网络、限流或源站变化，不能全部归因于 Fork 接口。",
              "账号巡检另见 ACCOUNT_RESULTS.md，不以账号通过替代匿名订阅收录标准。",
@@ -1309,7 +1324,7 @@ def version_newer(candidate, current):
 
 
 def registered_repositories(config):
-    return {repo.casefold() for repo in config["repositories"]} - {OFFICIAL_REPOSITORY}
+    return ({repo.casefold() for repo in config["repositories"]} | {SELF_MAINTAINED}) - {OFFICIAL_REPOSITORY}
 
 
 def pinned_repository(url):
@@ -1323,12 +1338,32 @@ def pinned_repository(url):
     return "/".join(parts[:2]).casefold()
 
 
+def source_path(item):
+    return unquote(urlparse(item["url"]).path.split("/", 4)[-1])
+
+
+def promotion_baselines(candidate, builds):
+    if not maintained_mod(candidate):
+        return builds
+    return [item for item in builds if maintained_mod(item)
+            and pinned_repository(item["url"]) == SELF_MAINTAINED
+            and source_path(item) == source_path(candidate)]
+
+
 def source_surface(code):
     credentials = {token.casefold() for token in re.findall(
         r"\b(account|login\w*|getCookies?|setCookies?|deleteCookies?|authorization|password|"
         r"credentials?|accessToken|refreshToken|browserToken|cookie)\b", code, re.I)}
     origins = re.findall(r'''(?im)^\s*(?:(?:const|let|static)\s+)?(?:base_?url|base_?domain|domain|host|homepage)\s*[:=]\s*["'`](?:https?://)?([a-z0-9.-]+)(?=[:/"'`])''', code)
-    return source_hosts(code), credentials, {site_key(host.lower()) for host in origins if host_name(host)}
+    # Compare the reviewed program itself for MODs. Only a literal version bump or a
+    # simple reading-page selector edit can be classified as low risk automatically.
+    comparable = re.sub(r'''(?m)^([ \t]*version[ \t]*=[ \t]*)(["'])\d+\.\d+\.\d+\2(?=[ \t]*;?[ \t]*$)''',
+                        r'\1"VERSION"', code)
+    sensitive = re.search(r"auth|permission|privilege|credential|password|cookie|token|sign.?in|session", code, re.I)
+    if not credentials and not sensitive:
+        comparable = re.sub(r'''(\.querySelector(?:All)?\()(["'])[.#\w ,>+-]+\2\)''', r'\1"SELECTOR")', comparable)
+    return (source_hosts(code), credentials, {site_key(host.lower()) for host in origins if host_name(host)},
+            sha(comparable.encode()), declared_fields(code))
 
 
 def baseline_build(builds):
@@ -1358,10 +1393,14 @@ def candidate_gate(candidate, catalog, registered, exclusions, hosts_of):
     if excluded_wnacg(candidate) or excluded_official(candidate, exclusions):
         return verdict("excluded", "excluded")
     builds = [item for item in catalog["sources"] if item["key"] == candidate.get("key")]
+    mod = maintained_mod(candidate)
+    builds = promotion_baselines(candidate, builds)
+    if mod and not builds:
+        return verdict("trial", "self_maintained", "首次收录或 key、源码路径已变更，须人工审阅")
     if not builds:
         try:
             version_parts(candidate.get("version"))
-            hosts, permissions, sites = hosts_of(candidate)
+            hosts, permissions, sites = hosts_of(candidate)[:3]
         except Exception as error:
             return verdict("trial", "new_key", f"版本或源码待核对：{text(error)}")
         aliases = {"copy_manga": "copy_manga_multi_accounts", "Komiic": "komiic_multi"}
@@ -1378,7 +1417,9 @@ def candidate_gate(candidate, catalog, registered, exclusions, hosts_of):
                 return verdict("trial", "hosts_unknown", f"同站去重未完成：{text(error)}")
         return verdict("auto", "new_key", "登记仓库的新 key，使用匿名样本", hosts=sorted(hosts))
     baseline = baseline_build(builds)
-    if any(item.get("repository") == SELF_MAINTAINED for item in builds):
+    if mod and baseline.get("autoIncluded") and not re.fullmatch(r"[a-f0-9]{64}", str(baseline.get("modReviewSha256"))):
+        return verdict("trial", "self_maintained", "MOD 缺少人工审阅基线，须人工审阅", baseline)
+    if not mod and any(maintained_mod(item) for item in builds):
         return verdict("trial", "self_maintained", "本仓库自建维护的源，不自动替换", baseline)
     version = candidate.get("version")
     if not all(version_newer(version, item["version"]) for item in builds):
@@ -1389,8 +1430,15 @@ def candidate_gate(candidate, catalog, registered, exclusions, hosts_of):
             detail = f"版本 {text(version)} 不是三段数字，无法比较"
         return verdict("trial", "version", detail, baseline)
     try:
-        known, permissions, _ = hosts_of(baseline)
-        hosts, requested, _ = hosts_of(candidate)
+        previous, current = hosts_of(baseline), hosts_of(candidate)
+        known, permissions, _ = previous[:3]
+        hosts, requested, _ = current[:3]
+        if mod:
+            for surface, build in ((previous, baseline), (current, candidate)):
+                if any(surface[4].get(field) != build[field] for field in ("key", "version")):
+                    return verdict("trial", "self_maintained", "MOD 源码身份无法核实，须人工审阅", baseline)
+            if not hosts or hosts != known or previous[3] != current[3]:
+                return verdict("trial", "self_maintained", "MOD 变更超出可核实的低风险范围，须人工审阅", baseline)
         added = new_hosts(hosts, known)
         if requested - permissions:
             return verdict("trial", "credentials", "新增凭据能力：" + "、".join(sorted(requested - permissions)), baseline, added)
@@ -1480,6 +1528,7 @@ def repository_relevance(repository):
 def trial_plan(candidate, catalog):
     """候选试跑的样本、设置和预算：已有 key 沿用现有构建，新 key 用默认关键词。"""
     builds = [item for item in catalog["sources"] if item["key"] == candidate["key"]]
+    builds = promotion_baselines(candidate, builds)
     if not builds:
         return dict(DEFAULT_SAMPLE), {}, dict(POLICY)
     baseline = baseline_build(builds)
@@ -1660,7 +1709,7 @@ def host_check_targets(updates, catalog):
         by_key.setdefault(item["key"], []).append(item)
     builds, candidates = {}, []
     for update in updates:
-        existing = by_key.get(update.get("key"), [])
+        existing = promotion_baselines(update, by_key.get(update.get("key"), []))
         if all(version_newer(update.get("version"), item["version"]) for item in existing):
             candidates.append(update)
             builds.update({item["id"]: item for item in existing})
@@ -1737,7 +1786,7 @@ def catalog_entry(candidate, fields, baseline, catalog, registered):
         "url": candidate["url"], "key": candidate["key"],
         "name": fields.get("name") or candidate["name"], "version": candidate["version"],
         "minAppVersion": fields.get("minAppVersion", "1.0.0"), "repository": repository,
-        "fileName": Path(unquote(urlparse(candidate["url"]).path)).name,
+        "fileName": baseline["fileName"] if maintained_mod(candidate) else Path(source_path(candidate)).name,
         "sample": json.loads(json.dumps(baseline["sample"])),
         "officialKey": baseline.get("officialKey", False),
         # 优先级不能低于被替换的构建，否则新版本永远选不上。
@@ -1746,6 +1795,8 @@ def catalog_entry(candidate, fields, baseline, catalog, registered):
         "runtimeProfile": "venerax", "verifyProfiles": ["venera-next"],
         "settings": json.loads(json.dumps(baseline.get("settings", {}))),
     }
+    if maintained_mod(candidate):
+        entry["modReviewSha256"] = baseline.get("modReviewSha256", baseline["sha256"])
     for name in ("patrolPolicy", "clientFamily"):
         if name in baseline:
             entry[name] = json.loads(json.dumps(baseline[name]))
@@ -1796,6 +1847,19 @@ def verify_auto_inclusion(candidate, pair, cli, catalog, registered, exclusions,
         observed = record.get("networkHosts")
         capabilities = record["accountCapabilities"]
         assert isinstance(capabilities, list)
+        if maintained_mod(candidate):
+            assert source["status"] == "passed", "MOD 需要两端完整通过"
+            previous = baseline_caps.get(baseline["id"], {}).get(profile)
+            assert isinstance(previous, list) and set(capabilities) == set(previous), "MOD 账号能力变更或缺少基线证据"
+            sites = record.get("readingSites")
+            actual = record.get("readSample", {})
+            assert isinstance(sites, list) and sites and set(sites) <= {
+                site_key(host) for host in observed or []}, "MOD 缺少阅读站点证据"
+            assert actual.get("comicId") and actual == pair[TRIAL_PROFILES[0]].get("readSample"), \
+                "MOD 两端实际阅读样本不一致"
+            assert all(actual.get(key) == entry["sample"][key] for key in ("comicId", "epId")
+                       if key in entry["sample"]), "MOD 实际阅读样本与基线不一致"
+            assert set(observed or []) <= hosts_of(baseline)[0], "MOD 请求主机已变更"
         if capabilities:
             assert baseline and set(capabilities) <= set(baseline_caps.get(baseline["id"], {}).get(profile, [])), "试跑发现新增账号能力"
         assert isinstance(observed, list) and observed and all(isinstance(host, str) and host for host in observed), "缺少实际网络请求证据"
@@ -1876,7 +1940,7 @@ def publish_candidates(payload, discovery, destination):
     catalog_sites = set()
     for record in payload["records"] + payload.get("clientRecords", []):
         catalog_sites.update(record.get("readingSites", []))
-        if record.get("accountCapabilities") and record["source"].get("sourceSha256") == record["id"]:
+        if isinstance(record.get("accountCapabilities"), list) and record["source"].get("sourceSha256") == record["id"]:
             baseline_caps.setdefault(record["id"], {})[record["runtimeProfile"]] = record["accountCapabilities"]
     for build_id, pair in pairs.items():
         candidate = updates[build_id]
@@ -2205,6 +2269,7 @@ def self_test():
                 "version": "1.0.0", "fileName": "a.js", "repository": "a/b",
                 "minAppVersion": "1.0.0", "sample": {"comicId": "1", "epId": "2", "keyword": "漫画"},
             }
+            save(ROOT / "monitor/popularity.json", {"mainKeys": ["sample"]})
             save(ROOT / "monitor/source-notes.json", {"schemaVersion": 1, "notes": {}})
             save(ROOT / "monitor/catalog.json", {
                 "schemaVersion": 1, "priorityRepositories": catalog["priorityRepositories"],
@@ -2229,6 +2294,10 @@ def self_test():
             source["status"] = "partial"
             source["stages"] = stages + [{"path": "account.login", "status": "skipped",
                                          "category": "credentials_missing"}]
+            with contextlib.redirect_stdout(io.StringIO()):
+                publish(payload, ROOT / "out")
+            assert len(load(ROOT / "out/subscriptions/index.json")) == 1
+            save(ROOT / "monitor/popularity.json", {"mainKeys": []})
             with contextlib.redirect_stdout(io.StringIO()):
                 publish(payload, ROOT / "out")
             assert not load(ROOT / "out/subscriptions/index.json") and len(

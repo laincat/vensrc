@@ -96,6 +96,7 @@ class OfficialPolicyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             audit.save(root / "monitor/official-keys.json", baseline)
+            audit.save(root / "monitor/popularity.json", {"mainKeys": ["fixture", "renamed_official_fixture"]})
             items = []
             for number, key, repo in (
                 ("a", "fixture", "community/source"),

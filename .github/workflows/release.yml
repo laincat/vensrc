@@ -6,18 +6,63 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 发布到 Releases（默认仅生成只读审阅摘要）
+        type: boolean
+        default: false
+      first_release_tag:
+        description: 首次发布 MOD 订阅时，填写 main 只读审阅摘要中的完整内容标签
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: vensrc-release
+  group: vensrc-release-${{ github.event_name == 'workflow_dispatch' && !inputs.publish && github.run_id || 'publish' }}
   cancel-in-progress: false
 
 jobs:
+  review:
+    if: github.event_name == 'workflow_dispatch' && !inputs.publish
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: 从已认证的旧版构建候选订阅
+        if: github.ref == 'refs/heads/review/mods-first'
+        run: |
+          python3 scripts/mods_review.py
+          PYTHONPATH=scripts python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          from pathlib import Path
+          from release_index import content_tag, snapshot_checksums
+          tag = content_tag(snapshot_checksums(Path('subscriptions')))
+          print(f'候选内容标签：`{tag}`。发布前须完成新目录巡检并复核 main 的内容标签。')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref == 'refs/heads/review/mods-first'
+        with:
+          name: mods-first-review
+          if-no-files-found: error
+          path: |
+            subscriptions/index.json
+            subscriptions/extended.json
+            subscriptions/mods.json
+            data/mods-first-review.json
+      - name: 复核当前分支快照并生成审阅摘要
+        if: github.ref != 'refs/heads/review/mods-first'
+        run: |
+          python3 scripts/release_index.py \
+            --repository "$GITHUB_REPOSITORY" \
+            --output "$RUNNER_TEMP/vensrc-review"
+          cat "$RUNNER_TEMP/vensrc-review/release-notes.md" >> "$GITHUB_STEP_SUMMARY"
   release:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main') ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-26.04
@@ -37,11 +82,12 @@ jobs:
       - name: 复核同轮证据，上传草稿并回读校验，发布后只留一个 Release
         env:
           GH_TOKEN: ${{ github.token }}
+          FIRST_RELEASE_TAG: ${{ inputs.first_release_tag }}
         run: |
           python3 scripts/release_index.py \
             --repository "$GITHUB_REPOSITORY" \
             --output "$RUNNER_TEMP/vensrc-release" \
-            --publish
+            --publish --first-release-tag "$FIRST_RELEASE_TAG"
       - name: 写入中文发布摘要
         if: success()
         shell: bash

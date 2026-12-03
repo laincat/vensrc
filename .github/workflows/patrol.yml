@@ -149,7 +149,7 @@ jobs:
           retention-days: 30
 
   publish:
-    name: 复核证据后发布主／扩展订阅
+    name: 复核证据后生成主、扩展及 MOD 订阅
     needs: [promote, patrol, account_patrol]
     if: ${{ !cancelled() && needs.patrol.result == 'success' && needs.account_patrol.result == 'success' }}
     runs-on: ubuntu-26.04
@@ -195,4 +195,4 @@ jobs:
             echo "main 上的受信任清单或脚本在本轮巡检之后有更新，放弃本次发布；重跑巡检即可。" >&2
             exit 1
           fi
-          bash .github/scripts/push_generated.sh "定时巡检：更新主／扩展订阅及中文报告"
+          bash .github/scripts/push_generated.sh "定时巡检：更新三份订阅及中文报告"

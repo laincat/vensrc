@@ -72,6 +72,7 @@ class Workspace:
             (self.root / name).write_text("fixture", encoding="utf-8")
         audit.save(self.root / "data/sources.lock.json", [])
         self.catalog([self.old])
+        audit.save(self.root / "monitor/popularity.json", {"mainKeys": [self.old["key"]]})
         self.cli = {"commit": "c" * 40, "version": "fixture", "packageLockSha256": "d" * 64,
                     "clientProfiles": PROFILES,
                     "adapterSha256": {name: audit.sha((self.root / name).read_bytes()) for name in (
@@ -626,6 +627,80 @@ class InclusionTests(unittest.TestCase):
             self.space.catalog([{**self.space.old, "version": "1.0.1"}])
             self.assertEqual(self.space.promote()["added"], [])
             self.assertEqual(audit.load(state_path)["pending"], [])
+
+
+class ModPromotionTests(unittest.TestCase):
+    def setUp(self):
+        self.space = Workspace(self)
+        self.body = 'url = "https://www.example.com/list"\n    parse(doc) { return doc.querySelector(".title") }'
+        data = source("1.0.0", self.body)
+        self.old = self.space.serve(build(data, repository=audit.SELF_MAINTAINED,
+                                         sample=SAMPLE), data)
+        self.space.catalog([self.space.old, self.old])
+
+    def candidate(self, body=None, key="fixture", file="fixture.js"):
+        data = source("1.0.1", body or self.body, key=key)
+        return self.space.serve(build(data, repository=audit.SELF_MAINTAINED, commit="f", file=file), data)
+
+    def payload(self, candidate):
+        payload = self.space.payload([candidate], records=[record(self.old, p) for p in audit.TRIAL_PROFILES])
+        for item in payload["candidateRecords"]:
+            item["networkHosts"] = ["www.example.com"]
+        return payload
+
+    def test_discover_pinned_update_at_reviewed_path(self):
+        space = self.space
+        old = {**self.old, "url": self.old["url"].replace("/fixture.js", "/sources/fixture.js")}
+        space.serve(old, space.files[self.old["url"]])
+        space.catalog([old, {**space.old, "version": "9.0.0"}])
+        candidate = self.candidate(file="sources/fixture.js")
+        audit.save(space.root / "monitor/upstreams.json", {"repositories": [], "priorityRepositories": []})
+
+        def request(url, api=False):
+            if url.endswith("/commits?per_page=1"):
+                return json.dumps([{"sha": "f" * 40}]).encode()
+            if "/search/repositories" in url:
+                return b'{"items":[]}'
+            return space.files[url]
+
+        with patch.object(audit, "request", side_effect=request), \
+                patch.object(audit, "refresh_official_policy", return_value=space.exclusions), \
+                contextlib.redirect_stdout(io.StringIO()):
+            audit.discover(space.root / "work")
+        update, = audit.load(space.root / "work/artifact/discovery.json")["updates"]
+        self.assertEqual((update["url"], update["lane"], update["baseline"]["id"]),
+                         (candidate["url"], "auto", old["id"]))
+
+    def test_first_mod_and_changes_outside_reviewed_scope_require_review(self):
+        for candidate in (self.candidate(key="different"), self.candidate(file="other.js"),
+                          self.candidate(self.body.replace("www.", "m.")),
+                          self.candidate(self.body + '\n    privilege = "write"'),
+                          self.candidate(self.body + '\n    auth = "token"'),
+                          self.candidate(self.body + '\n    account = {}')):
+            with self.subTest(candidate=candidate["id"]):
+                self.assertEqual(self.space.gate(candidate)["lane"], "trial")
+        candidate = self.candidate()
+        self.space.catalog([{**self.old, "autoIncluded": {"replaces": None}}])
+        self.assertEqual(self.space.gate(candidate)["lane"], "trial")
+        self.space.catalog([self.space.old])
+        self.assertEqual(self.space.gate(candidate)["lane"], "trial")
+        self.assertFalse(self.space.publish(self.payload(candidate), [candidate])[0]["pending"])
+
+    def test_only_reviewed_path_and_two_full_verified_passes_promote(self):
+        candidate = self.candidate(self.body.replace(".title", ".heading"))
+        self.assertEqual(self.space.gate(candidate)["baseline"]["id"], self.old["id"])
+        for change in (lambda p: p["records"].pop(),
+                       lambda p: p["candidateRecords"][1]["source"].update(status="partial"),
+                       lambda p: p["candidateRecords"][0].update(accountCapabilities=["account.login"]),
+                       lambda p: p["candidateRecords"][0].update(networkHosts=["m.example.com"])):
+            payload = self.payload(candidate)
+            change(payload)
+            self.assertFalse(self.space.publish(payload, [candidate])[0]["pending"])
+        pending, = self.space.publish(self.payload(candidate), [candidate])[0]["pending"]
+        self.assertEqual(pending["replaces"], self.old["id"])
+        promoted, = self.space.promote()["added"]
+        self.assertEqual(promoted["id"], candidate["id"])
+        self.assertEqual(promoted["modReviewSha256"], self.old["id"])
 
 
 class RollbackTests(unittest.TestCase):

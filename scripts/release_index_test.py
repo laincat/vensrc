@@ -1,4 +1,5 @@
 import copy
+import io
 import json
 import os
 from pathlib import Path
@@ -21,6 +22,7 @@ def fixture(root, repository="example/source", official_version=None):
     }
     catalog = {"schemaVersion": 1, "priorityRepositories": [], "sources": [item]}
     audit.save(root / "monitor/catalog.json", catalog)
+    audit.save(root / "monitor/popularity.json", {"mainKeys": [item["key"]]})
     audit.save(root / "monitor/accounts.json", {"schemaVersion": 1, "sites": []})
     audit.save(root / "monitor/source-notes.json", {"schemaVersion": 1, "notes": {}})
     exclusions = audit.load(audit.ROOT / "monitor/official-keys.json")
@@ -60,14 +62,14 @@ def fixture(root, repository="example/source", official_version=None):
     if official_version is not None:
         locked["officialVersion"] = official_version
     state = {
-        "main": 1, "extended": 0, "builds": 1, "checkedAt": checked, "runUrl": run, "cli": cli,
+        "main": 1, "extended": 0, "mods": 0, "builds": 1, "checkedAt": checked, "runUrl": run, "cli": cli,
         "catalogSha256": audit.sha((root / "monitor/catalog.json").read_bytes()),
         "officialExclusionsSha256": audit.sha((root / "data/official-exclusions.json").read_bytes()),
         "officialBaselineKeys": len(exclusions["keys"]), "officialExcludedBuilds": 0,
         "officialOverrides": 0,
     }
     data = {
-        "index.json": [entry], "extended.json": [], "sources.lock.json": [locked],
+        "index.json": [entry], "extended.json": [], "mods.json": [], "sources.lock.json": [locked],
         "official-exclusions.json": exclusions,
         "audit-status.json": state, "client-results.json": {"runUrl": run, "cli": cli, "records": records},
         "account-results.json": {
@@ -90,7 +92,7 @@ def fixture(root, repository="example/source", official_version=None):
 
 
 class ReleaseIndexTests(unittest.TestCase):
-    def test_patrol_official_fallback_roundtrip_releases_main_and_extended(self):
+    def test_patrol_official_fallback_roundtrip_uses_popularity_for_both_statuses(self):
         for status in ("passed", "partial"):
             with self.subTest(status=status), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
@@ -124,7 +126,7 @@ class ReleaseIndexTests(unittest.TestCase):
                 self.assertEqual(current["officialExcludedBuilds"], 0)
                 self.assertEqual(current["officialOverrides"], 0)
                 self.assertEqual((current["main"], current["extended"]),
-                                 (1, 0) if status == "passed" else (0, 1))
+                                 (1, 0))
                 notes = (destination / "release-notes.md").read_text(encoding="utf-8")
                 self.assertIn("同一 key 没有社区构建", notes)
                 self.assertIn("**0** 个严格高于官方版本", notes)
@@ -223,11 +225,16 @@ class ReleaseIndexTests(unittest.TestCase):
                              release.stage(root, second, "example/source"))
             for name in release.ASSETS:
                 self.assertEqual((first / name).read_bytes(), (second / name).read_bytes())
-            self.assertEqual(set(release.ASSETS), {"index.json", "extended.json"})
+            self.assertEqual(set(release.ASSETS), {"index.json", "extended.json", "mods.json"})
             self.assertEqual(set(p.name for p in first.iterdir()),
-                             {"index.json", "extended.json", "release-notes.md"})
+                             {"index.json", "extended.json", "mods.json", "release-notes.md"})
             notes = (first / "release-notes.md").read_text(encoding="utf-8")
-            self.assertIn("SHA-256", notes)
+            checksums = "".join(f"{audit.sha((first / name).read_bytes())}  {name}\n"
+                                for name in sorted(release.ASSETS))
+            self.assertIn(checksums, notes)
+            self.assertIn(release.content_tag(checksums), notes)
+            self.assertEqual(release.stage(root, root / "third", "example/source"),
+                             "rolling-" + audit.sha(checksums.encode("ascii"))[:16])
             self.assertIn("| 测试源 | 1.0.0 | example/source |", notes)
             self.assertIn("## 主订阅（1 项）", notes)
             self.assertIn("## 扩展订阅（0 项）", notes)
@@ -325,6 +332,53 @@ class ReleaseIndexTests(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 release.validate(root)
 
+    def test_mod_requires_its_own_channel_even_when_its_key_is_popular(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = fixture(root, "laincat/vensrc")
+            with self.assertRaisesRegex(AssertionError, "订阅通道"):
+                release.validate(root)
+            for name, value in (("mods.json", data["index.json"]), ("index.json", [])):
+                audit.save(root / "subscriptions" / name, value)
+            data["audit-status.json"].update(main=0, mods=1)
+            audit.save(root / "data/audit-status.json", data["audit-status.json"])
+            data["sources.lock.json"][0]["channel"] = "mods"
+            audit.save(root / "data/sources.lock.json", data["sources.lock.json"])
+            release.validate(root)
+            audit.save(root / "subscriptions/index.json", data["index.json"])
+            with self.assertRaises(AssertionError):
+                release.validate(root)
+
+    def test_readable_mod_takes_priority_over_popular_original_with_same_key(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = fixture(root)
+            catalog = audit.load(root / "monitor/catalog.json")
+            original = catalog["sources"][0]
+            mod = {**original, "id": "d" * 64, "sha256": "d" * 64, "repository": "laincat/vensrc",
+                   "url": original["url"].replace("example/source", "laincat/vensrc")}
+            catalog["sources"].append(mod)
+            audit.save(root / "monitor/catalog.json", catalog)
+            state = data["audit-status.json"]
+            state.update(catalogSha256=audit.sha((root / "monitor/catalog.json").read_bytes()), builds=2)
+            for name in ("account-results.json", "access-results.json"):
+                data[name]["catalogSha256"] = state["catalogSha256"]
+                audit.save(root / "data" / name, data[name])
+            audit.save(root / "data/audit-status.json", state)
+            clients = data["client-results.json"]
+            mod_records = copy.deepcopy(clients["records"])
+            for record in mod_records:
+                record["id"] = mod["id"]
+                record["source"].update(sourceSha256=mod["sha256"], status="partial")
+            clients["records"].extend(mod_records)
+            audit.save(root / "data/client-results.json", clients)
+            with self.assertRaisesRegex(AssertionError, "优先进入 MOD"):
+                release.validate(root)
+            for record in mod_records:
+                record["source"]["stages"][-1]["status"] = "skipped"
+            audit.save(root / "data/client-results.json", clients)
+            release.validate(root)
+
     def test_unreviewed_public_index_field_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -336,11 +390,76 @@ class ReleaseIndexTests(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError, "白名单以外字段"):
                 release.validate(root)
 
+    def test_every_attachment_is_checked_by_tag_and_at_public_url(self):
+        repository = "example/source"
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory)
+            for name in release.ASSETS:
+                (destination / name).write_bytes(name.encode())
+            for changed in (None, *release.ASSETS):
+                def content(name):
+                    return b"changed" if name == changed else name.encode()
+
+                def download(*args):
+                    self.assertEqual(args[:-1], ("release", "download", "tag", "--repo", repository, "--dir"))
+                    for name in release.ASSETS:
+                        (Path(args[-1]) / name).write_bytes(content(name))
+
+                def public(request, timeout):
+                    prefix = f"https://github.com/{repository}/releases/latest/download/"
+                    self.assertTrue(request.full_url.startswith(prefix))
+                    name = request.full_url.removeprefix(prefix)
+                    response = io.BytesIO(content(name))
+                    response.status = 200
+                    return response
+
+                with self.subTest(changed=changed), patch.object(release, "gh", side_effect=download), \
+                        patch.object(release, "urlopen", side_effect=public) as requested:
+                    if changed is None:
+                        release.verify(repository, "tag", destination)
+                        release.verify_public(repository, destination)
+                        self.assertEqual(requested.call_count, len(release.ASSETS))
+                    else:
+                        with self.assertRaises(AssertionError):
+                            release.verify(repository, "tag", destination)
+                        with self.assertRaises(AssertionError):
+                            release.verify_public(repository, destination)
+
+    def test_first_cutover_stops_before_any_mutation(self):
+        tag = 'rolling-0123456789abcdef'
+        latest = json.dumps({'assets': [{'name': 'index.json'}, {'name': 'extended.json'}]})
+        for event, branch, approval, actor_type in (
+                ('workflow_run', 'main', tag, 'User'),
+                ('workflow_dispatch', 'main', '', 'User'),
+                ('workflow_dispatch', 'main', tag + '0', 'User'),
+                ('workflow_dispatch', 'review/mods-first', tag, 'User'),
+                ('workflow_dispatch', 'main', tag, 'Bot')):
+            with self.subTest(event=event, branch=branch, approval=approval, actor_type=actor_type), \
+                    patch.dict(os.environ, GITHUB_EVENT_NAME=event, GITHUB_REF='refs/heads/' + branch,
+                               GITHUB_ACTOR='reviewer'), \
+                    patch.object(release, 'gh', side_effect=[latest, json.dumps({'type': actor_type})]) as gh:
+                with self.assertRaisesRegex(ValueError, '首次发布'):
+                    release.publish('example/source', Path('.'), tag, approval)
+                expected = [('api', 'repos/example/source/releases/latest')]
+                if actor_type == 'Bot':
+                    expected.append(('api', 'users/reviewer'))
+                self.assertEqual([call.args for call in gh.call_args_list], expected)
+
+    def test_new_catalog_requires_fresh_patrol(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture(root)
+            catalog = audit.load(root / 'monitor/catalog.json')
+            catalog['sources'][0]['version'] = '1.0.1'
+            audit.save(root / 'monitor/catalog.json', catalog)
+            with self.assertRaises(AssertionError):
+                release.stage(root, root / 'release', 'example/source')
+
     def test_failed_readback_never_publishes_or_deletes_old_release(self):
         old = {"tag_name": "old", "draft": False}
         with tempfile.TemporaryDirectory() as directory, \
                 patch.object(release, "releases", return_value=[old]), \
-                patch.object(release, "gh") as command, \
+                patch.object(release, "gh", return_value=json.dumps({'assets': [{'name': 'mods.json'}]})) as command, \
                 patch.object(release, "verify", side_effect=AssertionError("hash mismatch")):
             with self.assertRaises(AssertionError):
                 release.publish("example/source", Path(directory), "rolling-fixture")
@@ -349,8 +468,17 @@ class ReleaseIndexTests(unittest.TestCase):
             self.assertNotIn(("release", "edit"), verbs)
             self.assertNotIn(("release", "delete"), verbs)
 
+    def test_review_stages_locally_without_network_or_release_commands(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture(root)
+            with patch.object(release, "gh", side_effect=AssertionError("unexpected gh command")), \
+                    patch.object(audit, "request", side_effect=AssertionError("unexpected network")), \
+                    patch.object(release, "urlopen", side_effect=AssertionError("unexpected download")):
+                release.stage(root, root / "review", "example/source")
+
     def test_existing_snapshot_is_verified_without_upload_or_new_tag(self):
-        current = {"tag_name": "rolling-fixture", "draft": False}
+        current = {"tag_name": "rolling-fixture", "draft": False, "assets": [{"name": "mods.json"}]}
         with tempfile.TemporaryDirectory() as directory, \
                 patch.object(release, "releases", return_value=[current]), \
                 patch.object(release, "verify") as verified, \
@@ -369,22 +497,33 @@ class ReleaseIndexTests(unittest.TestCase):
     def test_old_release_is_deleted_only_after_successful_verification_and_promotion(self):
         current = {"tag_name": "rolling-fixture", "draft": True}
         old = {"tag_name": "old", "draft": False}
+        draft = {"tag_name": "review-snapshot", "draft": True}
+        promoted = {**current, "draft": False}
         events = []
         def command(*args):
+            if args[:2] == ("release", "delete"):
+                self.assertEqual(args[2], old["tag_name"])
             events.append(args[:2])
-            return json.dumps(current) if args[0] == "api" else ""
+            if args == ('api', 'users/reviewer'):
+                return json.dumps({'type': 'User'})
+            if args[0] == 'api':
+                return json.dumps(promoted if ('release', 'edit') in events else {**old, 'assets': []})
+            return ''
         with tempfile.TemporaryDirectory() as directory, \
-                patch.object(release, "releases", side_effect=[[old, current], [old, current], [current]]), \
+                patch.object(release, "releases", side_effect=[
+                    [old, current, draft], [old, promoted, draft], [promoted, draft]]), \
                 patch.object(release, "verify", side_effect=lambda *args: events.append(("verified",))), \
                 patch.object(release, "verify_public", side_effect=lambda *args: events.append(("public",))), \
-                patch.object(release, "gh", side_effect=command):
-            release.publish("example/source", Path(directory), current["tag_name"])
+                patch.object(release, "gh", side_effect=command), \
+                patch.dict(os.environ, GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_REF='refs/heads/main',
+                           GITHUB_ACTOR='reviewer'):
+            release.publish("example/source", Path(directory), current["tag_name"], current["tag_name"])
         self.assertLess(events.index(("verified",)), events.index(("release", "edit")))
         self.assertLess(events.index(("release", "edit")), events.index(("release", "delete")))
         self.assertLess(events.index(("public",)), events.index(("release", "delete")))
 
     def test_failed_public_download_preserves_previous_release(self):
-        current = {"tag_name": "rolling-fixture", "draft": True}
+        current = {"tag_name": "rolling-fixture", "draft": True, "assets": [{"name": "mods.json"}]}
         old = {"tag_name": "old", "draft": False}
         with tempfile.TemporaryDirectory() as directory, \
                 patch.object(release, "releases", return_value=[old, current]), \
