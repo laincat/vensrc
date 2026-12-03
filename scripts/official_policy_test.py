@@ -114,11 +114,7 @@ class OfficialPolicyTests(unittest.TestCase):
                 })
             audit.save(root / "monitor/catalog.json", {
                 "schemaVersion": 1, "sources": items, "priorityRepositories": []})
-            audit.save(root / "monitor/source-notes.json", {
-                "schemaVersion": 1, "notes": {
-                    "b" * 64: "上游 CHANGELOG v1.9.2：“修复旧版收藏数据 id 未去混淆导致的 aid 错误”。",
-                },
-            })
+            audit.save(root / "monitor/source-notes.json", {"schemaVersion": 1, "notes": {}})
             audit.save(root / "data/sources.lock.json", [])
             payload = {
                 "schemaVersion": 1,
@@ -144,25 +140,30 @@ class OfficialPolicyTests(unittest.TestCase):
             self.assertEqual(len(payload["records"]), 3)
             report = (root / "reports/RESULTS.md").read_text(encoding="utf-8")
             self.assertIn("排除：未高于官方版本基线", report)
-            self.assertIn("修复旧版收藏数据 id 未去混淆导致的 aid 错误", report)
+            self.assertIn("引用源：BB-CHICKEN/venera-jm", report)
             rows = list(__import__("csv").reader(
                 (root / "data/sources.zh.csv").read_text(encoding="utf-8-sig").splitlines()))
             self.assertEqual(rows[0][-1], "源备注")
-            self.assertIn("上游 CHANGELOG v1.9.2", rows[2][-1])
+            self.assertEqual(rows[2][-1], "引用源：BB-CHICKEN/venera-jm")
 
             # A passing old/equal version must not mask an eligible partial newer build.
-            items[1]["version"] = "1.9.2"
-            items[1]["settings"] = {"dailyCheckInTask": False}
+            old_author_build = next(item for item in audit.load(audit.ROOT / "monitor/catalog.json")["sources"]
+                                    if audit.author_jm(item) and item["version"] == "1.9.2")
+            items[1].update({field: old_author_build[field] for field in (
+                "version", "settings", "url", "id", "sha256", "fileName", "minAppVersion", "name")})
+            evidence = audit.load(audit.ROOT / "data/jm-author-notes.json")
+            audit.save(root / "data/jm-author-notes.json", {items[1]["id"]: evidence[items[1]["id"]]})
+            payload["records"][1]["id"] = items[1]["id"]
             items.append({**items[1], "id": "d" * 64, "sha256": "d" * 64,
-                          "repository": "other/community", "priority": 1000, "version": "1.4.0"})
+                          "repository": "other/community", "priority": 1000, "version": "99.0.0"})
             payload["records"][1]["source"] = {
-                **payload["records"][1]["source"], "status": "partial", "version": "1.9.2",
+                **payload["records"][1]["source"], "sourceSha256": items[1]["id"], "status": "partial", "version": "1.9.2",
                 "stages": stages + [{"path": "account.login", "status": "skipped",
                                     "category": "credentials_missing"}],
             }
             payload["records"].append({
                 "id": items[-1]["id"], "runtimeProfile": "venerax", "inputs": items[-1]["sample"], "source": {
-                    "key": "jm", "sourceSha256": items[-1]["sha256"],
+                    "key": "jm", "version": "99.0.0", "sourceSha256": items[-1]["sha256"],
                     "status": "passed", "stages": stages,
                 },
             })
@@ -175,7 +176,8 @@ class OfficialPolicyTests(unittest.TestCase):
             self.assertEqual([(row["key"], row["version"]) for row in extended], [("jm", "1.9.2")])
             lock = next(row for row in audit.load(root / "data/sources.lock.json") if row["key"] == "jm")
             self.assertEqual(lock["officialVersion"], baseline["versions"]["jm"])
-            self.assertEqual(lock["buildId"], "b" * 64)
+            self.assertEqual(lock["buildId"], old_author_build["id"])
+            self.assertEqual(lock["description"], audit.jm_metadata(old_author_build, evidence[lock["buildId"]]))
             self.assertEqual(audit.load(root / "data/audit-status.json")["officialOverrides"], 1)
 
     def test_discovery_uses_actual_source_key_and_omits_official_candidates(self):
