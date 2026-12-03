@@ -239,6 +239,7 @@ def validate_catalog(catalog):
         seen.add(item["id"])
         assert isinstance(item["key"], str) and item["key"] and len(item["key"]) <= 120
         assert set(item["sample"]) <= {"keyword", "comicId", "epId", "searchOptions"}
+        assert isinstance(item.get("requireSearch", False), bool)
         assert not item.get("allowMutations")
         assert isinstance(item.get("settings", {}), dict)
         execution_policy(item)
@@ -288,6 +289,17 @@ def core(source):
     return entry and {
         "source.load", "comic.loadInfo", "comic.loadEp", "image.download", "image.decode"
     } <= passed
+
+
+def eligible_read(item, source):
+    if not core(source):
+        return False
+    if not item.get("requireSearch"):
+        return True
+    return any(stage["path"] in ("search.load", "search.loadNext")
+               and stage["status"] in ("passed", "recovered")
+               and stage.get("output", {}).get("counts", {}).get("comics", 0) > 0
+               for stage in source["stages"])
 
 
 def reason_zh(reason):
@@ -861,12 +873,12 @@ def publish(payload, destination):
                 assert source["version"] == item["version"], "社区升级版必须使用 CLI 实际加载版本比较"
         display_item = {**item, "sample": record.get("sample", item["sample"])}
         rows.append((display_item, source, success))
-        score = (not excluded(item), success, maintained_mod(item),
+        score = (not excluded(item), eligible_read(item, source), maintained_mod(item),
                  source["status"] == "passed", item.get("priority", 0),
                  tuple(int(x) for x in re.findall(r"\d+", item["version"])[:3]))
         if item["key"] not in selected or score > selected[item["key"]][0]:
             selected[item["key"]] = (score, item, source, record.get("sample", item["sample"]))
-    current_core = sum(core(source) for _, item, source, _ in selected.values()
+    current_core = sum(eligible_read(item, source) for _, item, source, _ in selected.values()
                        if not excluded(item))
     previous = load(ROOT / "data/sources.lock.json")
     if previous and current_core == 0:
@@ -875,7 +887,7 @@ def publish(payload, destination):
     channels = {"main": main, "extended": extended, "mods": mods}
     checked = payload["checkedAt"]
     for _, item, source, sample in selected.values():
-        if excluded(item) or not core(source):
+        if excluded(item) or not eligible_read(item, source):
             continue
         assert pinned(item["url"])
         status = source["status"]
@@ -1748,6 +1760,8 @@ def catalog_entry(candidate, fields, baseline, catalog, registered):
         "settings": json.loads(json.dumps(baseline.get("settings", {}))),
     }
     if maintained_mod(candidate):
+        if baseline.get("requireSearch"):
+            entry["requireSearch"] = True
         entry["modReviewSha256"] = baseline.get("modReviewSha256", baseline["sha256"])
     for name in ("patrolPolicy", "clientFamily"):
         if name in baseline:
