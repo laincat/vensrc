@@ -250,7 +250,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", args.repository):
         raise ValueError("仓库名称不合法")
-    release_tag = stage(ROOT, args.output.resolve(), args.repository, check_latest=args.publish)
-    print(f"两份订阅快照已校验：{release_tag}；主／扩展标准及固定样本未变。")
     if args.publish:
-        publish(args.repository, args.output.resolve(), release_tag)
+        parser.error("旧双索引发布入口已停用，请从 main 手动发布已批准的三附件快照")
+    release_tag = stage(ROOT, args.output.resolve(), args.repository)
+    print(f"两份订阅快照已校验：{release_tag}；主／扩展标准及固定样本未变。")
