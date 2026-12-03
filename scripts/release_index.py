@@ -70,6 +70,8 @@ def validate(root, check_latest=False):
     assert set(note_config["notes"]) <= set(items)
     assert all(items[build_id].get("repository") in ("BB-CHICKEN/venera-jm", "laincat/vensrc")
                for build_id in note_config["notes"])
+    evidence = audit.jm_records(root, items.values(), refresh=check_latest)
+    note_config["jmEvidence"] = evidence
     assert not any(audit.excluded_wnacg(row) for row in entries + locks), "绅士漫画含其他来源"
     assert not any(audit.excluded_official(row, latest_exclusions, community)
                    for row in entries + locks), "订阅含官方原版或未高于官方版本的同 key 源"
@@ -104,6 +106,10 @@ def validate(root, check_latest=False):
             assert record["source"]["key"] == item["key"]
             assert audit.channel_for(item, root) == channel, "订阅通道与审阅构建不一致"
             assert entry["description"] == audit.subscription_description(channel, item, note_config), "订阅描述与审阅文案不一致"
+            if audit.reserved_jm(item):
+                assert audit.author_jm(item) and locked["repository"] == audit.JM_REPO
+                assert locked["authorNotesSha256"] == {
+                    file: evidence[item["id"]][file]["sha256"] for file in ("index.json", "version.json")}
             if channel == "mods":
                 assert locked["repository"] == item["repository"], "MOD 锁定仓库与固定来源不一致"
                 assert locked["sourceNote"] == audit.source_annotation(item, note_config["notes"]), \

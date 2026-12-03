@@ -1,0 +1,141 @@
+{
+  "runId": "cfc71073-d347-408c-a029-966b13013d19",
+  "startedAt": "2026-12-03T13:01:30.923Z",
+  "durationMs": 15445,
+  "exitCode": 1,
+  "source": {
+    "key": "jm",
+    "repository": "BB-CHICKEN/venera-jm",
+    "file": "recode-jm.js",
+    "version": "1.9.4",
+    "commit": "5996229a5b7387c66082b19ba5dc5d4e0f3e1aef",
+    "sha256": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584"
+  },
+  "fixture": "reports/mods-client-fixtures/prepare_run.py:live(['jm'])",
+  "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
+  "runtime": {
+    "profile": "venerax",
+    "repository": "Kyosee/VeneraX",
+    "version": "2.3.6",
+    "commit": "a4e20b9f14061fd333e89ca31c6458571e7a7e00",
+    "bootstrapSha256": "bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a",
+    "node": "v26.12.1",
+    "platform": "Windows"
+  },
+  "inputs": {
+    "keyword": "火影",
+    "comicId": "1485211",
+    "epId": "ep_1485211"
+  },
+  "settings": {
+    "dailyCheckInTask": false
+  },
+  "summary": {
+    "passed": 10,
+    "failed": 2,
+    "skipped": 27
+  },
+  "stages": {
+    "runtime.load": "passed",
+    "source.load": "passed",
+    "configuration.apply": "passed",
+    "init": "passed",
+    "configuration.capabilities": "passed",
+    "search.load": "failed: timeout",
+    "comic.loadInfo": "failed: http_error",
+    "comic.loadEp": "passed",
+    "comic.onImageLoad": "passed",
+    "image.download": "passed",
+    "comic.onImageLoad.modifyImage": "passed",
+    "image.decode": "passed"
+  },
+  "chapterImageEntries": 214,
+  "downloadBytes": 95024,
+  "modifiedBytes": 1272474,
+  "transport": [
+    {
+      "stage": "search.load",
+      "requestId": "req-1",
+      "category": "timeout",
+      "durationMs": 10004
+    },
+    {
+      "stage": "search.load",
+      "requestId": "req-2",
+      "status": 200,
+      "responseBytes": 451,
+      "durationMs": 1505
+    },
+    {
+      "stage": "comic.loadInfo",
+      "requestId": "req-3",
+      "status": 500,
+      "responseBytes": 0,
+      "durationMs": 1280
+    },
+    {
+      "stage": "comic.loadEp",
+      "requestId": "req-4",
+      "status": 200,
+      "responseBytes": 4225,
+      "durationMs": 1647
+    },
+    {
+      "stage": "image.download",
+      "requestId": "req-5",
+      "status": 200,
+      "responseBytes": 95024,
+      "durationMs": 1500
+    }
+  ],
+  "priorBatch": {
+    "runUrl": "https://github.com/laincat/vensrc/actions/runs/47089568749",
+    "artifactSha256": "be10ace2aff52c94b1bce22215cc2552a6a30adbe7729116f3c18f5b35e75705",
+    "artifactPath": "evidence/published/client-results.json",
+    "buildId": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584",
+    "inputs": {
+      "comicId": "1485211",
+      "epId": "ep_1485211",
+      "keyword": "火影"
+    },
+    "jmMembership": "main to absent",
+    "coreStages": [
+      {
+        "path": "runtime.load",
+        "status": "passed"
+      },
+      {
+        "path": "source.load",
+        "status": "passed"
+      },
+      {
+        "path": "init",
+        "status": "passed"
+      },
+      {
+        "path": "search.load",
+        "status": "failed",
+        "category": "timeout",
+        "reason": "Network request failed: HTTP request timed out"
+      },
+      {
+        "path": "comic.loadInfo",
+        "status": "failed",
+        "category": "http_error",
+        "reason": "服务器临时不可用 (502)，请稍后重试"
+      },
+      {
+        "path": "comic.loadEp",
+        "status": "failed",
+        "category": "http_error",
+        "reason": "服务器临时不可用 (502)，请稍后重试"
+      },
+      {
+        "path": "image.download",
+        "status": "skipped",
+        "category": "dependency_failed",
+        "reason": "comic.loadEp produced no images"
+      }
+    ]
+  }
+}

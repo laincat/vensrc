@@ -17,7 +17,7 @@ import time
 from datetime import datetime, timezone, timedelta
 from urllib.error import HTTPError
 from urllib.parse import quote, unquote, urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 from prepare_client import prepare
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,6 +81,11 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
 def request(url, api=False):
     parsed = urlparse(url)
     allowed = {"api.github.com"} if api else {"raw.githubusercontent.com"}
@@ -89,7 +94,9 @@ def request(url, api=False):
     headers = {"User-Agent": "vensrc", "Accept": "application/vnd.github+json"}
     if api and os.environ.get("GH_TOKEN"):
         headers["Authorization"] = f"Bearer {os.environ['GH_TOKEN']}"
-    with urlopen(Request(url, headers=headers), timeout=35) as response:
+    jm_file = re.fullmatch(re.escape(JM_RAW) + r"[a-f0-9]{40}/(?:index\.json|version\.json|recode-jm\.js)", url)
+    opener = build_opener(NoRedirect).open if jm_file else urlopen
+    with opener(Request(url, headers=headers), timeout=35) as response:
         if urlparse(response.url).hostname not in allowed:
             raise ValueError("响应跳转到了非允许域名")
         if pinned(url) and unquote(response.url) != unquote(url):
@@ -200,8 +207,80 @@ def excluded_wnacg(item):
     return family and not dedicated
 
 
-def source_annotation(item, notes):
-    note = notes.get(item["id"])
+JM_REPO = "BB-CHICKEN/venera-jm"
+JM_FILE = "recode-jm.js"
+JM_RAW = f"https://raw.githubusercontent.com/{JM_REPO}/"
+JM_LATEST = f"https://github.com/{JM_REPO}/releases/latest/download/{JM_FILE}"
+
+
+def reserved_jm(item):
+    return str(item.get("key", "")).casefold() == "jm"
+
+
+def author_jm(item):
+    return (item.get("key") == "jm" and item.get("repository") == JM_REPO
+            and item.get("fileName") == JM_FILE and bool(re.fullmatch(
+                re.escape(JM_RAW) + r"[a-f0-9]{40}/" + re.escape(JM_FILE), item.get("url", ""))))
+
+
+def jm_metadata(item, record):
+    assert author_jm(item) and record["sourceUrl"] == item["url"]
+    assert record["sourceSha256"] == item["id"] == item["sha256"]
+    documents = {}
+    for file in ("index.json", "version.json"):
+        document = record[file]
+        assert document["url"] == item["url"].rsplit("/", 1)[0] + "/" + file
+        assert sha(document["text"].encode("utf-8")) == document["sha256"]
+        documents[file] = json.loads(document["text"].lstrip("\ufeff"))
+    entries = documents["index.json"]
+    assert isinstance(entries, list)
+    [entry] = [row for row in entries if reserved_jm(row)]
+    assert entry["url"] in (JM_LATEST, item["url"])
+    assert all(entry[field] == item[field] for field in ("name", "key", "fileName", "version", "minAppVersion"))
+    version = documents["version.json"]
+    assert version["version"] == item["version"] and version["notes"] == entry["description"]
+    assert isinstance(version["notes"], str) and version["notes"].strip()
+    return version["notes"]
+
+
+def fetch_jm_record(item, source=None):
+    assert author_jm(item)
+    if source is None:
+        source = request(item["url"])
+    assert sha(source) == item["sha256"] == item["id"]
+    fields = declared_fields(source.decode("utf-8-sig"))
+    assert all(fields.get(key) == item[key] for key in ("key", "name", "version", "minAppVersion"))
+    record = {"sourceUrl": item["url"], "sourceSha256": item["sha256"]}
+    for file in ("index.json", "version.json"):
+        url = item["url"].rsplit("/", 1)[0] + "/" + file
+        raw = request(url)
+        record[file] = {"url": url, "sha256": sha(raw), "text": raw.decode("utf-8")}
+    jm_metadata(item, record)
+    return record
+
+
+def jm_records(root, items, *, allow_missing=False, refresh=False):
+    path = root / "data/jm-author-notes.json"
+    saved = load(path) if path.exists() else {}
+    records = {}
+    for item in items:
+        if author_jm(item):
+            digest = item["id"]
+            record = saved.get(digest)
+            if record is None and allow_missing:
+                record = fetch_jm_record(item)
+            assert record is not None, "缺少与固定源码匹配的作者日志"
+            jm_metadata(item, record)
+            if refresh:
+                assert fetch_jm_record(item) == record, "作者日志与固定提交不符"
+            records[digest] = record
+    return records
+
+
+def source_annotation(item, notes, evidence=None):
+    if author_jm(item):
+        return jm_metadata(item, (evidence or {})[item["id"]])
+    note = notes.get(item["id"]) if not reserved_jm(item) else None
     if note:
         assert item.get("repository") in ("BB-CHICKEN/venera-jm", "laincat/vensrc")
         return note
@@ -211,7 +290,7 @@ def source_annotation(item, notes):
 
 def subscription_description(channel, item, config):
     if channel != "mods":
-        return source_annotation(item, config["notes"])
+        return source_annotation(item, config["notes"], config.get("jmEvidence"))
     change = config.get("modChangelogs", {}).get(item["sha256"])
     assert isinstance(change, dict) and change.get("version") == item["version"], \
         "MOD 缺少与固定源码及版本匹配的更新日志"
@@ -292,7 +371,7 @@ def core(source):
 
 
 def eligible_read(item, source):
-    if not core(source):
+    if not core(source) or (reserved_jm(item) and not author_jm(item)):
         return False
     if not item.get("requireSearch"):
         return True
@@ -460,6 +539,8 @@ def discover(work):
         updates, errors = [], []
         try:
             commit = resolve(repo)
+            if not re.fullmatch(r"[a-f0-9]{40}", commit):
+                raise ValueError("索引地址必须固定到 Git 提交")
             files = config.get("files", {}).get(repo)
             if repo.casefold() == SELF_MAINTAINED and files is None:
                 files = sorted({source_path(item) for item in catalog["sources"] if maintained_mod(item)})
@@ -484,7 +565,12 @@ def discover(work):
                 if not key or not name or not isinstance(file, str) or not file.endswith(".js"):
                     continue
                 target, ref = repo, commit
-                if url.startswith("https://cdn.jsdelivr.net/gh/"):
+                if repo == JM_REPO and reserved_jm(entry):
+                    fixed = f"{JM_RAW}{commit}/{JM_FILE}"
+                    if not author_jm({**entry, "repository": repo, "url": fixed}) or url not in (JM_LATEST, fixed):
+                        errors.append("jm 索引地址与固定来源不匹配")
+                        continue
+                elif url.startswith("https://cdn.jsdelivr.net/gh/"):
                     match = re.fullmatch(r"https://cdn.jsdelivr.net/gh/([^/]+/[^/@]+)@([^/]+)/(.+)", url)
                     if not match:
                         continue
@@ -523,6 +609,13 @@ def discover(work):
                     candidate = {"key": actual_key, "repository": target, "name": name,
                                  "fileName": Path(unquote(file)).name, "url": fixed,
                                  "version": entry.get("version")}
+                    author_fields = {}
+                    if reserved_jm(candidate) or (repo == JM_REPO and key == "jm"):
+                        if not author_jm(candidate) or repo != JM_REPO:
+                            continue
+                        candidate.update(id=digest, sha256=digest, minAppVersion=entry.get("minAppVersion"))
+                        evidence = fetch_jm_record(candidate, data)
+                        author_fields["description"] = jm_metadata(candidate, evidence)
                     if excluded_wnacg(candidate) or excluded_official(candidate, exclusions):
                         continue
                     updates.append({
@@ -532,7 +625,7 @@ def discover(work):
                         "minAppVersion": entry.get("minAppVersion", "1.0.0"),
                         "sample": samples.get(actual_key, {"keyword": "火影"}),
                         "trackedBy": [repo], "priority": 20 if repo in config["priorityRepositories"] else 0,
-                        "state": "上游变更待审阅；未加载、未执行、不进入可用索引",
+                        **author_fields, "state": "上游变更待审阅；未加载、未执行、不进入可用索引",
                     })
                 except Exception as error:
                     errors.append(f"{text(name)}：{text(error)}")
@@ -837,6 +930,8 @@ def publish(payload, destination):
     assert set(note_config["notes"]) <= set(known_builds)
     assert all(known_builds[build_id].get("repository") in ("BB-CHICKEN/venera-jm", "laincat/vensrc")
                for build_id in note_config["notes"])
+    evidence = jm_records(ROOT, catalog["sources"], allow_missing=True)
+    note_config["jmEvidence"] = evidence
     annotations = note_config["notes"]
     exclusions = official_policy(snapshot=payload.get("officialExclusions"))
     community = community_keys(catalog["sources"])
@@ -903,6 +998,9 @@ def publish(payload, destination):
         channels[channel].append(entry)
         locks.append({
             **entry, "sha256": item["sha256"], "minAppVersion": item["minAppVersion"],
+            **({"repository": JM_REPO, "authorNotesSha256": {
+                file: evidence[item["id"]][file]["sha256"] for file in ("index.json", "version.json")}}
+               if author_jm(item) else {}),
             **({"repository": item["repository"], "sourceNote": source_annotation(item, annotations)}
                if channel == "mods" else {}),
             **({"officialVersion": exclusions["versions"][item["key"]]}
@@ -927,6 +1025,8 @@ def publish(payload, destination):
     assert len({i["key"] for i in main + extended + mods}) == len(locks)
     for name, data in (("index.json", main), ("extended.json", extended), ("mods.json", mods), ("sources.lock.json", locks)):
         save(generated_path(destination, name), data)
+    if evidence:
+        save(destination / "data/jm-author-notes.json", evidence)
     save(destination / "data/official-exclusions.json", exclusions)
     zone_date = datetime.fromisoformat(checked).astimezone(
         timezone(timedelta(hours=8), "Asia/Hong_Kong")).isoformat()
@@ -983,7 +1083,7 @@ def publish(payload, destination):
             item["name"], item["key"], item["version"],
             "通过；仍排除" if core(source) else "未完整通过；排除",
             "同一 key 已有社区构建" if is_official_item(item) else "未高于官方版本基线",
-            source_annotation(item, annotations))) + " |")
+            source_annotation(item, annotations, evidence))) + " |")
     lines += ["", "## 逐构建结果", "", "| 源名称 | key | 仓库 | 版本 | 巡检环境 | 核心链路 | 整次状态 | 首个失败／跳过 | 收录处理 |",
               "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     csv_rows = [["源名称", "源标识", "仓库", "版本", "核心阅读链路", "整次状态", "固定漫画ID",
@@ -1014,7 +1114,7 @@ def publish(payload, destination):
                         sample.get("comicId", ""), sample.get("epId", ""), sample.get("keyword", ""),
                         first.get("path", ""), category, reason_zh(first.get("reason", "")),
                         item["sha256"], item["url"], item["runtimeProfile"],
-                        disposition, source_annotation(item, annotations)])
+                        disposition, source_annotation(item, annotations, evidence)])
     lines += ["", "## 主索引", "", "、".join(i["name"] for i in main) or "本次没有符合主索引标准的源。",
               "", "## 扩展索引", "", "、".join(i["name"] for i in extended) or "本次没有扩展源。",
               "", "## MOD 索引", "", "、".join(i["name"] for i in mods) or "本次没有 MOD。", ""]
@@ -1308,6 +1408,8 @@ def source_path(item):
 
 
 def promotion_baselines(candidate, builds):
+    if reserved_jm(candidate):
+        return [item for item in builds if author_jm(item)]
     if not maintained_mod(candidate):
         return builds
     return [item for item in builds if maintained_mod(item)
@@ -1350,6 +1452,8 @@ def candidate_gate(candidate, catalog, registered, exclusions, hosts_of):
                               "repository": baseline.get("repository", "")} if baseline else None),
                 "newHosts": list(hosts)}
 
+    if reserved_jm(candidate) and not author_jm(candidate):
+        return verdict("excluded", "excluded", "jm 只允许指定作者的固定源码")
     repository = str(candidate.get("repository", ""))
     url = candidate.get("url", "")
     if (repository.casefold() not in registered or not isinstance(url, str)
@@ -1779,6 +1883,8 @@ def verify_auto_inclusion(candidate, pair, cli, catalog, registered, exclusions,
         and candidate.get("id") == build_id, "构建 ID 必须是完整源码哈希"
     assert isinstance(candidate.get("url"), str) and pinned(candidate["url"]), "候选地址必须固定到 Git 提交"
     assert pinned_repository(candidate["url"]) == candidate["repository"].casefold() in registered, "仓库未登记或地址不匹配"
+    if reserved_jm(candidate):
+        assert author_jm(candidate), "jm 只允许指定作者的固定源码"
     data = fetch(candidate["url"], build_id)
     assert sha(data) == build_id, "源码 SHA-256 与候选不一致"
     code = data.decode("utf-8-sig")
@@ -1792,6 +1898,10 @@ def verify_auto_inclusion(candidate, pair, cli, catalog, registered, exclusions,
             return source_surface(code)
         return source_surface(fetch(item["url"], item["sha256"]).decode("utf-8-sig"))
 
+    if reserved_jm(candidate):
+        # Older pending queues omit minAppVersion. Recover it from verified source bytes.
+        verified = {"minAppVersion": fields.get("minAppVersion"), **candidate}
+        fetch_jm_record(verified, data)
     candidate = {**candidate, **fields}
     verdict = candidate_gate(candidate, catalog, registered, exclusions, hosts_of)
     assert verdict["lane"] == "auto", "不满足自动收录条件：" + verdict["detail"]
