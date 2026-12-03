@@ -27,7 +27,7 @@ jobs:
   # 放到发布阶段末尾再改，会让 main 上的清单与刚发布的证据对不上。
   promote:
     name: 复核上一轮候选证据并写入审阅清单（不执行源码）
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: write
@@ -76,7 +76,7 @@ jobs:
     needs: promote
     # 自动收录出问题不能拦住已审阅构建的巡检。
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 180
     steps:
       - name: 读取订阅仓库
@@ -120,7 +120,7 @@ jobs:
     name: 按站点隔离账号并对照两个客户端
     needs: promote
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 90
     steps:
       - name: 读取已审阅账号白名单
@@ -152,7 +152,7 @@ jobs:
     name: 复核证据后发布主／扩展订阅
     needs: [promote, patrol, account_patrol]
     if: ${{ !cancelled() && needs.patrol.result == 'success' && needs.account_patrol.result == 'success' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
       contents: write

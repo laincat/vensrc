@@ -1,4 +1,4 @@
-FROM node:22-bookworm
+FROM node:26-trixie
 WORKDIR /opt/patrol
 COPY patrol-worker.c ./
 RUN cc -Wall -Wextra -Werror -O2 patrol-worker.c -o /usr/local/bin/patrol-worker

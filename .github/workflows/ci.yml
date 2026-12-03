@@ -22,7 +22,7 @@ concurrency:
 jobs:
   validate:
     name: 校验脚本、收录标准与发布保护
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: 读取待验证提交，不保存凭据
