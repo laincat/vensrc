@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-02T09:17:05.795823+00:00",
+  "checkedAt": "2026-12-03T02:55:46.476352+00:00",
   "cli": {
     "repository": "Gandum2077/venera-patrol-cli",
     "commit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
     "version": "1.0.0",
     "packageLockSha256": "7ea394a32e59776dfb39647d0434c106283ae3f275e7329b694f660b771974de",
-    "checkedAt": "2026-12-02T08:53:50.603590+00:00",
+    "checkedAt": "2026-12-03T02:33:42.828762+00:00",
     "patches": [
       {
         "file": "patches/venera-patrol-cli-maxpage-null.patch",
@@ -51,7 +51,7 @@
     },
     "image": "venera-patrol:dd6ded39844e56902d3880b1fc1c201a6d1d1fda-p15078f08",
     "nodeVersion": "v22.23.5",
-    "imageId": "sha256:38c1753e79751bc7448b8ceb668a0e018cd1e425ba894d773b27422240f135ab"
+    "imageId": "sha256:9f1978923635bc54509eaed1378e062aa64ff4c334e437839879efa21b4595cc"
   },
   "catalogSha256": "607cbef5c97fe56bbd31d6c537220cea6128cca99e82b74ac362b0c72d6abb56",
   "rows": [
@@ -167,6 +167,21 @@
       ]
     },
     {
+      "id": "3b82bcbae93217536396031d14601a87584078bcac4c12ac7733d9a1aa8620b5",
+      "key": "laimanhua_split",
+      "name": "来漫画（分流）",
+      "repository": "handahao666-boop/venera_comic_source",
+      "version": "1.2.1",
+      "runtimeProfile": "venerax",
+      "corePassed": true,
+      "failures": [
+        {
+          "stage": "search.load",
+          "category": "anti_bot"
+        }
+      ]
+    },
+    {
       "id": "af540832b7f08e571fea7baae2e0bb545b760c82b5965ab4f20e21b046bb9e20",
       "key": "manhuauo_banana_v2",
       "name": "香蕉漫画",
@@ -186,37 +201,6 @@
         {
           "stage": "categoryComics.load",
           "category": "auth_required"
-        }
-      ]
-    },
-    {
-      "id": "4520b8edb70b971f895841e4f8977d8980d2dd85ab31460445487018aca6c6c1",
-      "key": "manwang",
-      "name": "漫网",
-      "repository": "handahao666-boop/venera_comic_source",
-      "version": "1.2.0",
-      "runtimeProfile": "venerax",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "search.load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[0].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "categoryComics.load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "comic.loadInfo",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "comic.loadEp",
-          "category": "anti_bot"
         }
       ]
     },
@@ -376,10 +360,6 @@
         },
         {
           "stage": "explore[0].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "categoryComics.load",
           "category": "auth_required"
         },
         {
@@ -652,25 +632,6 @@
         {
           "stage": "comic.loadEp",
           "category": "anti_bot"
-        }
-      ]
-    },
-    {
-      "id": "a0fc9199723dba45be5c9adae42b6ccbaf66b2a096c085f4bec15469fcf4c3e0",
-      "key": "fourkhd",
-      "name": "4KHD",
-      "repository": "meaninglesslyy/venera-config",
-      "version": "2.0.7",
-      "runtimeProfile": "venerax",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "image.download",
-          "category": "rate_limited"
-        },
-        {
-          "stage": "thumbnail.download",
-          "category": "rate_limited"
         }
       ]
     },
@@ -1043,6 +1004,25 @@
       ]
     },
     {
+      "id": "f48424abde971435ccf26f6d908efb6dbbab0c5d8709cf00c80dddb71ab283ba",
+      "key": "kiutaku",
+      "name": "Kiutaku",
+      "repository": "meaninglesslyy/venera-config",
+      "version": "1.1.0",
+      "runtimeProfile": "venerax",
+      "corePassed": false,
+      "failures": [
+        {
+          "stage": "image.download",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "thumbnail.download",
+          "category": "anti_bot"
+        }
+      ]
+    },
+    {
       "id": "96036813d0211f2908736133788e3403f7a03dbe8d5001830f2c612413e1c24b",
       "key": "komiic_multi",
       "name": "Komiic 多账号",
@@ -1064,12 +1044,8 @@
       "repository": "coldnighten/venera-configs",
       "version": "1.0.1",
       "runtimeProfile": "venerax",
-      "corePassed": false,
+      "corePassed": true,
       "failures": [
-        {
-          "stage": "image.download",
-          "category": "auth_required"
-        },
         {
           "stage": "thumbnail.download",
           "category": "auth_required"
@@ -1102,25 +1078,6 @@
       "failures": [
         {
           "stage": "search.load",
-          "category": "auth_required"
-        }
-      ]
-    },
-    {
-      "id": "aa7733f6ccfa60040748cec66206410c497fc45e768b9ff99b4ba43ea34a1025",
-      "key": "liumanhua",
-      "name": "六漫画",
-      "repository": "token1008/venera-cn-64bit",
-      "version": "1.0.0",
-      "runtimeProfile": "venerax",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "explore[1].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "comic.loadEp",
           "category": "auth_required"
         }
       ]
@@ -1199,53 +1156,6 @@
       ]
     },
     {
-      "id": "51636f60ed1f983ea2033cbfc8d1207a0063a0d0578ee5639da02d7867300d76",
-      "key": "manhuaba",
-      "name": "漫画吧网",
-      "repository": "token1008/venera-cn-64bit",
-      "version": "1.0.0",
-      "runtimeProfile": "venerax",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "search.load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[0].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[1].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[2].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[3].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[4].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[5].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "comic.loadInfo",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "comic.loadEp",
-          "category": "anti_bot"
-        }
-      ]
-    },
-    {
       "id": "65c2d5107a45048e51541f9ec68b2e392faea2d111f05dab925ae9e7b4d80377",
       "key": "manhuapi",
       "name": "漫画皮",
@@ -1311,173 +1221,6 @@
         },
         {
           "stage": "comic.loadEp",
-          "category": "anti_bot"
-        }
-      ]
-    },
-    {
-      "id": "3453e17e695392f647e7cf17c5ee412ad81d87fbab3d419918e39287c10ff1a0",
-      "key": "miaoqu",
-      "name": "喵趣漫画",
-      "repository": "token1008/venera-cn-64bit",
-      "version": "1.0.0",
-      "runtimeProfile": "venerax",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "search.load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[0].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[1].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[2].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[3].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[4].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[5].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[6].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[7].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[8].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[9].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[10].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[11].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[12].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[13].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[14].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[15].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[16].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[17].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[18].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[19].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[20].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[21].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[22].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[23].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[24].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[25].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[26].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[27].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[28].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[29].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[30].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[31].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[32].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[33].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[34].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[35].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[36].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[37].load",
           "category": "anti_bot"
         }
       ]
@@ -1623,11 +1366,11 @@
           "category": "auth_required"
         },
         {
-          "stage": "explore[6].load",
+          "stage": "explore[4].load",
           "category": "auth_required"
         },
         {
-          "stage": "explore[9].load",
+          "stage": "explore[10].load",
           "category": "auth_required"
         }
       ]
@@ -1937,6 +1680,21 @@
       ]
     },
     {
+      "id": "3b82bcbae93217536396031d14601a87584078bcac4c12ac7733d9a1aa8620b5",
+      "key": "laimanhua_split",
+      "name": "来漫画（分流）",
+      "repository": "handahao666-boop/venera_comic_source",
+      "version": "1.2.1",
+      "runtimeProfile": "venera-next",
+      "corePassed": true,
+      "failures": [
+        {
+          "stage": "search.load",
+          "category": "anti_bot"
+        }
+      ]
+    },
+    {
       "id": "af540832b7f08e571fea7baae2e0bb545b760c82b5965ab4f20e21b046bb9e20",
       "key": "manhuauo_banana_v2",
       "name": "香蕉漫画",
@@ -1956,37 +1714,6 @@
         {
           "stage": "categoryComics.load",
           "category": "auth_required"
-        }
-      ]
-    },
-    {
-      "id": "4520b8edb70b971f895841e4f8977d8980d2dd85ab31460445487018aca6c6c1",
-      "key": "manwang",
-      "name": "漫网",
-      "repository": "handahao666-boop/venera_comic_source",
-      "version": "1.2.0",
-      "runtimeProfile": "venera-next",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "search.load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[0].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "categoryComics.load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "comic.loadInfo",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "comic.loadEp",
-          "category": "anti_bot"
         }
       ]
     },
@@ -2191,6 +1918,25 @@
           "stage": "categoryComics.ranking.load",
           "category": "auth_required"
         },
+        {
+          "stage": "comic.loadInfo",
+          "category": "auth_required"
+        },
+        {
+          "stage": "comic.loadEp",
+          "category": "auth_required"
+        }
+      ]
+    },
+    {
+      "id": "ae5fba5713b3398d6d40b9dc3a016050078d692af10d4f99d7d786c05a4d0d40",
+      "key": "ykmh",
+      "name": "优酷漫画 (修复版)",
+      "repository": "handahao666-boop/venera_comic_source",
+      "version": "1.0.7",
+      "runtimeProfile": "venera-next",
+      "corePassed": false,
+      "failures": [
         {
           "stage": "comic.loadInfo",
           "category": "auth_required"
@@ -2422,25 +2168,6 @@
         {
           "stage": "comic.loadEp",
           "category": "anti_bot"
-        }
-      ]
-    },
-    {
-      "id": "a0fc9199723dba45be5c9adae42b6ccbaf66b2a096c085f4bec15469fcf4c3e0",
-      "key": "fourkhd",
-      "name": "4KHD",
-      "repository": "meaninglesslyy/venera-config",
-      "version": "2.0.7",
-      "runtimeProfile": "venera-next",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "image.download",
-          "category": "rate_limited"
-        },
-        {
-          "stage": "thumbnail.download",
-          "category": "rate_limited"
         }
       ]
     },
@@ -2798,6 +2525,25 @@
       ]
     },
     {
+      "id": "f48424abde971435ccf26f6d908efb6dbbab0c5d8709cf00c80dddb71ab283ba",
+      "key": "kiutaku",
+      "name": "Kiutaku",
+      "repository": "meaninglesslyy/venera-config",
+      "version": "1.1.0",
+      "runtimeProfile": "venera-next",
+      "corePassed": false,
+      "failures": [
+        {
+          "stage": "image.download",
+          "category": "anti_bot"
+        },
+        {
+          "stage": "thumbnail.download",
+          "category": "anti_bot"
+        }
+      ]
+    },
+    {
       "id": "96036813d0211f2908736133788e3403f7a03dbe8d5001830f2c612413e1c24b",
       "key": "komiic_multi",
       "name": "Komiic 多账号",
@@ -2819,12 +2565,8 @@
       "repository": "coldnighten/venera-configs",
       "version": "1.0.1",
       "runtimeProfile": "venera-next",
-      "corePassed": false,
+      "corePassed": true,
       "failures": [
-        {
-          "stage": "image.download",
-          "category": "auth_required"
-        },
         {
           "stage": "thumbnail.download",
           "category": "auth_required"
@@ -2857,25 +2599,6 @@
       "failures": [
         {
           "stage": "search.load",
-          "category": "auth_required"
-        }
-      ]
-    },
-    {
-      "id": "aa7733f6ccfa60040748cec66206410c497fc45e768b9ff99b4ba43ea34a1025",
-      "key": "liumanhua",
-      "name": "六漫画",
-      "repository": "token1008/venera-cn-64bit",
-      "version": "1.0.0",
-      "runtimeProfile": "venera-next",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "explore[1].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "comic.loadEp",
           "category": "auth_required"
         }
       ]
@@ -2954,53 +2677,6 @@
       ]
     },
     {
-      "id": "51636f60ed1f983ea2033cbfc8d1207a0063a0d0578ee5639da02d7867300d76",
-      "key": "manhuaba",
-      "name": "漫画吧网",
-      "repository": "token1008/venera-cn-64bit",
-      "version": "1.0.0",
-      "runtimeProfile": "venera-next",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "search.load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[0].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[1].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[2].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[3].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[4].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[5].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "comic.loadInfo",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "comic.loadEp",
-          "category": "anti_bot"
-        }
-      ]
-    },
-    {
       "id": "65c2d5107a45048e51541f9ec68b2e392faea2d111f05dab925ae9e7b4d80377",
       "key": "manhuapi",
       "name": "漫画皮",
@@ -3071,173 +2747,6 @@
       ]
     },
     {
-      "id": "3453e17e695392f647e7cf17c5ee412ad81d87fbab3d419918e39287c10ff1a0",
-      "key": "miaoqu",
-      "name": "喵趣漫画",
-      "repository": "token1008/venera-cn-64bit",
-      "version": "1.0.0",
-      "runtimeProfile": "venera-next",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "search.load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[0].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[1].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[2].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[3].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[4].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[5].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[6].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[7].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[8].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[9].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[10].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[11].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[12].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[13].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[14].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[15].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[16].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[17].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[18].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[19].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[20].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[21].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[22].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[23].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[24].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[25].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[26].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[27].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[28].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[29].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[30].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[31].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[32].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[33].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[34].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[35].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[36].load",
-          "category": "anti_bot"
-        },
-        {
-          "stage": "explore[37].load",
-          "category": "anti_bot"
-        }
-      ]
-    },
-    {
       "id": "775844ab98af77aebdb86b9a5fd25b54cad08d5bc70c053455ddfcfe07dd941b",
       "key": "mitaku",
       "name": "Mitaku",
@@ -3303,21 +2812,6 @@
       ]
     },
     {
-      "id": "85a5bd2ff028d2cc769294123025c1d5d20fd90caa8ef35379788e39943242fe",
-      "key": "photo_deck_aitoda",
-      "name": "Aitoda · Nao Kanzaki",
-      "repository": "tide23333-max/venera-photo-sources",
-      "version": "0.1.3",
-      "runtimeProfile": "venera-next",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "comic.loadInfo",
-          "category": "rate_limited"
-        }
-      ]
-    },
-    {
       "id": "aeac0db633a52a97a62c236adf9078897e2f23fb473dca410779a7ced8149004",
       "key": "pixiv",
       "name": "Pixiv",
@@ -3374,7 +2868,23 @@
       "corePassed": false,
       "failures": [
         {
-          "stage": "explore[6].load",
+          "stage": "search.load",
+          "category": "auth_required"
+        },
+        {
+          "stage": "explore[5].load",
+          "category": "auth_required"
+        },
+        {
+          "stage": "explore[8].load",
+          "category": "auth_required"
+        },
+        {
+          "stage": "explore[11].load",
+          "category": "auth_required"
+        },
+        {
+          "stage": "explore[12].load",
           "category": "auth_required"
         }
       ]
@@ -3573,7 +3083,7 @@
       ]
     }
   ],
-  "patrolRunUrl": "https://github.com/laincat/vensrc/actions/runs/46845451790",
+  "patrolRunUrl": "https://github.com/laincat/vensrc/actions/runs/47020658019",
   "browser": [
     {
       "key": "bakamh",
@@ -3664,5 +3174,5 @@
     }
   ],
   "browserCliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
-  "diagnosticRunUrl": "https://github.com/laincat/vensrc/actions/runs/46849500893"
+  "diagnosticRunUrl": "https://github.com/laincat/vensrc/actions/runs/47023700765"
 }
