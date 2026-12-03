@@ -93,7 +93,6 @@ def validate(root, check_latest=False):
                 "官方原版标记与审阅来源不匹配"
             if item["key"] in exclusions["versions"]:
                 assert locked["officialVersion"] == exclusions["versions"][item["key"]]
-            assert entry["description"] == audit.source_annotation(item, note_config["notes"])
             record = records[(item["id"], "venerax")]
             if item["key"] in exclusions["versions"]:
                 assert record["source"]["version"] == item["version"], "CLI 实际版本与社区升级版不符"
@@ -104,7 +103,9 @@ def validate(root, check_latest=False):
             assert locked["status"] == record["source"]["status"] and audit.core(record["source"])
             assert record["source"]["key"] == item["key"]
             assert audit.channel_for(item, root) == channel, "订阅通道与审阅构建不一致"
+            assert entry["description"] == audit.subscription_description(channel, item, note_config), "订阅描述与审阅文案不一致"
             if channel == "mods":
+                assert locked["repository"] == item["repository"] and locked["sourceNote"] == audit.source_annotation(item, note_config["notes"])
                 assert all(entry[field] == record["source"].get(field) for field in ("name", "version")), \
                     "MOD 订阅显示名或版本与实际加载的源码声明不一致"
             for key, value in entry.items():
