@@ -1,6 +1,6 @@
 # 上游变更与待审阅候选
 
-检查时间：2026-12-02T08:56:19.736126+00:00（UTC）。
+检查时间：2026-12-03T02:35:16.940718+00:00（UTC）。
 检查 73 个已登记仓库；发现 522 个未审阅源码构建。
 
 发现阶段只下载计算哈希、读取声明字段和主机名，不通过 list、init 或巡检执行。待审构建分三条通道：
@@ -52,7 +52,7 @@
 | Hanime1.me | hanime1 | 2.4.0 | gallhall/venerav-configs | 2.0.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 75628a9e8392a0630b713cf443cccfd1c16347ff303420ec7f32702f5e8beafb |
 | Hanime1 H漫画 | hanime1_comics | 1.2.1 | gallhall/venerav-configs | 1.0.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 729836e4e65b01161f5ba1f9998fdc1630d08dd6407e480f063d578cfa7ea7c7 |
 | 包子漫画 | baozi | 1.2.2 | handahao666-boop/venera_comic_source | 1.0.0 | 试跑但不收录 | 新增主机名：www.baozimh.com | d1907a2788fe9f6c3f91282c458ea3564dd0cdd7be04f6abe543b1ef98108825 |
-| 嗶哩漫畫 | bilimanga | 1.2.3 | handahao666-boop/venera_comic_source | 1.6.0 | 试跑但不收录 | 新增主机名：raw.githubusercontent.com | 4f4ee857307c1b5491ebb61861c0d85efe614c8c9fd4b0aa8cfd0740ff2ed93e |
+| 嗶哩漫畫 | bilimanga | 1.2.7 | handahao666-boop/venera_comic_source | 1.6.0 | 试跑但不收录 | 新增主机名：raw.githubusercontent.com | 4304ce11e947b6a9f5d0caebe43ed5b2c21711c4bc68c0f6799a62ca76927d3d |
 | 拷贝漫画 | copy_manga | 1.7.2 | handahao666-boop/venera_comic_source | 1.6.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 3b96bb8d7338b89d295ba6be2615c3ff7a1bde3a857141ae7777e5bd068dd40a |
 | 飞翔漫画 | ffppt | 1.0.8 | handahao666-boop/venera_comic_source | 1.0.0 | 试跑但不收录 | 新增主机名：dmlimg.youjieke.host、raw.githubusercontent.com | de1f3fc4d01a48908015e4421d73a3b3de258f47bdd8c3135536ef3dc7df9a47 |
 | 瓜子漫画 | guazimanhua | 1.0.4 | ZhiLin-Sam/venera-sources | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | b93ad63c5e0ac1a41c77ab95e7561f20718ad46228fb9b6b8fbb8196c3f56dc6 |
@@ -609,26 +609,29 @@
 
 仅列本次 GitHub 更新排序搜索第一页的未登记仓库，尚未认定为漫画源，不代表全网穷尽。
 
+- `laincat/VeneraCat-Sources`：Shared cross-platform source collection and converters for VeneraCat
+- `aldobarduconeto/Venera`：Leitor multiplataforma de quadrinhos locais e de fontes online. O aplicativo é desenvolvido com Flutter e oferece suporte a fontes extensíveis escritas em JavaScript.
 - `CyrilPeng/Venera-Next`：VeneraNext 是一个跨平台漫画阅读器，支持本地漫画、WebDAV 漫画源、第三方网络漫画源，支持 Android、iOS、Windows、鸿蒙、Linux、macOS 平台。
-- `Venera-Works/Venera-Plus`：VeneraPlus 是一个跨平台漫画阅读器。
-- `aldobarduconeto/Venera`：Leitor multiplataforma de quadrinhos locais e de fontes online. O aplicativo usa Flutter e permite adicionar fontes compatíveis escritas em JavaScript.
-- `venerahome/venerahome.github.io`：Venera Hasanova · Imoti Premier · Property in Greece
-- `NagasakiAno/VENERA_NEXT`：强大！可爱！自动化！一往无前！
 - `lwtor/venera-native`：Android 原生漫画阅读器，使用 Kotlin 与 Jetpack Compose 构建，兼容 Venera 漫画源生态。
-- `NONO-ChisaKotegawa/venera-sources`：Venera 漫画源订阅 · 15 个中文漫画站
+- `huangjun7hb/venera-next-sources`：
+- `bangbang23333/venera-web`：自托管漫画阅读器：复用 Venera JS 源与本地漫画目录，Web/PWA 版 Venera（Node + Fastify + React）
+- `zh123saa/venera-sources`：
+- `venerahome/venerahome.github.io`：Venera Hasanova · Imoti Premier · Property in Greece
+- `SayrainhurryVON/venera--source`：
 - `Kyosee/VeneraX`：基于 Venera 增强的跨平台漫画阅读器，支持 AI 翻译、鸿蒙系统及更多功能。 ／ An enhanced, cross-platform comic reader based on Venera, featuring AI translation, HarmonyOS support, and more.
+- `Venera-Works/Venera-Plus`：VeneraPlus 是一个跨平台漫画阅读器。
+- `NagasakiAno/VENERA_NEXT`：强大！可爱！自动化！一往无前！
+- `NONO-ChisaKotegawa/venera-sources`：Venera 漫画源订阅 · 15 个中文漫画站
 - `Yo1sing/Venera-Edge`：A comic app, but built with FRB (Flutter Rust Bridge).
 - `noelle-silva/Venera`：
 - `yuxuanmian/venera`：A comic app
 - `Suuunyh/venera-direct-sources`：
 - `3176289965f-ai/my-venera-sources`：
-- `laincat/VeneraCat-Sources`：Shared cross-platform source collection and converters for VeneraCat
 - `laincat/VeneraCat-Core`：Shared Go core for the Nekularity (iOS) and Nekophage (desktop) clients: Venera-compatible comic sources, video plugins, .venera backups. GPL-3.0
 - `laincat/Nekophage`：Nekularity 的桌面端：Venera 兼容源阅读与视频播放（Go + MyGo）
 - `vibub/Venera-Source`：
 - `HALFFMWY/Venera-duo`：
 - `bandcomic/RESTful-venera-source`：
-- `huangjun7hb/venera-next-sources`：
 - `amke79/venerastudios-site`：
 - `haukuen/venera`：仅自用 ／ For personal use only
 - `AKILBEK-UR/venera`：
@@ -696,4 +699,4 @@
 - `Kiastr/Venera-SSR`：A manga viewer.support realtime Coloring  and Anime4kSR and OCR translation.All running locally./ 一个支持不同漫画源,阅读实时,本地黑白漫画上色，anime4k超分辨率，本地ocr翻译的改版漫画阅读器
 - `Jieless55/venera-megacomicxadult`：R18漫画源
 
-另有 38 个搜索结果既没有漫画源索引 index.json，也没有 ComicSource 脚本，已从名单滤掉；无法判断的仓库照常列出。
+另有 35 个搜索结果既没有漫画源索引 index.json，也没有 ComicSource 脚本，已从名单滤掉；无法判断的仓库照常列出。
