@@ -2,6 +2,18 @@
 
 上一快照仍可按[固定提交下载](https://github.com/laincat/vensrc/tree/53a89ce2a5d78a17b82586cb6c6b9827cbb1f96d/subscriptions)，内容标签 `rolling-5058aa81ec24fd0f`。本批在 `review/mods-first` 另行暂存。没有修改生产订阅、清理历史、搬迁凭据或代为发布。
 
+## 本批只读暂存：主 25、扩展 62、MOD 4
+
+固定目录提交 `be04ecb56929b1d1160fb24f3cafa855772f922a` 在 2026-12-03 11:03:55 UTC 完成 247 个构建的 VeneraX 巡检。本批内容标签 `rolling-d089cb8b3f4fb454`。从 Actions 下载校验原始 ZIP 后，将暂存文件和锁保存到单独的批次目录，核对 91 个 key 跨索引唯一、91 个固定源码 URL 回读 SHA-256 与同轮锁相等。上轮送审文件继续保存在其原路径及固定提交。正式工作流的生产发布 job 未执行。[只读运行](https://github.com/laincat/vensrc/actions/runs/47089568749) · [完整证据 ZIP](https://github.com/laincat/vensrc/actions/runs/47089568749/artifacts/15711081733) · [新旧归属与版本差异](batches/47089568749/changes.csv) · [两源和热辣、绅士逐阶段摘要](batches/47089568749/selected-stages.json)
+
+| 新批次文件 | 数量 | SHA-256 |
+| --- | ---: | --- |
+| [index.json](batches/47089568749/index.json) | 25 | `fe26ac74c255eb8289ef252e18e4ff9bf93cad1a1a7401fac13bc1eb5a976f16` |
+| [extended.json](batches/47089568749/extended.json) | 62 | `45ee8aee7cad0a35392dfe7c9e98fe1057c3a7aba1598a2fd5ba05a7cada5c89` |
+| [mods.json](batches/47089568749/mods.json) | 4 | `5834ebffb08eca8caa90d400f56233d8d00d3420283fa12132190acaacf4d28f` |
+
+**热度名单与阈值没有调整。** 相较上一批 27／65／2，Hachiraw 和魅影从扩展独占迁入 MOD；热辣在 MOD 升至 1.0.3，绅士保留 1.4.3。`jm`、`jmx` 的详情或章节请求报错，本轮从主订阅缺席；`laimanhua_split` 正文下载超时，`lcmhx` 正文图片要求授权，本轮从扩展缺席。`manhua178` 本轮重新通过搜索、详情、章节、正文下载和解码，恢复到扩展。以上为当轮样本资格变化，未删除原 key 或合并用户数据。魅影 1.0.3 整源 partial，唯一跳过的是缺少独立链接导入样本，搜索及正文链路均通过。
+
 ## 两个搜索问题的实际原因
 
 | 来源 | 同关键词对照 | 修复与 VeneraX 结果 |
