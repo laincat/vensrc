@@ -1,0 +1,33 @@
+name: Review installed VeneraX on Windows
+on:
+  push:
+    branches: [review/mods-first]
+    paths:
+      - .github/workflows/review-venerax-ui.yml
+      - reports/mods-client-fixtures/installed_ui.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  installed-window:
+    if: github.ref == 'refs/heads/review/mods-first'
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install GUI automation dependencies
+        run: python -m pip install pywinauto==0.6.9 pillow==11.3.0
+      - name: Install release and exercise its native window
+        run: python -X utf8 reports/mods-client-fixtures/installed_ui.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: installed-venerax-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ui-evidence/
+          if-no-files-found: error
+          retention-days: 7

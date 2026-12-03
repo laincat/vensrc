@@ -1,0 +1,210 @@
+"""Installed VeneraX review on an ephemeral GitHub-hosted Windows desktop."""
+import functools
+import hashlib
+import http.server
+import json
+import os
+from pathlib import Path
+import sqlite3
+import subprocess
+import tempfile
+import threading
+import time
+import urllib.request
+
+PIN = '896f1ec3cf292c81aea6b99c330fdd93fe60a675'
+RAW = 'https://raw.githubusercontent.com/laincat/vensrc/'
+SOURCES = {
+    'hot_manga': ('热辣漫画', '1.0.1', '1.0.2', '1c490abf4721628bc3eb0533995de47ee03f2887',
+                  '519ec86d7ad3215c4f0db55c10fa6724ec6c99a100870907131cd54f7923be16',
+                  '26d00d38f6fe285e3faab89cb1913c5de2c94603458a28725a19a2c98623c322',
+                  'index', 'huoyingrenzhetedian', 29663848),
+    'wnacg': ('紳士漫畫', '1.4.2', '1.4.3', '8c827da3230406c2f6b70aacb0e93a628efbf699',
+              '86df16976e3db28bedb3aed5ef14b8e79b9116dd8e2f7389207d48ed998c8212',
+              'a3690d739a73893c506269da8260b91614fec5485565ffe875daaf74241c2b21',
+              'extended', '397513', 823512256),
+}
+INSTALLER = 'https://github.com/Kyosee/VeneraX/releases/download/v2.3.6/VeneraX-2.3.6-windows-installer.exe'
+EVIDENCE = Path('ui-evidence')
+MARK = 'venerax-review-synthetic-only'
+
+
+def dump(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf8')
+
+
+def download(url, digest):
+    with urllib.request.urlopen(url, timeout=90) as response:
+        data = response.read()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError(f'Digest mismatch for {url}')
+    return data
+
+
+def seed(profile, catalogs, base):
+    scripts = profile / 'comic_source'
+    scripts.mkdir(parents=True)
+    entries = {name: [] for name in ('index', 'extended', 'MOD')}
+    origins, provenance = {}, {}
+    with sqlite3.connect(profile / 'history.db') as history, sqlite3.connect(profile / 'local_favorite.db') as shelf:
+        history.execute('CREATE TABLE history (id TEXT,title TEXT,subtitle TEXT,cover TEXT,time INT,type INT,ep INT,page INT,readEpisode TEXT,max_page INT,chapter_group INT,hidden INT,PRIMARY KEY(id,type))')
+        shelf.execute('CREATE TABLE Shelf (id TEXT,name TEXT,author TEXT,type INT,tags TEXT,cover_path TEXT,time TEXT,display_order INT,translated_tags TEXT,authors TEXT,comic_status TEXT,update_time_meta TEXT,extra_meta TEXT,PRIMARY KEY(id,type))')
+        for key, (name, old, new, pin, old_hash, new_hash, channel, book, kind) in SOURCES.items():
+            history.execute('INSERT INTO history VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', (book,key,'','',1700000000,kind,1,7,'1',20,0,0))
+            shelf.execute('INSERT INTO Shelf VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', (book,key,'',kind,'','','2024-01-01',0,'','[]','','','{}'))
+            for lib, title, version, ref, digest in [(channel,name,old,pin,old_hash), ('MOD',name+' · Vensrc MOD',new,PIN,new_hash)]:
+                url = f'{RAW}{ref}/sources/{key}.js'
+                script = download(url, digest)
+                entries[lib].append(dict(name=title, key=key, version=version, fileName=key+'.js', url=url))
+                if lib == channel:
+                    (scripts / f'{key}.js').write_bytes(script)
+            marker = {'reviewMarker': MARK}
+            if key == 'wnacg':
+                marker['account'] = 'ok'  # Local UI login flag only. No account or cookies.
+            dump(scripts / f'{key}.data', marker)
+            origins[key] = channel
+            provenance[key] = dict(originId=channel, updateLibraryId=channel, libraryIds=[channel])
+    libraries = []
+    for i, (name, rows) in enumerate(entries.items()):
+        dump(catalogs / f'{name}.json', rows)
+        libraries.append(dict(id=name, name=f'Review {name}', enabled=True, priority=i, url=f'{base}/{name}.json'))
+    dump(profile / 'appdata.json', dict(settings=dict(comicSourceLibraries=libraries, comicSourceOrigins=origins,
+         comicSourceProvenance=provenance, comicSourceLibrariesMigrated=True), searchHistory=[]))
+    dump(EVIDENCE / 'readonly-loopback-catalogs.json', entries)
+
+
+def checkpoint(profile, label, states):
+    config = json.loads((profile / 'appdata.json').read_text(encoding='utf8'))['settings']
+    results = {}
+    for key, state in states.items():
+        _, _, _, _, old_hash, new_hash, channel, book, kind = SOURCES[key]
+        scripts = profile / 'comic_source'
+        digest = hashlib.sha256((scripts / f'{key}.js').read_bytes()).hexdigest()
+        path = scripts / f'{key}.data'
+        data = json.loads(path.read_text(encoding='utf8')) if path.exists() else {}
+        origin = config['comicSourceProvenance'][key]
+        with sqlite3.connect((profile / 'history.db').as_uri()+'?mode=ro', uri=True) as db:
+            reading = db.execute('SELECT ep,page FROM history WHERE id=? AND type=?',(book,kind)).fetchall()
+        with sqlite3.connect((profile / 'local_favorite.db').as_uri()+'?mode=ro', uri=True) as db:
+            saved = db.execute('SELECT name FROM Shelf WHERE id=? AND type=?',(book,kind)).fetchall()
+        expected_lib = 'MOD' if state == 'new' else channel
+        marker = data.get('reviewMarker') == MARK
+        login = data.get('account') == 'ok'
+        passed = (reading == [(1,7)] and saved == [(key,)] and marker == (state == 'seed') and
+                  login == (key == 'wnacg' and state == 'seed') and origin['originId'] == expected_lib and
+                  origin['updateLibraryId'] == expected_lib and digest == (new_hash if state == 'new' else old_hash))
+        results[key] = dict(passed=passed, sha256=digest, origin=origin, book=book, type=kind, history=reading,
+                            Shelf=saved, syntheticMarker=marker, syntheticLoginFlag=login)
+    dump(EVIDENCE / f'{label}.json', results)
+    if not all(row['passed'] for row in results.values()):
+        raise AssertionError(label)
+
+
+def run():
+    if (os.name != 'nt' or os.getenv('GITHUB_ACTIONS') != 'true' or os.getenv('RUNNER_ENVIRONMENT') != 'github-hosted'
+            or os.getenv('GITHUB_REF') != 'refs/heads/review/mods-first'):
+        raise RuntimeError('Requires review/mods-first on GitHub-hosted Windows')
+    from pywinauto import Desktop
+    EVIDENCE.mkdir()
+    work = Path(tempfile.mkdtemp(dir=os.environ['RUNNER_TEMP']))
+    installer = work / 'setup.exe'
+    installer.write_bytes(download(INSTALLER, '5b262f1c759c21bb2c4f354d9b130e0748529045f0d8b7f594fdffe3cf2567c9'))
+    dest = work / 'installed'
+    subprocess.run([installer, '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', f'/DIR={dest}'], check=True)
+    exe = dest / 'venera.exe'
+    catalogs = work / 'catalogs'
+    catalogs.mkdir()
+    server = http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(http.server.SimpleHTTPRequestHandler,directory=catalogs))
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    profile = Path(os.environ['APPDATA']) / 'io.github.kyosee' / 'venera'
+    if profile.exists():
+        raise RuntimeError('Expected a fresh runner profile')
+    seed(profile,catalogs,f'http://127.0.0.1:{server.server_port}')
+    states = dict.fromkeys(SOURCES,'seed')
+    desktop = Desktop(backend='uia')
+
+    def launch():
+        nonlocal proc
+        proc = subprocess.Popen([exe], cwd=dest)
+        window = desktop.window(process=proc.pid, title_re='(?i).*venera.*')
+        window.wait('visible',timeout=50)
+        window.maximize()
+        return window.wrapper_object()
+
+    def capture(label):
+        window.capture_as_image().save(EVIDENCE / f'{label}.png')
+        dump(EVIDENCE / f'{label}-controls.json', [e.window_text() for e in window.descendants() if e.window_text()])
+
+    def find(text, near=None, timeout=15):
+        deadline = time.monotonic()+timeout
+        while time.monotonic()<deadline:
+            options = [e for e in window.descendants() if text.casefold() in e.window_text().casefold().splitlines()
+                       and e.is_visible() and e.rectangle().width()>0]
+            if near is not None:
+                options.sort(key=lambda e: abs(e.rectangle().mid_point().y-near))
+            if options:
+                return options[0]
+            time.sleep(.4)
+        raise RuntimeError(f'Visible window control missing: {text}')
+
+    def click(text, **kwargs):
+        find(text, **kwargs).click_input()
+        time.sleep(.6)
+
+    def sources_page():
+        # The home dashboard's Comic Source section can be below the fold.
+        for _ in range(8):
+            try:
+                click('Comic Source',timeout=1)
+                find('Check updates',timeout=3)
+                return
+            except RuntimeError:
+                window.wheel_mouse_input(wheel_dist=-4)
+        raise RuntimeError('Comic Source management page unavailable')
+
+    proc = None
+    window = None
+    try:
+        window = launch()
+        capture('launch')
+        sources_page()
+        click('Check updates')
+        for phase in ('new','rollback'):
+            for key,(name,old,new,_,_,_,channel,_,_) in SOURCES.items():
+                title = name if phase=='new' else name+' · Vensrc MOD'
+                row = find(title)
+                capture(f'{phase}-{key}-before')
+                checkpoint(profile,f'{phase}-{key}-before',states)
+                click('Update from another library',near=row.rectangle().mid_point().y)
+                target = 'MOD' if phase=='new' else channel
+                find('Review '+target)
+                capture(f'{phase}-{key}-picker')
+                click('Review '+target)
+                find('Switch source library')
+                capture(f'{phase}-{key}-confirm')
+                click('Confirm')
+                find(name+' · Vensrc MOD' if phase=='new' else name,timeout=45)
+                capture(f'{phase}-{key}-after')
+                states[key] = phase
+                checkpoint(profile,f'{phase}-{key}-after',states)
+            window.close()
+            proc.wait(timeout=20)
+            window = launch()
+            sources_page()
+            for key,(name,*_) in SOURCES.items():
+                find(name+' · Vensrc MOD' if phase=='new' else name)
+            capture(phase+'-reopened')
+            checkpoint(profile,phase+'-reopened',states)
+    except Exception as exc:
+        dump(EVIDENCE/'blocker.json',dict(error=str(exc), completedStates=states))
+        if window is not None and proc.poll() is None:
+            capture('last-observed')
+        raise
+    finally:
+        if proc is not None and proc.poll() is None:
+            proc.terminate()
+        server.shutdown()
+
+
+if __name__ == '__main__':
+    run()

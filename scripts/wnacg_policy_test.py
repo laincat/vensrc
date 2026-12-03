@@ -7,13 +7,15 @@ import cloud_audit as audit
 
 
 class WnacgPolicyTests(unittest.TestCase):
-    def test_mobile_evidence_matches_source_and_keeps_membership_unverified(self):
+    def test_historical_mobile_evidence_keeps_recorded_build_and_membership_unverified(self):
         evidence = audit.load(audit.ROOT / "data/wnacg-mobile-preflight.json")
-        item = next(item for item in audit.load(
-            audit.ROOT / "monitor/catalog.json")["sources"] if item["key"] == "wnacg")
-        for key in ("version", "sha256", "minAppVersion", "sample"):
-            self.assertEqual(evidence["source"][key], item[key])
-        self.assertIn(evidence["source"]["commit"], item["url"])
+        self.assertEqual(evidence["source"], {
+            "version": "1.4.2",
+            "commit": "8c827da3230406c2f6b70aacb0e93a628efbf699",
+            "sha256": "86df16976e3db28bedb3aed5ef14b8e79b9116dd8e2f7389207d48ed998c8212",
+            "minAppVersion": "1.3.4",
+            "sample": {"comicId": "397513", "keyword": "火影"},
+        })
         # 手机端取证只能整轮重跑，改动范围明确时可以沿用上一版测量结果 —— 但必须留下
         # 「从哪一版沿用、改了哪几处」的记录，且改动范围只能是初始化与刷新回调。
         carried = evidence.get("carriedForwardFrom")

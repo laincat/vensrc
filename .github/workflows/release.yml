@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   review:
-    if: github.event_name == 'workflow_dispatch' && !inputs.publish
+    if: github.event_name == 'workflow_dispatch' && !inputs.publish && github.ref != 'refs/heads/review/mods-first'
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
@@ -33,52 +33,99 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: 从已认证的旧版构建候选订阅
-        if: github.ref == 'refs/heads/review/mods-first'
-        run: |
-          python3 scripts/mods_review.py
-          PYTHONPATH=scripts python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          from pathlib import Path
-          from release_index import content_tag, snapshot_checksums
-          tag = content_tag(snapshot_checksums(Path('subscriptions')))
-          print(f'候选内容标签：`{tag}`。发布前须完成新目录巡检并复核 main 的内容标签。')
-          PY
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.ref == 'refs/heads/review/mods-first'
-        with:
-          name: mods-first-review
-          if-no-files-found: error
-          path: |
-            subscriptions/index.json
-            subscriptions/extended.json
-            subscriptions/mods.json
-            data/mods-first-review.json
-            data/popularity/
-            data/site-*.json*
-            data/source-update-review.json
-            docs/人气分层证据.md
-            reports/MODS_FIRST.md
-            reports/VENERAX_*
-            reports/COPY_MERGE_REVIEW.md
-            reports/JM_WNACG_MERGE_*
-            reports/OTHER_SITE_MERGE_*
-            reports/CROSS_KEY_MIGRATION.md
-            reports/SUBSCRIPTION_MEMBERSHIP_REVIEW.md
-            reports/SITE_MERGE_INVENTORY.md
-            reports/SIMPLIFICATION.md
-            reports/BUILD_INPUT_UPDATES.md
-            reports/BUILD_INPUT_EVIDENCE.json
-            reports/MODS_CLIENT_REGRESSION.md
-            reports/mods-client-fixtures/
-            reports/SOURCE_UPDATE_REVIEW.md
-            reports/review-only/
       - name: 复核当前分支快照并生成审阅摘要
-        if: github.ref != 'refs/heads/review/mods-first'
         run: |
           python3 scripts/release_index.py \
             --repository "$GITHUB_REPOSITORY" \
             --output "$RUNNER_TEMP/vensrc-review"
           cat "$RUNNER_TEMP/vensrc-review/release-notes.md" >> "$GITHUB_STEP_SUMMARY"
+  mods_review:
+    if: github.event_name == 'workflow_dispatch' && !inputs.publish && github.ref == 'refs/heads/review/mods-first'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 330
+    env:
+      AUDIT_RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 记录本轮输入并校验审阅清单
+        id: preflight
+        run: |
+          work="$RUNNER_TEMP/review"
+          mkdir -p "$work/evidence"
+          echo "WORK=$work" >> "$GITHUB_ENV"
+          git rev-parse HEAD > "$work/evidence/review.sha"
+          git rev-parse refs/remotes/origin/main > "$work/evidence/main.sha"
+          echo "$AUDIT_RUN_URL/attempts/$GITHUB_RUN_ATTEMPT" > "$work/evidence/run-url.txt"
+          python3 scripts/cloud_audit.py self-test
+          python3 -m unittest discover -s scripts -p '*_test.py'
+      - name: 安装本轮 CLI 和客户端
+        id: setup
+        run: python3 scripts/cloud_audit.py setup-cli --work "$WORK"
+      - name: 检查上游变动
+        id: discover
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/cloud_audit.py discover --work "$WORK"
+      - name: 巡检固定样本并试跑候选
+        id: patrol
+        run: python3 scripts/cloud_audit.py patrol --work "$WORK"
+      - name: 无账号凭据巡检
+        id: accounts
+        run: python3 scripts/account_patrol.py patrol --work "$WORK"
+      - name: 生成同轮订阅、账号及重点报告
+        id: publish
+        run: |
+          python3 scripts/cloud_audit.py publish --input "$WORK/artifact/patrol.json"
+          python3 scripts/account_patrol.py publish --input "$WORK/account-artifact/data/account-results.json"
+          python3 scripts/focus_report.py
+          mkdir -p "$WORK/evidence/published"
+          cp data/{audit-status,client-results,sources.lock,official-exclusions,account-results}.json reports/{FOCUS_RESULTS,RESULTS,ACCOUNT_RESULTS,CLIENT_RESULTS}.md "$WORK/evidence/published/"
+      - name: 收集本轮诊断状态
+        id: collect
+        run: |
+          mkdir -p "$WORK/evidence/access"
+          PATROL_RUN_URL="$AUDIT_RUN_URL" python3 scripts/access_report.py collect --input "$WORK/artifact/patrol.json" --output "$WORK/evidence/access/access.json"
+      - name: 运行锁定版本浏览器诊断
+        id: browser
+        run: |
+          cli="$WORK/latest-cli"
+          (cd "$cli" && npm ci --ignore-scripts && npx playwright install --with-deps chromium)
+          cp scripts/access_browser.mjs "$cli/access_browser.mjs"
+          export BROWSER_CLI_COMMIT
+          BROWSER_CLI_COMMIT=$(git -C "$cli" rev-parse HEAD)
+          node "$cli/access_browser.mjs" monitor/access-targets.json "$WORK/evidence/access/browser.json"
+      - name: 生成同轮诊断报告
+        id: access_publish
+        run: |
+          python3 scripts/access_report.py publish --input "$WORK/evidence/access/access.json" --browser "$WORK/evidence/access/browser.json"
+          cp data/access-results.json reports/ACCESS_RESULTS.md "$WORK/evidence/published/"
+      - name: 复核发布条件、暂存三份订阅并回读固定源码
+        id: stage
+        run: python3 scripts/stage_review.py "$WORK/evidence"
+      - name: 保存本轮证据和步骤结果
+        if: always()
+        env:
+          REVIEW_STEPS: ${{ toJSON(steps) }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/review/evidence"
+          echo "$REVIEW_STEPS" | jq 'map_values(.outcome)' > "$RUNNER_TEMP/review/evidence/steps.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mods-first-review-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/review/evidence/
+            ${{ runner.temp }}/review/cli.json
+            ${{ runner.temp }}/review/artifact/patrol.json
+            ${{ runner.temp }}/review/artifact/discovery.json
+            ${{ runner.temp }}/review/artifact/official-exclusions.json
+            ${{ runner.temp }}/review/account-artifact/data/account-results.json
   release:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main') ||

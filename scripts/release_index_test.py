@@ -50,7 +50,7 @@ def fixture(root, repository="example/source", official_version=None):
         )]
         records.append({
             "id": item["id"], "runtimeProfile": name, "inputs": item["sample"],
-            "source": {"key": item["key"], "sourceSha256": item["sha256"],
+            "source": {"key": item["key"], "name": item["name"], "sourceSha256": item["sha256"],
                        "status": "passed", "stages": stages, "version": item["version"]},
         })
     entry = {k: item[k] for k in ("name", "key", "version", "fileName", "url", "minAppVersion")}
@@ -365,6 +365,16 @@ class ReleaseIndexTests(unittest.TestCase):
             data["sources.lock.json"][0]["channel"] = "mods"
             audit.save(root / "data/sources.lock.json", data["sources.lock.json"])
             release.validate(root)
+            clients = data["client-results.json"]
+            source = clients["records"][0]["source"]
+            for field in ("name", "version"):
+                original = source[field]
+                source[field] = "stale"
+                audit.save(root / "data/client-results.json", clients)
+                with self.assertRaisesRegex(AssertionError, "源码声明"):
+                    release.validate(root)
+                source[field] = original
+            audit.save(root / "data/client-results.json", clients)
             audit.save(root / "subscriptions/index.json", data["index.json"])
             with self.assertRaises(AssertionError):
                 release.validate(root)

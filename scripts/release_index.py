@@ -104,6 +104,9 @@ def validate(root, check_latest=False):
             assert locked["status"] == record["source"]["status"] and audit.core(record["source"])
             assert record["source"]["key"] == item["key"]
             assert audit.channel_for(item, root) == channel, "订阅通道与审阅构建不一致"
+            if channel == "mods":
+                assert all(entry[field] == record["source"].get(field) for field in ("name", "version")), \
+                    "MOD 订阅显示名或版本与实际加载的源码声明不一致"
             for key, value in entry.items():
                 assert locked[key] == value
             for key in ("key", "name", "version", "url", "minAppVersion", "fileName"):

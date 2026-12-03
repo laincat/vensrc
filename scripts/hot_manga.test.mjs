@@ -187,7 +187,8 @@ test("接口异常：状态码、非 JSON、业务码都要报出可读原因", 
 test("源声明：key、版本与接口标识保持可审阅", async () => {
   const { source } = fixture([]);
   assert.equal(source.key, "hot_manga");
-  assert.equal(source.version, "1.0.1");
+  assert.equal(source.name, "热辣漫画 · Vensrc MOD");
+  assert.equal(source.version, "1.0.2");
   assert.equal(source.minAppVersion, "1.6.0");
   assert.equal(source.comic.idMatch, undefined);
   assert.equal(source.account, undefined);
