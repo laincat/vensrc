@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-03T16:07:34.042214+00:00",
+  "checkedAt": "2026-12-03T16:44:34.919883+00:00",
   "updates": [
     {
       "id": "fdab1f9f87c055e33fdf069a744ef1ed60c1f421c4c85806b5e69412be9a6ee3",
@@ -477,18 +477,27 @@
       "repository": "coldnighten/venera-configs",
       "minAppVersion": "1.0.0",
       "sample": {
-        "keyword": "火影"
+        "comicId": "207",
+        "epId": "2847",
+        "keyword": "火影忍者"
       },
       "trackedBy": [
         "coldnighten/venera-configs"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（与清单现有源重名或属于已合并的 key）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（新增主机名：komiic.cc、public.komiic.com）",
       "lane": "trial",
-      "reason": "ambiguous",
-      "detail": "与清单现有源重名或属于已合并的 key",
-      "baseline": null,
-      "newHosts": [],
+      "reason": "new_hosts",
+      "detail": "新增主机名：komiic.cc、public.komiic.com",
+      "baseline": {
+        "id": "a467325b6be833afc676099e66563a9af849641ef9e548d1f2304cd2d883d1e8",
+        "version": "1.0.3",
+        "repository": "venera-app/venera-configs"
+      },
+      "newHosts": [
+        "komiic.cc",
+        "public.komiic.com"
+      ],
       "trial": false
     },
     {
@@ -890,7 +899,7 @@
       "sample": {
         "comicId": "/manga/huoyingrenzhequancaiban-jiyingshe",
         "epId": "5205@412417",
-        "keyword": "火影"
+        "keyword": "火影忍者全彩版"
       },
       "trackedBy": [
         "fuluoydebende/venera-configs-fixed"
@@ -903,7 +912,7 @@
       "baseline": {
         "id": "dc94b8d5074e342633b2f1c4ca74e9d7cfa3a6952890ab9a56f5c675a1a16fc5",
         "version": "1.2.1",
-        "repository": "handahao666-boop/venera_comic_source"
+        "repository": "venera-app/venera-configs"
       },
       "newHosts": [
         "godamanga.com"
@@ -1190,7 +1199,9 @@
       "repository": "ZhiLin-Sam/venera-sources",
       "minAppVersion": "1.0.0",
       "sample": {
-        "keyword": "火影"
+        "comicId": "207",
+        "epId": "2847",
+        "keyword": "火影忍者"
       },
       "trackedBy": [
         "Junkrat9527/venera-sources",
@@ -1200,12 +1211,18 @@
         "n3114576614-cell/N_venera_source"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（与清单现有源重名或属于已合并的 key）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（新增主机名：komiic.cc）",
       "lane": "trial",
-      "reason": "ambiguous",
-      "detail": "与清单现有源重名或属于已合并的 key",
-      "baseline": null,
-      "newHosts": [],
+      "reason": "new_hosts",
+      "detail": "新增主机名：komiic.cc",
+      "baseline": {
+        "id": "a467325b6be833afc676099e66563a9af849641ef9e548d1f2304cd2d883d1e8",
+        "version": "1.0.3",
+        "repository": "venera-app/venera-configs"
+      },
+      "newHosts": [
+        "komiic.cc"
+      ],
       "trial": false
     },
     {
@@ -2844,18 +2861,26 @@
       "repository": "Junkrat9527/venera-sources",
       "minAppVersion": "1.0.0",
       "sample": {
-        "keyword": "火影"
+        "comicId": "207",
+        "epId": "2847",
+        "keyword": "火影忍者"
       },
       "trackedBy": [
         "Junkrat9527/venera-sources"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（与清单现有源重名或属于已合并的 key）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（新增凭据能力：cookie、deletecookies）",
       "lane": "trial",
-      "reason": "ambiguous",
-      "detail": "与清单现有源重名或属于已合并的 key",
-      "baseline": null,
-      "newHosts": [],
+      "reason": "credentials",
+      "detail": "新增凭据能力：cookie、deletecookies",
+      "baseline": {
+        "id": "a467325b6be833afc676099e66563a9af849641ef9e548d1f2304cd2d883d1e8",
+        "version": "1.0.3",
+        "repository": "venera-app/venera-configs"
+      },
+      "newHosts": [
+        "komiic.cc"
+      ],
       "trial": false
     },
     {
@@ -3368,7 +3393,7 @@
       "sample": {
         "comicId": "/manga/huoyingrenzhequancaiban-jiyingshe",
         "epId": "5205@412417",
-        "keyword": "火影"
+        "keyword": "火影忍者全彩版"
       },
       "trackedBy": [
         "Junkrat9527/venera-sources",
@@ -3382,7 +3407,7 @@
       "baseline": {
         "id": "dc94b8d5074e342633b2f1c4ca74e9d7cfa3a6952890ab9a56f5c675a1a16fc5",
         "version": "1.2.1",
-        "repository": "handahao666-boop/venera_comic_source"
+        "repository": "venera-app/venera-configs"
       },
       "newHosts": [],
       "trial": false
@@ -5324,7 +5349,7 @@
       "sample": {
         "comicId": "/manga/huoyingrenzhequancaiban-jiyingshe",
         "epId": "5205@412417",
-        "keyword": "火影"
+        "keyword": "火影忍者全彩版"
       },
       "trackedBy": [
         "lldaydayhappy/venera-sources"
@@ -5337,7 +5362,7 @@
       "baseline": {
         "id": "dc94b8d5074e342633b2f1c4ca74e9d7cfa3a6952890ab9a56f5c675a1a16fc5",
         "version": "1.2.1",
-        "repository": "handahao666-boop/venera_comic_source"
+        "repository": "venera-app/venera-configs"
       },
       "newHosts": [
         "raw.githubusercontent.com"
@@ -5388,18 +5413,27 @@
       "repository": "lldaydayhappy/venera-sources",
       "minAppVersion": "1.0.0",
       "sample": {
-        "keyword": "火影"
+        "comicId": "207",
+        "epId": "2847",
+        "keyword": "火影忍者"
       },
       "trackedBy": [
         "lldaydayhappy/venera-sources"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（与清单现有源重名或属于已合并的 key）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（新增凭据能力：cookie、deletecookies）",
       "lane": "trial",
-      "reason": "ambiguous",
-      "detail": "与清单现有源重名或属于已合并的 key",
-      "baseline": null,
-      "newHosts": [],
+      "reason": "credentials",
+      "detail": "新增凭据能力：cookie、deletecookies",
+      "baseline": {
+        "id": "a467325b6be833afc676099e66563a9af849641ef9e548d1f2304cd2d883d1e8",
+        "version": "1.0.3",
+        "repository": "venera-app/venera-configs"
+      },
+      "newHosts": [
+        "komiic.cc",
+        "raw.githubusercontent.com"
+      ],
       "trial": false
     },
     {
@@ -7764,18 +7798,26 @@
       "repository": "LX7kM9/venera-configs",
       "minAppVersion": "1.0.0",
       "sample": {
-        "keyword": "火影"
+        "comicId": "207",
+        "epId": "2847",
+        "keyword": "火影忍者"
       },
       "trackedBy": [
         "LX7kM9/venera-configs"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（与清单现有源重名或属于已合并的 key）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（新增凭据能力：cookie、deletecookies）",
       "lane": "trial",
-      "reason": "ambiguous",
-      "detail": "与清单现有源重名或属于已合并的 key",
-      "baseline": null,
-      "newHosts": [],
+      "reason": "credentials",
+      "detail": "新增凭据能力：cookie、deletecookies",
+      "baseline": {
+        "id": "a467325b6be833afc676099e66563a9af849641ef9e548d1f2304cd2d883d1e8",
+        "version": "1.0.3",
+        "repository": "venera-app/venera-configs"
+      },
+      "newHosts": [
+        "komiic.cc"
+      ],
       "trial": false
     },
     {
@@ -8352,18 +8394,26 @@
       "repository": "Magentadots/venera-configs",
       "minAppVersion": "1.0.0",
       "sample": {
-        "keyword": "火影"
+        "comicId": "207",
+        "epId": "2847",
+        "keyword": "火影忍者"
       },
       "trackedBy": [
         "Magentadots/venera-configs"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（与清单现有源重名或属于已合并的 key）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（新增主机名：komiic.cc）",
       "lane": "trial",
-      "reason": "ambiguous",
-      "detail": "与清单现有源重名或属于已合并的 key",
-      "baseline": null,
-      "newHosts": [],
+      "reason": "new_hosts",
+      "detail": "新增主机名：komiic.cc",
+      "baseline": {
+        "id": "a467325b6be833afc676099e66563a9af849641ef9e548d1f2304cd2d883d1e8",
+        "version": "1.0.3",
+        "repository": "venera-app/venera-configs"
+      },
+      "newHosts": [
+        "komiic.cc"
+      ],
       "trial": false
     },
     {
@@ -9081,7 +9131,7 @@
       "sample": {
         "comicId": "/manga/huoyingrenzhequancaiban-jiyingshe",
         "epId": "5205@412417",
-        "keyword": "火影"
+        "keyword": "火影忍者全彩版"
       },
       "trackedBy": [
         "maplessovo/venera-configs"
@@ -9094,7 +9144,7 @@
       "baseline": {
         "id": "dc94b8d5074e342633b2f1c4ca74e9d7cfa3a6952890ab9a56f5c675a1a16fc5",
         "version": "1.2.1",
-        "repository": "handahao666-boop/venera_comic_source"
+        "repository": "venera-app/venera-configs"
       },
       "newHosts": [],
       "trial": false
@@ -9425,7 +9475,7 @@
         "cdn.jsdelivr.net",
         "cosplayrule34.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "164c97511925503496ca1072f21b2d4cb7bd36cf5ad74dc8b52141010ef87529",
@@ -10036,7 +10086,7 @@
       "sample": {
         "comicId": "/manga/huoyingrenzhequancaiban-jiyingshe",
         "epId": "5205@412417",
-        "keyword": "火影"
+        "keyword": "火影忍者全彩版"
       },
       "trackedBy": [
         "nightcat3254/venera-sources"
@@ -10049,7 +10099,7 @@
       "baseline": {
         "id": "dc94b8d5074e342633b2f1c4ca74e9d7cfa3a6952890ab9a56f5c675a1a16fc5",
         "version": "1.2.1",
-        "repository": "handahao666-boop/venera_comic_source"
+        "repository": "venera-app/venera-configs"
       },
       "newHosts": [],
       "trial": false
@@ -11030,7 +11080,7 @@
       "sample": {
         "comicId": "/manga/huoyingrenzhequancaiban-jiyingshe",
         "epId": "5205@412417",
-        "keyword": "火影"
+        "keyword": "火影忍者全彩版"
       },
       "trackedBy": [
         "token1008/venera-cn-64bit"
@@ -11043,7 +11093,7 @@
       "baseline": {
         "id": "dc94b8d5074e342633b2f1c4ca74e9d7cfa3a6952890ab9a56f5c675a1a16fc5",
         "version": "1.2.1",
-        "repository": "handahao666-boop/venera_comic_source"
+        "repository": "venera-app/venera-configs"
       },
       "newHosts": [],
       "trial": false
@@ -11090,18 +11140,27 @@
       "repository": "VComic-org/venera-comic-source",
       "minAppVersion": "1.0.0",
       "sample": {
-        "keyword": "火影"
+        "comicId": "207",
+        "epId": "2847",
+        "keyword": "火影忍者"
       },
       "trackedBy": [
         "VComic-org/venera-comic-source"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（与清单现有源重名或属于已合并的 key）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（新增凭据能力：credentials）",
       "lane": "trial",
-      "reason": "ambiguous",
-      "detail": "与清单现有源重名或属于已合并的 key",
-      "baseline": null,
-      "newHosts": [],
+      "reason": "credentials",
+      "detail": "新增凭据能力：credentials",
+      "baseline": {
+        "id": "a467325b6be833afc676099e66563a9af849641ef9e548d1f2304cd2d883d1e8",
+        "version": "1.0.3",
+        "repository": "venera-app/venera-configs"
+      },
+      "newHosts": [
+        "komiic.cc",
+        "raw.githubusercontent.com"
+      ],
       "trial": false
     },
     {
@@ -11390,16 +11449,12 @@
         "weihanlong267-spec/Venera-Next-sources"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：自动收录（登记仓库的新 key，使用匿名样本）",
-      "lane": "auto",
-      "reason": "new_key",
-      "detail": "登记仓库的新 key，使用匿名样本",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（与清单现有源重名或属于已合并的 key）",
+      "lane": "trial",
+      "reason": "ambiguous",
+      "detail": "与清单现有源重名或属于已合并的 key",
       "baseline": null,
-      "newHosts": [
-        "cdn.jsdelivr.net",
-        "komiic.com",
-        "www.komiic.com"
-      ],
+      "newHosts": [],
       "trial": false
     },
     {
@@ -12049,15 +12104,12 @@
         "weihanlong267-spec/Venera-Next-sources"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：自动收录（登记仓库的新 key，使用匿名样本）",
-      "lane": "auto",
-      "reason": "new_key",
-      "detail": "登记仓库的新 key，使用匿名样本",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（与清单现有源重名或属于已合并的 key）",
+      "lane": "trial",
+      "reason": "ambiguous",
+      "detail": "与清单现有源重名或属于已合并的 key",
       "baseline": null,
-      "newHosts": [
-        "cdn.jsdelivr.net",
-        "komiic.com"
-      ],
+      "newHosts": [],
       "trial": false
     },
     {
@@ -13704,18 +13756,26 @@
       "repository": "yelongyue197-svg/venera-sources",
       "minAppVersion": "1.0.0",
       "sample": {
-        "keyword": "火影"
+        "comicId": "207",
+        "epId": "2847",
+        "keyword": "火影忍者"
       },
       "trackedBy": [
         "yelongyue197-svg/venera-sources"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（与清单现有源重名或属于已合并的 key）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（新增主机名：komiic.cc）",
       "lane": "trial",
-      "reason": "ambiguous",
-      "detail": "与清单现有源重名或属于已合并的 key",
-      "baseline": null,
-      "newHosts": [],
+      "reason": "new_hosts",
+      "detail": "新增主机名：komiic.cc",
+      "baseline": {
+        "id": "a467325b6be833afc676099e66563a9af849641ef9e548d1f2304cd2d883d1e8",
+        "version": "1.0.3",
+        "repository": "venera-app/venera-configs"
+      },
+      "newHosts": [
+        "komiic.cc"
+      ],
       "trial": false
     },
     {
@@ -14587,18 +14647,27 @@
       "repository": "zakkida/venera-sources",
       "minAppVersion": "1.0.0",
       "sample": {
-        "keyword": "火影"
+        "comicId": "207",
+        "epId": "2847",
+        "keyword": "火影忍者"
       },
       "trackedBy": [
         "zakkida/venera-sources"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（与清单现有源重名或属于已合并的 key）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（新增主机名：komiic.cc、wsrv.nl）",
       "lane": "trial",
-      "reason": "ambiguous",
-      "detail": "与清单现有源重名或属于已合并的 key",
-      "baseline": null,
-      "newHosts": [],
+      "reason": "new_hosts",
+      "detail": "新增主机名：komiic.cc、wsrv.nl",
+      "baseline": {
+        "id": "a467325b6be833afc676099e66563a9af849641ef9e548d1f2304cd2d883d1e8",
+        "version": "1.0.3",
+        "repository": "venera-app/venera-configs"
+      },
+      "newHosts": [
+        "komiic.cc",
+        "wsrv.nl"
+      ],
       "trial": false
     },
     {
@@ -17288,6 +17357,6 @@
   ],
   "trial": {
     "limit": 40,
-    "selected": 1
+    "selected": 0
   }
 }

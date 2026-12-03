@@ -1,15 +1,15 @@
 # 上游变更与待审阅候选
 
-检查时间：2026-12-03T16:07:34.042214+00:00（UTC）。
+检查时间：2026-12-03T16:44:34.919883+00:00（UTC）。
 检查 73 个已登记仓库；发现 521 个未审阅源码构建。
 
 发现阶段只下载计算哈希、读取声明字段和主机名，不通过 list、init 或巡检执行。待审构建分三条通道：
 
-- **自动收录**（115 个）：已登记仓库的新 key 或已有 key 的严格升级；复核来源、排除规则、重复源和两端同轮匿名阅读后写入清单。
-- **试跑但不收录**（406 个）：新增目的地、凭据能力或重复来源等情况照常隔离试跑，结果见 [候选试跑短名单](CANDIDATES.md)，收录仍需人工审阅。
+- **自动收录**（113 个）：已登记仓库的新 key 或已有 key 的严格升级；复核来源、排除规则、重复源和两端同轮匿名阅读后写入清单。
+- **试跑但不收录**（408 个）：新增目的地、凭据能力或重复来源等情况照常隔离试跑，结果见 [候选试跑短名单](CANDIDATES.md)，收录仍需人工审阅。
 - **不执行**（37 个文件）：未登记仓库只列出，不下载、不执行。
 
-每轮最多试跑 40 个候选，自动收录通道优先；本轮安排 1 个。
+每轮最多试跑 40 个候选，自动收录通道优先；本轮安排 0 个。
 
 候选排除官方原版、转引，以及未严格高于官方版本的社区同 key 源。
 
@@ -32,7 +32,7 @@
 | 禁漫天堂 | jm | 1.4.2 | ChopDream/venera-source-hub | 1.5.0 | 试跑但不收录 | 版本 1.4.2 未严格高于清单现有版本 1.9.4 | 1b195b4ecd0bcbed61546d11761f6d0c8b027588564da7d28368f2f4645d5b16 |
 | nhentai | nhentai | 1.1.2 | ChopDream/venera-source-hub | 1.0.0 | 试跑但不收录 | 新增主机名：raw.githubusercontent.com | 9379d8441f42d06a7835cee6b21519ea8a951eb01c476402d00dce721ffeaec6 |
 | MYCOMIC | mycomic | 1.1.2 | ChopDream/venera-source-hub | 1.4.6 | 试跑但不收录 | 版本 1.1.2 未严格高于清单现有版本 1.2.0 | f35e2e7cb531f7591e81a5edf41ab6303880686f0009c7477f77154e9511f07f |
-| Komiic | Komiic | 1.1.1 | coldnighten/venera-configs | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 09745417a434adb03de541685c53a39340ec842b70ef193542b0273139f3a5ec |
+| Komiic | Komiic | 1.1.1 | coldnighten/venera-configs | 1.0.0 | 试跑但不收录 | 新增主机名：komiic.cc、public.komiic.com | 09745417a434adb03de541685c53a39340ec842b70ef193542b0273139f3a5ec |
 | ehentai | ehentai | 1.2.0 | coldnighten/venera-configs | 1.5.3 | 试跑但不收录 | 版本 1.2.0 未严格高于清单现有版本 1.2.0 | 5e84f24b495acc4564660ef4d99fe260626205ac71ad2aa14e9c18aa6c1c011e |
 | 漫蛙吧 | manwaba | 1.1.0 | coldnighten/venera-configs | 1.4.0 | 试跑但不收录 | 版本 1.1.0 未严格高于清单现有版本 1.1.3 | 1f86b7eac78866624f514a6c919a9780ce89b7ad1e8676863546c08a2f111ae5 |
 | Lanraragi | lanraragi | 1.2.0 | coldnighten/venera-configs | 1.4.0 | 试跑但不收录 | 版本 1.2.0 未严格高于清单现有版本 1.2.1 | 323a61b9905979c5e0ebd50fe7e119cb3bc67a62aa7d7bbdc57b70dc4c5ef9a1 |
@@ -56,7 +56,7 @@
 | 飞翔漫画 | ffppt | 1.0.8 | handahao666-boop/venera_comic_source | 1.0.0 | 试跑但不收录 | 新增主机名：dmlimg.youjieke.host、raw.githubusercontent.com | de1f3fc4d01a48908015e4421d73a3b3de258f47bdd8c3135536ef3dc7df9a47 |
 | 瓜子漫画 | guazimanhua | 1.0.4 | ZhiLin-Sam/venera-sources | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | b93ad63c5e0ac1a41c77ab95e7561f20718ad46228fb9b6b8fbb8196c3f56dc6 |
 | 爱看漫 | ikmmh_v2 | 3.0.1 | handahao666-boop/venera_comic_source | 1.0.0 | 试跑但不收录 | 新增主机名：raw.githubusercontent.com | 07f50486363d7730f752a050a55572aaf1bb758c3f88abbf968803ae9165498c |
-| Komiic | Komiic | 1.0.8 | ZhiLin-Sam/venera-sources | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | ad74a243c07ebc549254e75162fceb81097e6755054e1902ca81e0327370bd68 |
+| Komiic | Komiic | 1.0.8 | ZhiLin-Sam/venera-sources | 1.0.0 | 试跑但不收录 | 新增主机名：komiic.cc | ad74a243c07ebc549254e75162fceb81097e6755054e1902ca81e0327370bd68 |
 | 腾讯动漫（正版） | qq_comic_official_v1 | 1.0.3 | ZhiLin-Sam/venera-sources | 1.0.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | fd53172968ebc576a69d8bda73b8e576589a28b469e84a46890692b93e1256b6 |
 | W漫画 | wmanhua | 1.0.3 | handahao666-boop/venera_comic_source | 1.4.0 | 试跑但不收录 | 新增主机名：raw.githubusercontent.com | 113b94d281f16f53877f75c18df909c2e0b3e3233746cb99ac7b3976e6cc0398 |
 | LINE WEBTOON | webtoons_zh_hant | 1.0.0 | ZhiLin-Sam/venera-sources | 1.6.0 | 试跑但不收录 | 版本 1.0.0 未严格高于清单现有版本 1.0.1 | d4bc4b0641af7533e2a7ca1bd358c099ce2844a57721f256b9e8c42a3664bfb6 |
@@ -112,7 +112,7 @@
 | 如漫画 | rumanhua | 1.0.0 | meaninglesslyy/venera-config | 1.6.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 017847c6901f8e491c28e6cb7b3da2a3475e6512b88374ecd41b7922dcca38a7 |
 | zero搬运网 | zerobyw33 | 1.2.0 | meaninglesslyy/venera-config | 1.6.0 | 试跑但不收录 | 版本 1.2.0 未严格高于清单现有版本 1.2.0 | 17b9a4ae12100e367b54c116d5ee9810a9520eacbf7ab46cf930fe6485dd2fe7 |
 | MangaCopy | mangacopy | 1.4.5 | istayheart/my-venera-sources | 1.6.0 | 试跑但不收录 | 新 key 涉及凭据能力：account、authorization、login、password | d76d2188783092640407c4d2926a0b0f208e63059be480505250890ad865f66e |
-| Komiic | Komiic | 1.8.3 | Junkrat9527/venera-sources | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | d957a4de13948a967368975b43e947a3dc56cb094f02e4fa9b62f8339a5e678a |
+| Komiic | Komiic | 1.8.3 | Junkrat9527/venera-sources | 1.0.0 | 试跑但不收录 | 新增凭据能力：cookie、deletecookies | d957a4de13948a967368975b43e947a3dc56cb094f02e4fa9b62f8339a5e678a |
 | 百合会 | baihehui | 1.0.2 | LX7kM9/venera-configs | 1.4.0 | 试跑但不收录 | 同 key 同版本有多个不同构建，需人工选择 | 356372e99f8b6836151cca6ddbd5bc46a8085cdc7ec06a91ea2442289e401758 |
 | 香蕉漫画 | banana | 1.0.4 | LX7kM9/venera-configs | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 8ed30b390d9c74c696d045f6067336a0a46e607764a4c7d76357c46585595515 |
 | 包子漫画 | baozi | 1.2.1 | Junkrat9527/venera-sources | 1.0.0 | 试跑但不收录 | 新增主机名：as2.baozimh.com、cdn.jsdelivr.net、cn.baozimhcn.com、cn.bzmgcn.com、cn.dinnerku.com、cn.kukuc.co、cn.twmanga.com、cn.webmota.com、s1.bzcdn.net、s2.bzcdn.net、static-tw.bzmgcn.com、tw.baozimhcn.com、tw.bzmgcn.com、tw.dinnerku.com、tw.kukuc.co、tw.twmanga.com、tw.webmota.com | 0fe528ef087e092a2d57ec32f2d9414642987e07ceaced9973c6ecf8acb1cb40 |
@@ -199,7 +199,7 @@
 | ehentai | ehentai | 1.2.4 | lldaydayhappy/venera-sources | 1.5.3 | 试跑但不收录 | 新增主机名：raw.githubusercontent.com | 1e19caed88cd1c09c3d9baaad22c3928b46dd1efde40b0a521248a81f98e01eb |
 | GoDa漫画 | goda | 1.2.4 | lldaydayhappy/venera-sources | 1.4.0 | 试跑但不收录 | 新增主机名：raw.githubusercontent.com | 25ed744668e4c503383d69345ffe02212123b0829e02758f9d41e22b258c54ad |
 | hitomi.la | hitomi | 2.0.0 | lldaydayhappy/venera-sources | 1.4.6 | 试跑但不收录 | 新增主机名：ltn.gold-usergeneratedcontent.net、raw.githubusercontent.com、tn.gold-usergeneratedcontent.net | 1e4fe1b71f1aacfbe6d400a857dac9067a5d8fc952e1b537ba613b470fefaa02 |
-| Komiic | Komiic | 1.8.3 | lldaydayhappy/venera-sources | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | c3c7b496f1a2aadb46ea5533f260bb59b3066e0781037c774b747c8ad60659d6 |
+| Komiic | Komiic | 1.8.3 | lldaydayhappy/venera-sources | 1.0.0 | 试跑但不收录 | 新增凭据能力：cookie、deletecookies | c3c7b496f1a2aadb46ea5533f260bb59b3066e0781037c774b747c8ad60659d6 |
 | Lanraragi | lanraragi | 1.2.3 | lldaydayhappy/venera-sources | 1.4.0 | 试跑但不收录 | 新增主机名：127.0.0.1、raw.githubusercontent.com | a0af5f4cfbcb3bf4a2e8f0f3f562c4ab388b92fafc61d27705b8ee6bf8dc44ac |
 | MangaDex | manga_dex | 1.9.4 | lldaydayhappy/venera-sources | 1.4.0 | 试跑但不收录 | 新增凭据能力：accesstoken、authorization、cookie、loginrequiredmessage、refreshtoken | bbe7c01bd52b93d8d06d5ae200ed0922e62b73fc1f9f23806e12ac9e0d346a92 |
 | MYCOMIC | mycomic | 1.1.1 | lldaydayhappy/venera-sources | 1.4.6 | 试跑但不收录 | 版本 1.1.1 未严格高于清单现有版本 1.2.0 | 87f5eee07a9f3b0f557e7068c2974569ed282ccd177898fb5022e098b2b0bf08 |
@@ -276,7 +276,7 @@
 | 美图乐 | meitula | 1.0.8 | LX7kM9/venera-configs | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 2a330215eec93051cae7faa26ab79b06e3bd322122492597d78ca3564801c34c |
 | zero搬运网 | zerobyw | 1.2.0 | LX7kM9/venera-configs | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 4cc6a768c02333b851ba9427f2897a69af4ed6a8f17adb1de7baf20a66cffa81 |
 | 拷贝漫画 | copy_manga | 2.4.0 | LX7kM9/venera-configs | 1.6.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | ead40dd8254e79a837449e5548fd2c1b32c6e91d6f6f20db34207863691aaf80 |
-| Komiic | Komiic | 1.8.3 | LX7kM9/venera-configs | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | cbb3ac23c4389fb73c341bd14d169c011a81913957fa284e321a86df513ebc8f |
+| Komiic | Komiic | 1.8.3 | LX7kM9/venera-configs | 1.0.0 | 试跑但不收录 | 新增凭据能力：cookie、deletecookies | cbb3ac23c4389fb73c341bd14d169c011a81913957fa284e321a86df513ebc8f |
 | Pixiv | pixiv | 1.9.6 | LX7kM9/venera-configs | 1.6.0 | 自动收录 | 1.9.0 → 1.9.6，未新增主机名 | 896e14af63537b25f87b2e6aea6847f6b78f737e918384da4765d875e6b410e1 |
 | yande.re | yandere | 5.0.0 | LX7kM9/venera-configs | 1.6.0 | 自动收录 | 4.9.3 → 5.0.0，未新增主机名 | 97caee8a010ae57a553642a95cba56e90b221023ebdad6b5bf5abb794cc124b8 |
 | 轻小说文库 | wenku8 | 2.4.1 | LX7kM9/venera-configs | 1.6.3 | 试跑但不收录 | 新 key 涉及凭据能力：account、deletecookies、getcookies、login、login_page、loginkeep、password | b2e46a8fee35e575dae429fcbaafb9d87f09de944900e910a3484936760ae1a8 |
@@ -296,7 +296,7 @@
 | 禁漫天堂 | jm | 1.4.3 | Magentadots/venera-configs | 1.5.0 | 试跑但不收录 | 版本 1.4.3 未严格高于清单现有版本 1.9.4 | 570b58fb26a794d284c31e054416a090413e59ed396555adc54b1b0f3ee7b376 |
 | Kavita | kavita | 1.0.1 | Magentadots/venera-configs | 1.4.0 | 自动收录 | 1.0.0 → 1.0.1，未新增主机名 | 3c48f1f2db7c28ff8a1f837f9172903660b5b0c1f215f1ee0ebd806750ba77f7 |
 | Komga | komga | 1.0.1 | Magentadots/venera-configs | 1.4.0 | 试跑但不收录 | 同 key 同版本有多个不同构建，需人工选择 | 5b2307d8ec90f96e255ba34c14ad214e51706a3b46fa66faaee9735434da72e0 |
-| Komiic | Komiic | 1.0.7 | Magentadots/venera-configs | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 7c493973cab70ad0b14a491a2aab864056e553e33e52c31a381799fe11300e17 |
+| Komiic | Komiic | 1.0.7 | Magentadots/venera-configs | 1.0.0 | 试跑但不收录 | 新增主机名：komiic.cc | 7c493973cab70ad0b14a491a2aab864056e553e33e52c31a381799fe11300e17 |
 | 漫画柜 | ManHuaGui | 1.2.2 | Magentadots/venera-configs | 1.4.0 | 试跑但不收录 | 版本 1.2.2 未严格高于清单现有版本 1.2.3 | 2f72de4c3de11499f3349af0f746cd966d31a116f8d84e7a29779c0885e1a5fe |
 | 香蕉漫画 | manhuauo_banana_v2 | 1.0.4 | Magentadots/venera-configs | 1.0.0 | 自动收录 | 1.0.3 → 1.0.4，未新增主机名 | 1c40729e769ccc048f342498dd0fe5c844432b63d50de4d0db3df076370a17d6 |
 | 漫蛙吧 | manwaba | 1.1.4 | Magentadots/venera-configs | 1.6.0 | 自动收录 | 1.1.3 → 1.1.4，未新增主机名 | 2ccbfb1ef6f39bc0c7e99a823a2d1155716e7d674cd35bac231a56921e94a1d1 |
@@ -390,7 +390,7 @@
 | カドコミ | comic_walker | 1.0.2 | token1008/venera-cn-64bit | 1.6.0 | 试跑但不收录 | 同 key 有更高版本的候选 1.1.0 | acbf044b6ef6131037fd518874d2de5b7d66891db1e8ec5ac9837901f0d7d561 |
 | GoDa漫画 | goda | 1.2.3 | token1008/venera-cn-64bit | 1.4.0 | 试跑但不收录 | 同 key 有更高版本的候选 1.2.4 | 5e4bfcb321979017ea4a6b59aaf44e67a45f32417f14c690f2102e65cba1439f |
 | 少年ジャンプ＋ | shonen_jump_plus | 1.1.2 | token1008/venera-cn-64bit | 1.2.1 | 试跑但不收录 | 版本 1.1.2 未严格高于清单现有版本 1.2.0 | ddd6421d3095f04d22a3cf82256a52bf68792b8241b8513d912c4718fd6b42c4 |
-| Komiic | Komiic | 1.0.5 | VComic-org/venera-comic-source | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 2d2e4aa8068355d265e57d3c4a15ecf1bc9def27ff38cc73b47d0d837658f5ec |
+| Komiic | Komiic | 1.0.5 | VComic-org/venera-comic-source | 1.0.0 | 试跑但不收录 | 新增凭据能力：credentials | 2d2e4aa8068355d265e57d3c4a15ecf1bc9def27ff38cc73b47d0d837658f5ec |
 | 爱看漫 | ikmmh | 1.0.8 | VComic-org/venera-comic-source | 1.0.0 | 试跑但不收录 | 新增主机名：raw.githubusercontent.com、ymcdnyfqdapp.ikmmh.com | 23ca88878d53f69b783171e968547f6d9fd62521802d1c599721d9dcbae0ce96 |
 | 漫蛙吧 | manwaba | 1.0.3 | VComic-org/venera-comic-source | 1.4.0 | 试跑但不收录 | 版本 1.0.3 未严格高于清单现有版本 1.1.3 | 4f44efdf0626623305e02a8fde4af4cedda906795f26ce3cc3c139c756a0c001 |
 | Lanraragi | lanraragi | 1.2.0 | VComic-org/venera-comic-source | 1.4.0 | 试跑但不收录 | 版本 1.2.0 未严格高于清单现有版本 1.2.1 | 3db60747709d72eff454d96bef13e907397ebd2a7e4e9cebd3279bddc5d768cd |
@@ -400,7 +400,7 @@
 | 动漫屋 | dm5 | 1.0.1 | weihanlong267-spec/Venera-Next-sources | 1.6.0 | 试跑但不收录 | 版本 1.0.1 未严格高于清单现有版本 7.0.3 | 78a751955d9ec6c640585220252757ffbc854331657ac0e7bd04d758dbf6d835 |
 | 好多漫画 | haoduoman | 1.0.1 | weihanlong267-spec/Venera-Next-sources | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 66a40a20e5c77e71dfd3a1e3a2214cacee2f7e0fd549e6e3e0e14e61cfed5c14 |
 | 看漫画 | kanman | 1.0.1 | weihanlong267-spec/Venera-Next-sources | 1.6.0 | 试跑但不收录 | 版本 1.0.1 未严格高于清单现有版本 2.2.7 | 2bbc3b44b3fca765b8e4e984158a734aa5ad3811456e19cb9981e02a3ca1db74 |
-| Komiic | komiic | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | e9ed391dc6aae13299d368ca2edfa148aac161eb525502078ca11a17d0abe742 |
+| Komiic | komiic | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 1.6.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | e9ed391dc6aae13299d368ca2edfa148aac161eb525502078ca11a17d0abe742 |
 | YY漫画 | yymanhua | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 3a0dded6b83d8e89281ffa73be5d038abb71163a1c25a5511f23f8ed173b07b6 |
 | 桂露莉漫画 | guiluoli | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 50698ca2fc0ffdacdc0a52d8b8088176b9c2e86003268b4d23dda8addce1ca2d |
 | 读漫屋 | dumanwu | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 1.6.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 146504b647d58270cf9d01138a948b4093ce9c2f368f7c7ec41625ab6d8d8482 |
@@ -424,7 +424,7 @@
 | 古风漫画 | gufengmh | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 1.6.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 08ac104b5091cfd0575948b4573f6f9045153ead15998494497f415c759cce1e |
 | 有妖气 | u17 | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 7570d2e4453554b90ae924efafde6318106ad33af384db3ec34b9fd73cc63bfd |
 | MangaDex | mangadex2 | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 1.6.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 811e12f5038e4b6f3ae8460a3d501330273e8901e97e25dae1167ebf398cc44e |
-| Komiic | komiic2 | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | c515ae96effb945057fc0d982fa39a1a5cc359bd0259eae1c295124c6cde1725 |
+| Komiic | komiic2 | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 1.6.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | c515ae96effb945057fc0d982fa39a1a5cc359bd0259eae1c295124c6cde1725 |
 | ACG456 | acg456 | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 0c20df919a92edfc6962d1d330bc9df2dde116ee3b2277989e83be71065ffa19 |
 | ACGN漫画 | acgncc | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 1.6.0 | 自动收录 | 登记仓库的新 key，使用匿名样本 | 181a418c6769ef0523965ba25fdf4988cfb24c2a843fccb6b0863f9c3617dc1a |
 | 哔哩哔哩漫画 | bilimanga | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 1.6.0 | 试跑但不收录 | 版本 1.0.0 未严格高于清单现有版本 1.1.7 | 4ee69cd45c7290ceb5b79a747d58830e0c2f180da28dbeb1f9b81ee975b4a9e2 |
@@ -484,7 +484,7 @@
 | 拷贝漫画 | copy_manga | 1.6.1 | xiaoxingmian/venera-configs | 1.6.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | e0a8d25704b83e3efcf757c0f6b80449bb2404bab5852ec5948a8ded44a99eea |
 | 爱看漫 | ikmmh | 1.0.8 | yelongyue197-svg/venera-sources | 1.0.0 | 试跑但不收录 | 同 key 有更高版本的候选 3.0.2 | c18c32e12b3ffa9e489c0d9792ee828b9df16ff8948b15eee8b718503871ec91 |
 | Komga | komga | 1.0.1 | yelongyue197-svg/venera-sources | 1.4.0 | 试跑但不收录 | 同 key 同版本有多个不同构建，需人工选择 | 7d11fbc62c254a8f2909fc3bdac3762f704b83e03de046fe3d9e209632a73768 |
-| Komiic | Komiic | 1.0.6 | yelongyue197-svg/venera-sources | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | 31f0b78a6bf090743763f072e4d5b1a2e20666813ea5b1ef40b079b5f3519f09 |
+| Komiic | Komiic | 1.0.6 | yelongyue197-svg/venera-sources | 1.0.0 | 试跑但不收录 | 新增主机名：komiic.cc | 31f0b78a6bf090743763f072e4d5b1a2e20666813ea5b1ef40b079b5f3519f09 |
 | nhentai | nhentai | 1.2.1 | yelongyue197-svg/venera-sources | 1.0.0 | 试跑但不收录 | 新增主机名：i4.nhentai.net | 40d2742d0f7bff46abda291d5a564c221bcc8ac0ff019cdc83bf833fdc4f52b0 |
 | 少年ジャンプ＋ | shonen_jump_plus | 1.1.3 | yelongyue197-svg/venera-sources | 1.2.1 | 试跑但不收录 | 版本 1.1.3 未严格高于清单现有版本 1.2.0 | 3b1f2c677db6e6ae8217e32af8d191bc3352bd23e58f9965cee21daa9521344b |
 | 漫本 | manben | 1.0.0 | YHQY-Dev/venera-sources | 1.0.0 | 试跑但不收录 | 版本 1.0.0 未严格高于清单现有版本 1.1.0 | 53b79cb16a07e05e1910f77c03a55ef62e4417b4ca94e9b757fcfdce82475dc3 |
@@ -515,7 +515,7 @@
 | Mangabz | mangabz | 1.0.0 | zakkida/venera-sources | 1.6.0 | 试跑但不收录 | 版本 1.0.0 未严格高于清单现有版本 1.0.0 | 8ec53577ba8e5a865589884f3d2be53ec108aff1085610124e66444e943c91b3 |
 | 拷贝漫画 | copy_manga | 1.4.4 | zakkida/venera-sources | 1.6.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | fcb90412e0d16323340337e815267bb02c6ca0491c00cbfabe55241ed67029ac |
 | 拷贝漫画M | copy_manga | 1.4.4 | zakkida/venera-sources | 1.6.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | e2ba75d47461ea726af9fdd933e779ce8ec1bb24cd40ddca033650d6026b99a2 |
-| Komiic | Komiic | 1.1.0 | zakkida/venera-sources | 1.0.0 | 试跑但不收录 | 与清单现有源重名或属于已合并的 key | c01d8348577ca1fa83264d29071af81eca2346aaa026da42ab55c6dce0c32955 |
+| Komiic | Komiic | 1.1.0 | zakkida/venera-sources | 1.0.0 | 试跑但不收录 | 新增主机名：komiic.cc、wsrv.nl | c01d8348577ca1fa83264d29071af81eca2346aaa026da42ab55c6dce0c32955 |
 | hitomi.la | hitomi | 1.1.3 | zakkida/venera-sources | 1.4.6 | 试跑但不收录 | 同 key 同版本有多个不同构建，需人工选择 | 7aeef0e996adbf5a8ee49bd8079f8c9d1fedbde3b9205782647212734f94f7a1 |
 | 优酷漫画 | ykmh | 1.0.2 | zakkida/venera-sources | 1.4.0 | 试跑但不收录 | 版本 1.0.2 未严格高于清单现有版本 1.0.7 | f862f6aaac364564740ea77672fa248811d94c9176a6b1c73a42387bc9430ffe |
 | 漫画1234 | mh1234 | 1.0.1 | zakkida/venera-sources | 1.4.0 | 试跑但不收录 | 新增主机名：gmh1234.com | 913f1b26d976ddf2d67bbd6f56585453120fa9af90e9aa4b3bea50d1fa746538 |
