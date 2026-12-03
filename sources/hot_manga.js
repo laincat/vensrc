@@ -5,11 +5,11 @@
 /// 用户在详情页点这两个标签就会看到报错弹窗。这里按接口自己实现一份，
 /// 只声明能跳转的命名空间，其余命名空间不返回（Venera 约定：不返回=不跳转）。
 class HotManga extends ComicSource {
-    name = "热辣漫画"
+    name = "热辣漫画 · Vensrc MOD"
 
     key = "hot_manga"
 
-    version = "1.0.1"
+    version = "1.0.2"
 
     minAppVersion = "1.6.0"
 

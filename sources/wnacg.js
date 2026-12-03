@@ -1,9 +1,9 @@
 // Vensrc 独立维护版；阅读解析基于 venera-app/venera-configs 的 wnacg 1.0.6。
 // 上游提交 a04e05591f7832f7166d6660546613c114d6738a；保留阅读功能。
 class Wnacg extends ComicSource {
-    name = "紳士漫畫"
+    name = "紳士漫畫 · Vensrc MOD"
     key = "wnacg"
-    version = "1.4.2"
+    version = "1.4.3"
     minAppVersion = "1.3.4"
     url = "https://raw.githubusercontent.com/laincat/vensrc/main/sources/wnacg.js"
 
