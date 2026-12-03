@@ -1,0 +1,304 @@
+{
+  "runId": "9a611807-ceef-4190-b7af-a00ace3fa114",
+  "startedAt": "2026-12-03T13:24:42.794Z",
+  "durationMs": 8221,
+  "rawReportSha256": "75e1a9f78e093d7b7e864cbe8088be4e5771b28529b840c6de104d5d533c1efb",
+  "pins": {
+    "cli": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
+    "bridge": {
+      "scripts/client_bridge.mjs": "839015653dfd5c9073443782758a4e3b72b8426dfbf931efa9d654025d49e3e1",
+      "scripts/prepare_client.py": "3db728792aee5f4cc617f09750fa7b42cb1eb39e0aa9fb625674bd940b3b5a5b",
+      "scripts/patrol-worker.c": "aaf6c7b2e44e51f7da69252d354b9cb8ec67b9b0a3af7346797c7879378db887",
+      "monitor/clients.json": "2919f1853afa8f4e44922224c07587e8a38d2c50c2f6f4eb092400971e0b08d4"
+    },
+    "patches": [
+      {
+        "file": "patches/venera-patrol-cli-maxpage-null.patch",
+        "sha256": "d475afb7e2da5dd05efed3172d410a6c487daf266561bf8db8c7ad7615e0526c",
+        "target": "src/validate.js",
+        "status": "applied"
+      }
+    ],
+    "sources": {
+      "jmx": {
+        "url": "https://raw.githubusercontent.com/Junkrat9527/venera-sources/9a82f61848daa18d2bcf4ffbc907e4a19e1a8e29/jmcomic.js",
+        "version": "2.1.0",
+        "sha256": "670aadfa410103c0e3606019fffcf9c79a5c25845938a6f0272667dc91afa357"
+      }
+    }
+  },
+  "profile": {
+    "name": "venerax",
+    "repository": "Kyosee/VeneraX",
+    "commit": "a4e20b9f14061fd333e89ca31c6458571e7a7e00",
+    "version": "2.3.6",
+    "bootstrapSha256": "bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a",
+    "scope": "全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟"
+  },
+  "inputs": {
+    "comicId": "1485211",
+    "epId": "ep_1485211",
+    "keyword": "火影"
+  },
+  "dailyCheckInTask": false,
+  "baselineRun": "cfc71073-d347-408c-a029-966b13013d19",
+  "status": "partial",
+  "summary": {
+    "passed": 8,
+    "failed": 0,
+    "skipped": 33,
+    "recovered": 0,
+    "callableCapabilities": 28,
+    "checkedCapabilities": 4
+  },
+  "stages": [
+    {
+      "path": "runtime.load",
+      "status": "passed",
+      "durationMs": 246
+    },
+    {
+      "path": "source.load",
+      "status": "passed",
+      "durationMs": 27
+    },
+    {
+      "path": "configuration.apply",
+      "status": "passed",
+      "durationMs": 54
+    },
+    {
+      "path": "init",
+      "status": "passed",
+      "durationMs": 2
+    },
+    {
+      "path": "configuration.capabilities",
+      "status": "passed",
+      "durationMs": 0
+    },
+    {
+      "path": "account.login",
+      "status": "skipped",
+      "category": "outside_reading",
+      "durationMs": 0
+    },
+    {
+      "path": "category",
+      "status": "skipped",
+      "category": "outside_reading",
+      "durationMs": 0
+    },
+    {
+      "path": "settings",
+      "status": "skipped",
+      "category": "outside_reading",
+      "durationMs": 0
+    },
+    {
+      "path": "search.load",
+      "status": "passed",
+      "durationMs": 1501,
+      "counts": {
+        "comics": 80
+      }
+    },
+    {
+      "path": "explore[0].load",
+      "status": "skipped",
+      "category": "outside_reading",
+      "durationMs": 0
+    },
+    {
+      "path": "categoryComics.optionLoader",
+      "status": "skipped",
+      "category": "outside_reading",
+      "durationMs": 0
+    },
+    {
+      "path": "categoryComics.load",
+      "status": "skipped",
+      "category": "outside_reading",
+      "durationMs": 0
+    },
+    {
+      "path": "categoryComics.ranking.load",
+      "status": "skipped",
+      "category": "outside_reading",
+      "durationMs": 0
+    },
+    {
+      "path": "favorites.loadFolders",
+      "status": "skipped",
+      "category": "outside_reading",
+      "durationMs": 1
+    },
+    {
+      "path": "favorites.loadComics",
+      "status": "skipped",
+      "category": "outside_reading",
+      "durationMs": 0
+    },
+    {
+      "path": "comic.loadInfo",
+      "status": "passed",
+      "durationMs": 5731,
+      "counts": {
+        "recommend": 12
+      }
+    },
+    {
+      "path": "comic.loadEp",
+      "status": "passed",
+      "durationMs": 562,
+      "counts": {
+        "images": 214
+      }
+    },
+    {
+      "path": "comic.loadComments",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "comic.loadChapterComments",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "comic.onClickTag",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "comic.onClickTag",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "comic.onClickTag",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "comic.onClickTag",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "comic.onClickTag",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "comic.idMatch",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "comic.onImageLoad",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "image.download",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "comic.onThumbnailLoad",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "thumbnail.download",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "account.logout",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "favorites.addOrDelFavorite",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "favorites.addFolder",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "favorites.deleteFolder",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "comic._makeImageRetry",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "comic.likeComic",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "comic.sendComment",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "comic.sendChapterComment",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "settings.refreshDomains.callback",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "settings.optimizeNodes.callback",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "settings.imageSpeedTest.callback",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    },
+    {
+      "path": "settings.dailyCheckIn.callback",
+      "status": "skipped",
+      "category": "access_stop",
+      "durationMs": 0
+    }
+  ],
+  "stop": "The anonymous guard locally blocked a background account endpoint during comic.loadEp. Already-in-flight chapter returned 214 entries. No image download, transform or decode. No account request sent."
+}
