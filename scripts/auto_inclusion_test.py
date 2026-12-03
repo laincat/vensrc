@@ -692,6 +692,10 @@ class ModPromotionTests(unittest.TestCase):
 
     def test_only_reviewed_path_and_a_full_verified_pass_promote(self):
         candidate = self.candidate(self.body.replace(".title", ".heading"))
+        self.assertFalse(self.space.publish(self.payload(candidate), [candidate])[0]["pending"])
+        audit.save(self.space.root / "monitor/source-notes.json", {
+            "schemaVersion": 1, "notes": {}, "modChangelogs": {
+                candidate["sha256"]: {"version": "1.0.1", "summary": "更新列表标题读取。"}}})
         self.assertEqual(self.space.gate(candidate)["baseline"]["id"], self.old["id"])
         for change in (lambda p: p["records"].pop(),
                        lambda p: p["candidateRecords"][0]["source"].update(status="partial"),

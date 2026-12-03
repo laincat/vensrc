@@ -46,6 +46,10 @@ def seed(profile, catalogs, base):
     scripts = profile / 'comic_source'
     scripts.mkdir(parents=True)
     entries = {name: [] for name in ('index', 'extended', 'MOD')}
+    manifest = Path(__file__).resolve().parents[2] / 'subscriptions' / 'mods.json'
+    manifest_bytes = manifest.read_bytes()
+    entries['MOD'] = json.loads(manifest_bytes)
+    mods = {entry['key']: entry for entry in entries['MOD']}
     origins, provenance = {}, {}
     with closing(sqlite3.connect(profile / 'history.db')) as history, closing(sqlite3.connect(profile / 'local_favorite.db')) as shelf, history, shelf:
         history.execute('CREATE TABLE history (id TEXT,title TEXT,subtitle TEXT,cover TEXT,time INT,type INT,ep INT,page INT,readEpisode TEXT,max_page INT,chapter_group INT,hidden INT,PRIMARY KEY(id,type))')
@@ -53,12 +57,14 @@ def seed(profile, catalogs, base):
         for key, (name, old, new, pin, old_hash, new_hash, channel, book, kind) in SOURCES.items():
             history.execute('INSERT INTO history VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', (book,key,'','',1700000000,kind,1,7,'1',20,0,0))
             shelf.execute('INSERT INTO Shelf VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', (book,key,'',kind,'','','2024-01-01',0,'','[]','','','{}'))
-            for lib, title, version, ref, digest in [(channel,name,old,pin,old_hash), ('MOD',name+' · Vensrc MOD',new,PIN,new_hash)]:
-                url = f'{RAW}{ref}/sources/{key}.js'
-                script = download(url, digest)
-                entries[lib].append(dict(name=title, key=key, version=version, fileName=key+'.js', url=url))
-                if lib == channel:
-                    (scripts / f'{key}.js').write_bytes(script)
+            mod = mods[key]
+            if (mod['url'] != f'{RAW}{PIN}/sources/{key}.js' or mod['version'] != new or
+                    not isinstance(mod.get('description'), str) or not mod['description'].strip()):
+                raise ValueError(f'Unexpected MOD catalog entry for {key}')
+            download(mod['url'], new_hash)
+            url = f'{RAW}{pin}/sources/{key}.js'
+            (scripts / f'{key}.js').write_bytes(download(url, old_hash))
+            entries[channel].append(dict(name=name, key=key, version=old, fileName=key+'.js', url=url))
             marker = {'reviewMarker': MARK}
             if key == 'wnacg':
                 marker['account'] = 'ok'  # Local UI login flag only. No account or cookies.
@@ -67,12 +73,16 @@ def seed(profile, catalogs, base):
             provenance[key] = dict(originId=channel, updateLibraryId=channel, libraryIds=[channel])
     libraries = []
     for i, (name, rows) in enumerate(entries.items()):
-        dump(catalogs / f'{name}.json', rows)
+        if name == 'MOD':
+            (catalogs / 'MOD.json').write_bytes(manifest_bytes)
+        else:
+            dump(catalogs / f'{name}.json', rows)
         libraries.append(dict(id=name, name=f'Review {name}', enabled=True, priority=i, url=f'{base}/{name}.json'))
     dump(profile / 'appdata.json', dict(settings=dict(comicSourceLibraries=libraries, comicSourceOrigins=origins,
          comicSourceProvenance=provenance, comicSourceLibrariesMigrated=True, checkUpdateOnStart=False, minimizeToTray=False), searchHistory=[]))
     dump(profile / 'implicitData.json', dict(favoriteFolder=dict(name='Shelf',isNetwork=False)))
     dump(EVIDENCE / 'readonly-loopback-catalogs.json', entries)
+    return mods
 
 
 def checkpoint(profile, label, states):
@@ -121,7 +131,7 @@ def run():
     profile = Path(os.environ['APPDATA']) / 'io.github.kyosee' / 'venera'
     if profile.exists():
         raise RuntimeError('Expected a fresh runner profile')
-    seed(profile,catalogs,f'http://127.0.0.1:{server.server_port}')
+    mods = seed(profile,catalogs,f'http://127.0.0.1:{server.server_port}')
     subprocess.run([installer, '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', f'/DIR={dest}'], check=True)
     states = dict.fromkeys(SOURCES,'seed')
     desktop = Desktop(backend='uia')
@@ -148,7 +158,23 @@ def run():
 
     def capture(label):
         window.capture_as_image().save(EVIDENCE / f'{label}.png')
-        dump(EVIDENCE / f'{label}-controls.json', [e.window_text() for e in window.descendants() if e.window_text()])
+        strings = [e.window_text() for e in window.descendants() if e.is_visible() and e.window_text()]
+        dump(EVIDENCE / f'{label}-controls.json', strings)
+        return strings
+
+    observations = []
+
+    def observe(label, surface, key, expected):
+        strings = capture(label)
+        text = '\n'.join(strings)
+        description = mods[key]['description']
+        observations.append(dict(surface=surface, key=key, screenshot=f'{label}.png',
+                                 observedStrings=strings, description=description,
+                                 fullDescriptionInControls=description in text,
+                                 expectedStrings=expected, passed=all(s in text for s in expected)))
+        dump(EVIDENCE / 'description-surfaces.json', observations)
+        if not observations[-1]['passed']:
+            raise AssertionError(f'Missing rendered text on {label}')
 
     def find(text, near=None, timeout=15):
         deadline = time.monotonic()+timeout
@@ -235,6 +261,25 @@ def run():
         capture('launch')
         home_views('seed')
         sources_page()
+        click('Source Libraries')
+        find('Review MOD')
+        capture('source-libraries')
+        click('Review MOD')
+        for key in SOURCES:
+            mod = mods[key]
+            for attempt in range(8):
+                try:
+                    find(mod['name'], timeout=2)
+                    break
+                except RuntimeError:
+                    if attempt == 7:
+                        raise
+                    window.wheel_mouse_input(wheel_dist=-2)
+            observe(f'catalog-{key}', 'Review MOD catalog', key,
+                    [mod['name'], mod['version'], mod['description']])
+        click('Back')
+        find('Review MOD')
+        click('Back')
         click('Check updates')
         for phase in ('new','rollback'):
             for key,(name,old,new,_,_,_,channel,_,_) in SOURCES.items():
@@ -245,13 +290,16 @@ def run():
                 switch_icon(row)
                 target = 'MOD' if phase=='new' else channel
                 find('Review '+target)
-                capture(f'{phase}-{key}-picker')
+                version = new if phase == 'new' else old
+                observe(f'{phase}-{key}-picker', 'Switch library picker', key,
+                        ['Update from another library', 'Review '+target, f'127.0.0.1 · v{version}'])
                 click('Review '+target)
                 find('Switch source library')
                 confirmation = '\n'.join(e.window_text() for e in window.descendants())
                 if title not in confirmation or 'clears its login and local data' not in confirmation:
                     raise RuntimeError('Unexpected source switch confirmation')
-                capture(f'{phase}-{key}-confirm')
+                observe(f'{phase}-{key}-confirm', 'Switch confirmation', key,
+                        [title, f'Review {target} (v{version})', 'clears its login and local data'])
                 click('Confirm')
                 find(name+' · Vensrc MOD' if phase=='new' else name,timeout=45)
                 capture(f'{phase}-{key}-after')

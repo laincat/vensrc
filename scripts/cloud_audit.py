@@ -209,6 +209,16 @@ def source_annotation(item, notes):
     return f"引用源：{repository}" if repository else "引用源：未知仓库"
 
 
+def subscription_description(channel, item, config):
+    if channel != "mods":
+        return source_annotation(item, config["notes"])
+    change = config.get("modChangelogs", {}).get(item["sha256"])
+    assert change and change["version"] == item["version"], "MOD 缺少与固定源码及版本匹配的更新日志"
+    summary = change["summary"].strip()
+    assert summary and not re.search(r"引用源|巡检|https?://|github\.com|laincat/vensrc", summary, re.I), "MOD 更新日志应为用户可见的变更摘要"
+    return f"v{item['version']}：{summary}"
+
+
 def validate_catalog(catalog):
     assert catalog["schemaVersion"] == 1
     seen = set()
@@ -863,16 +873,20 @@ def publish(payload, destination):
             continue
         assert pinned(item["url"])
         status = source["status"]
+        channel = channel_for(item, ROOT)
+        if channel == "mods":
+            assert (source["version"], source["name"]) == (item["version"], item["name"]), "MOD 源码声明与清单不一致"
         entry = {
             "name": item["name"], "key": item["key"], "version": item["version"],
             "fileName": item["fileName"], "url": item["url"],
             "minAppVersion": item["minAppVersion"],
-            "description": source_annotation(item, annotations),
+            "description": subscription_description(channel, item, note_config),
         }
-        channel = channel_for(item, ROOT)
         channels[channel].append(entry)
         locks.append({
             **entry, "sha256": item["sha256"], "minAppVersion": item["minAppVersion"],
+            **({"repository": item["repository"], "sourceNote": source_annotation(item, annotations)}
+               if channel == "mods" else {}),
             **({"officialVersion": exclusions["versions"][item["key"]]}
                if item["key"] in exclusions["versions"] else {}),
             "officialKey": item.get("officialKey", False),
@@ -1781,6 +1795,7 @@ def verify_auto_inclusion(candidate, pair, cli, catalog, registered, exclusions,
     assert isinstance(capabilities, list)
     previous = baseline_caps.get(baseline["id"], {}).get("venerax") if baseline else None
     if maintained_mod(candidate):
+        subscription_description("mods", entry, load(ROOT / "monitor/source-notes.json"))
         assert source["status"] == "passed", "MOD 需要VeneraX 完整通过"
         assert isinstance(previous, list) and set(capabilities) == set(previous), "MOD 账号能力变更或缺少基线证据"
         sites = record.get("readingSites")

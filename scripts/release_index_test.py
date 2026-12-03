@@ -358,12 +358,25 @@ class ReleaseIndexTests(unittest.TestCase):
             data = fixture(root, "laincat/vensrc")
             with self.assertRaisesRegex(AssertionError, "订阅通道"):
                 release.validate(root)
+            note_path = root / "monitor/source-notes.json"
+            notes = audit.load(note_path)
+            lock = data["sources.lock.json"][0]
+            lock.update(repository="laincat/vensrc", sourceNote=lock["description"])
+            description = "v1.0.0：移至 MOD 订阅。"
+            lock["description"] = data["index.json"][0]["description"] = description
             for name, value in (("mods.json", data["index.json"]), ("index.json", [])):
                 audit.save(root / "subscriptions" / name, value)
             data["audit-status.json"].update(main=0, mods=1)
             audit.save(root / "data/audit-status.json", data["audit-status.json"])
             data["sources.lock.json"][0]["channel"] = "mods"
             audit.save(root / "data/sources.lock.json", data["sources.lock.json"])
+            for version, summary in (("1.0.1", "移至 MOD 订阅。"), ("1.0.0", "引用源：laincat/vensrc")):
+                notes["modChangelogs"] = {lock["sha256"]: {"version": version, "summary": summary}}
+                audit.save(note_path, notes)
+                with self.assertRaisesRegex(AssertionError, "更新日志"):
+                    release.validate(root)
+            notes["modChangelogs"][lock["sha256"]]["summary"] = "移至 MOD 订阅。"
+            audit.save(note_path, notes)
             release.validate(root)
             clients = data["client-results.json"]
             source = clients["records"][0]["source"]
