@@ -5096,7 +5096,8 @@
         "replacesVersion": "1.9.2",
         "runUrl": "https://github.com/laincat/vensrc/actions/runs/45019138078",
         "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda"
-      }
+      },
+      "rollbackFor": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584"
     },
     {
       "url": "https://raw.githubusercontent.com/coldnighten/venera-configs/01719d2b363e3a9874839b19a100f2105c13c6e3/mycomic.js",
@@ -6517,6 +6518,42 @@
         "replaces": null,
         "replacesVersion": null,
         "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
+        "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda"
+      }
+    },
+    {
+      "url": "https://raw.githubusercontent.com/BB-CHICKEN/venera-jm/5996229a5b7387c66082b19ba5dc5d4e0f3e1aef/recode-jm.js",
+      "key": "jm",
+      "name": "禁漫天堂",
+      "version": "1.9.4",
+      "minAppVersion": "1.16.0",
+      "repository": "BB-CHICKEN/venera-jm",
+      "fileName": "recode-jm.js",
+      "sample": {
+        "comicId": "1485211",
+        "epId": "ep_1485211",
+        "keyword": "火影"
+      },
+      "officialKey": true,
+      "priority": 20,
+      "trackedBy": [
+        "BB-CHICKEN/venera-jm"
+      ],
+      "id": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584",
+      "sha256": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584",
+      "runtimeProfile": "venerax",
+      "verifyProfiles": [
+        "venera-next"
+      ],
+      "settings": {
+        "dailyCheckInTask": false
+      },
+      "clientFamily": "Venera-Next",
+      "autoIncluded": {
+        "at": "2026-12-03T03:01:57.405462+00:00",
+        "replaces": "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74",
+        "replacesVersion": "1.9.3",
+        "runUrl": "https://github.com/laincat/vensrc/actions/runs/47020658019",
         "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda"
       }
     }
