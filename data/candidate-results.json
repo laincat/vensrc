@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-03T03:22:00.477040+00:00",
-  "runUrl": "https://github.com/laincat/vensrc/actions/runs/47024427491",
+  "checkedAt": "2026-12-03T11:45:52.254814+00:00",
+  "runUrl": "https://github.com/laincat/vensrc/actions/runs/47095538280",
   "trialLimit": 40,
-  "testedThisRound": 38,
+  "testedThisRound": 2,
   "untested": 0,
   "results": {
     "926ea5a941994d321df046149a91220244ba710e3dde52356939d7af1d19d67a": {
@@ -3061,41 +3061,6 @@
         }
       },
       "outcome": "failed"
-    },
-    "bd1902405a618cd93132674566f9c8885fbf1b2fcaa9101177107e6449ea5165": {
-      "key": "pic12345",
-      "name": "美女图库",
-      "version": "1.0.1",
-      "repository": "meaninglesslyy/venera-config",
-      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/2d6385e9d9acea5001835be5ca1ba6e27a509379/real_person_photo_book/pic12345.js",
-      "lane": "auto",
-      "reason": "new_key",
-      "detail": "登记仓库的新 key，使用匿名样本",
-      "newHosts": [
-        "cdn.jsdelivr.net",
-        "m.pic12345.net"
-      ],
-      "baselineVersion": "",
-      "reviewVersion": 3,
-      "checkedAt": "2026-12-03T03:22:00.477040+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/47024427491",
-      "profiles": {
-        "venerax": {
-          "core": true,
-          "status": "passed",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
-        },
-        "venera-next": {
-          "core": true,
-          "status": "passed",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
-        }
-      },
-      "outcome": "queued"
     },
     "6d2fac84aa85f39c9a05d9846745f9dde22074d98fa2121635720c72248f0d80": {
       "key": "yidan",
@@ -16760,42 +16725,6 @@
       },
       "outcome": "passed"
     },
-    "a377c1d81bd7f3ac70cf08655da4d39530bb3223bad954a54c0bba4948d4b6b6": {
-      "key": "zaimanhua",
-      "name": "再漫画",
-      "version": "1.3.3",
-      "repository": "LX7kM9/venera-configs",
-      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/2a6b4638926e60b0c9fef886c5150d48e64158ed/zaimanhua.js",
-      "lane": "trial",
-      "reason": "new_hosts",
-      "detail": "新增主机名：m.zaimanhua.com、www.zaimanhua.com、zaimanhua.com",
-      "newHosts": [
-        "m.zaimanhua.com",
-        "www.zaimanhua.com",
-        "zaimanhua.com"
-      ],
-      "baselineVersion": "1.0.2",
-      "reviewVersion": 3,
-      "checkedAt": "2026-12-01T11:03:55.618094+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
-      "profiles": {
-        "venerax": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "comic.loadInfo",
-          "category": "源配置错误",
-          "reason": "漫画不存在或已被删除"
-        },
-        "venera-next": {
-          "core": false,
-          "status": "failed",
-          "breakAt": "comic.loadInfo",
-          "category": "源配置错误",
-          "reason": "漫画不存在或已被删除"
-        }
-      },
-      "outcome": "failed"
-    },
     "b2e46a8fee35e575dae429fcbaafb9d87f09de944900e910a3484936760ae1a8": {
       "key": "wenku8",
       "name": "轻小说文库",
@@ -16859,38 +16788,6 @@
         }
       },
       "outcome": "failed"
-    },
-    "1ee6cd9ca0b9508da4e0b008e93ecf959c5475c8a5ccae371f86c4a2f54d44ad": {
-      "key": "private_guazimanhua",
-      "name": "瓜子漫画",
-      "version": "1.0.0",
-      "repository": "Taototo/venera-comic-sources",
-      "url": "https://raw.githubusercontent.com/Taototo/venera-comic-sources/09612b3dc074f65b0470d9e9db992e431f317858/sources/private/guazimanhua.js",
-      "lane": "trial",
-      "reason": "ambiguous",
-      "detail": "与清单现有源重名或属于已合并的 key",
-      "newHosts": [],
-      "baselineVersion": "",
-      "reviewVersion": 3,
-      "checkedAt": "2026-12-01T11:03:55.618094+00:00",
-      "runUrl": "https://github.com/laincat/vensrc/actions/runs/46629891531",
-      "profiles": {
-        "venerax": {
-          "core": true,
-          "status": "passed",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
-        },
-        "venera-next": {
-          "core": true,
-          "status": "passed",
-          "breakAt": "",
-          "category": "",
-          "reason": ""
-        }
-      },
-      "outcome": "passed"
     },
     "588a14db18b9c8126e6a3b4864c3f2a374fea686cf3de7bb0d1c4a9d9dd34053": {
       "key": "ehentai",
@@ -17277,6 +17174,74 @@
         }
       },
       "outcome": "failed"
+    },
+    "7fff82d86835983812828439334e09a7050306fc501d3df2de1e3064ad0c45b9": {
+      "key": "zaimanhua",
+      "name": "再漫画",
+      "version": "1.3.4",
+      "repository": "LX7kM9/venera-configs",
+      "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/37d92a94bc8bb3d27f2e8f37975d03b25b8351ab/zaimanhua.js",
+      "lane": "trial",
+      "reason": "new_hosts",
+      "detail": "新增主机名：m.zaimanhua.com、www.zaimanhua.com、zaimanhua.com",
+      "newHosts": [
+        "m.zaimanhua.com",
+        "www.zaimanhua.com",
+        "zaimanhua.com"
+      ],
+      "baselineVersion": "1.0.2",
+      "reviewVersion": 3,
+      "checkedAt": "2026-12-03T11:45:52.254814+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/47095538280",
+      "profiles": {
+        "venerax": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "comic.loadInfo",
+          "category": "源配置错误",
+          "reason": "漫画不存在或已被删除"
+        },
+        "venera-next": {
+          "core": false,
+          "status": "failed",
+          "breakAt": "comic.loadInfo",
+          "category": "源配置错误",
+          "reason": "漫画不存在或已被删除"
+        }
+      },
+      "outcome": "failed"
+    },
+    "6e7f5f19c6cc1c1725647fa4ec5b3b510ac8ec4783dc02322d04a40474d29726": {
+      "key": "private_guazimanhua",
+      "name": "瓜子漫画",
+      "version": "1.0.1",
+      "repository": "Taototo/venera-comic-sources",
+      "url": "https://raw.githubusercontent.com/Taototo/venera-comic-sources/ef4ce357ac94965a5143e0a4685ddbaa7ec5a325/sources/private/guazimanhua.js",
+      "lane": "trial",
+      "reason": "ambiguous",
+      "detail": "与清单现有源重名或属于已合并的 key",
+      "newHosts": [],
+      "baselineVersion": "",
+      "reviewVersion": 3,
+      "checkedAt": "2026-12-03T11:45:52.254814+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/47095538280",
+      "profiles": {
+        "venerax": {
+          "core": true,
+          "status": "passed",
+          "breakAt": "",
+          "category": "",
+          "reason": ""
+        },
+        "venera-next": {
+          "core": true,
+          "status": "passed",
+          "breakAt": "",
+          "category": "",
+          "reason": ""
+        }
+      },
+      "outcome": "passed"
     }
   }
 }

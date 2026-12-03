@@ -1,14 +1,13 @@
 # 上游候选试跑短名单
 
-核验时间：2026-12-03T03:22:00.477040+00:00（UTC）。本轮试跑 38 个候选（每轮上限 40 个），还有 0 个等待首次试跑。
-待审构建 521 个：自动收录通道 115 个，试跑但不收录 406 个；未登记仓库的 37 个文件只列出、不下载执行（见 UPDATES.md）。
+核验时间：2026-12-03T11:45:52.254814+00:00（UTC）。本轮试跑 2 个候选（每轮上限 40 个），还有 0 个等待首次试跑。
+待审构建 520 个：自动收录通道 114 个，试跑但不收录 406 个；未登记仓库的 37 个文件只列出、不下载执行（见 UPDATES.md）。
 试跑与已审阅构建使用同一隔离容器，VeneraX 与 Venera-Next 各跑一次；「通过」指核心阅读链路通过，不代表其他能力可用。
 
 ## 已排入自动收录（下一轮开始时再次复核并写入清单）
 
 | key | 名称 | 现有版本 → 新版本 | 仓库 |
 | --- | --- | --- | --- |
-| pic12345 | 美女图库 | 首次收录 → 1.0.1 | meaninglesslyy/venera-config |
 
 ## 自动收录观察期
 
@@ -17,8 +16,8 @@
 | key | 新版本 | 旧版本 | 本轮订阅选中 | 连续选中轮数 | 起算时间 |
 | --- | --- | --- | --- | --- | --- |
 | jm | 1.9.3 | 1.9.2 | 未选中新构建（保留旧构建） | 0 |  |
-| jm | 1.9.4 | 1.9.3 | 新构建 | 1 | 2026-12-03T03:22:00.477040+00:00 |
-| mycomic | 1.2.0 | 1.1.0 | 新构建 | 4 | 2026-12-01T11:03:55.618094+00:00 |
+| jm | 1.9.4 | 1.9.3 | 未选中新构建（保留旧构建） | 0 |  |
+| mycomic | 1.2.0 | 1.1.0 | 新构建 | 5 | 2026-12-01T11:03:55.618094+00:00 |
 
 ## 试跑通过、等待人工确认
 
@@ -121,7 +120,7 @@
 | nonhentai | NonHentai | 1.4.0 | LX7kM9/venera-configs | 新 key 涉及凭据能力：account、cookie、deletecookies、getcookies、login、loginwithcookies、loginwithwebview、setcookies | 无 | 通过 | 通过 |
 | nonjm | Non禁天堂 | 1.9.6 | LX7kM9/venera-configs | 新 key 涉及凭据能力：account、authorization、cookie、deletecookies、login、password | 无 | 通过 | 通过 |
 | pixiv | Pixiv 同人图 | 1.0.1 | hgnbh/sw | 版本 1.0.1 未严格高于清单现有版本 1.9.0 | 无 | 通过 | 通过 |
-| private_guazimanhua | 瓜子漫画 | 1.0.0 | Taototo/venera-comic-sources | 与清单现有源重名或属于已合并的 key | 无 | 通过 | 通过 |
+| private_guazimanhua | 瓜子漫画 | 1.0.1 | Taototo/venera-comic-sources | 与清单现有源重名或属于已合并的 key | 无 | 通过 | 通过 |
 | rumanhua | 如漫画 | 2.4.1 | Junkrat9527/venera-sources | 与清单现有源重名或属于已合并的 key | 无 | 通过 | 通过 |
 | rumanhua | 如漫画 | 2.4.2 | LX7kM9/venera-configs | 与清单现有源重名或属于已合并的 key | 无 | 通过 | 通过 |
 | rumanhua_com | 如漫画 | 2.1.2 | Ra1nbo-w/mhy-v | 与清单现有源重名或属于已合并的 key | 无 | 通过 | 通过 |
@@ -534,7 +533,7 @@
 | zaimanhua | 再漫画 | 1.0.3 | Magentadots/venera-configs | 同 key 同版本有多个不同构建，需人工选择 | 无 | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 |
 | zaimanhua | 再漫画 | 1.2.6 | lldaydayhappy/venera-sources | 新增主机名：raw.githubusercontent.com、www.zaimanhua.com、zaimanhua.com | raw.githubusercontent.com、www.zaimanhua.com、zaimanhua.com | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 |
 | zaimanhua | 再漫画 | 1.2.6 | LX7kM9/venera-configs | 新增主机名：www.zaimanhua.com、zaimanhua.com | www.zaimanhua.com、zaimanhua.com | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 |
-| zaimanhua | 再漫画 | 1.3.3 | LX7kM9/venera-configs | 新增主机名：m.zaimanhua.com、www.zaimanhua.com、zaimanhua.com | m.zaimanhua.com、www.zaimanhua.com、zaimanhua.com | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 |
+| zaimanhua | 再漫画 | 1.3.4 | LX7kM9/venera-configs | 新增主机名：m.zaimanhua.com、www.zaimanhua.com、zaimanhua.com | m.zaimanhua.com、www.zaimanhua.com、zaimanhua.com | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 | 断在 comic.loadInfo：源配置错误：漫画不存在或已被删除 |
 | zerobyw33 | zero搬运网 | 1.0.3 | maplessovo/venera-configs | 版本 1.0.3 未严格高于清单现有版本 1.2.0 | 无 | 断在 source.load：源加载或版本不兼容：Native source is unavailable during account configuration parsing | 断在 source.load：源加载或版本不兼容：Native source is unavailable during account configuration parsing |
 | zymk | 知音漫客 | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 版本 1.0.0 未严格高于清单现有版本 1.0.0 | 无 | 断在 search.load：HTTP 错误：搜索失败: 404 | 断在 search.load：HTTP 错误：搜索失败: 404 |
 
