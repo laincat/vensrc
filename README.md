@@ -16,7 +16,8 @@
 
 ## 文档
 
-- [本轮正式路径暂存、固定 SHA、Windows 换库与回退](reports/ROUND_47063583529.md)
+- [新增两段日志、固定三件及主扩 92 项整合审核](reports/MOD_CUMULATIVE_REVIEW.md)
+- [已通过的上轮审核、阅读实测与窗口换库](reports/ROUND_47063583529.md)
 - [前次审核与设计依据](reports/MODS_FIRST.md)
 - [订阅安装、收录条件与版本规则](docs/订阅与版本规则.md)
 - [巡检入口、自动化与结果报告](docs/巡检与自动化.md)
