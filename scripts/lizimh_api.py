@@ -49,7 +49,7 @@ SIGN_PREFIX = "q2sIObYXCp2uBZgCNBlY93J3z67hK0wS"
 UA = "Dart/3.5 (dart:io)"
 # 源里写死的两个地址，留作对比基线。
 SOURCE_HOSTS = ("http://ai.xajtl.com", "http://ai.qsmm.fun")
-# 用来判断接口是否真的活着：三个公开只读端点。
+# 默认用配置和首页数据两个只读端点检查接口可用性。
 PROBE_PATHS = ("/app/api/configv2", "/app/api/home/data")
 
 _SBOX = [

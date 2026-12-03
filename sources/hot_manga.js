@@ -64,8 +64,8 @@ class HotManga extends ComicSource {
         }
     }
 
-    /// 三层校验：HTTP 状态、JSON 结构、业务码。任何一层不对都直接报出可读原因，
-    /// 避免把「接口变了」伪装成「列表为空」。
+    /// 要求 HTTP 200、可解析的 JSON 和业务码 200。成功时 results 缺失或为假值会回退到空对象，
+    /// 列表调用据此返回空数组。
     async _get(path, params = {}) {
         const query = Object.entries(params)
             .filter(([, value]) => value !== undefined && value !== null && value !== "")
@@ -95,8 +95,8 @@ class HotManga extends ComicSource {
         }
     }
 
-    /// 列表统一回包：comics + 由总数换算的 maxPage。接口不给总数时返回 null，
-    /// Venera 约定 null 表示「不限页数」。
+    /// total 转为有限非负数时按每页数量向上取整，最少一页。显式 null 转为 0，得到一页；
+    /// total 缺失时 maxPage 保持 null，表示不限页数。
     _list(results) {
         const comics = (results.list || []).filter((raw) => raw && raw.path_word && raw.name)
             .map((raw) => this._comic(raw))

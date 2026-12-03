@@ -227,7 +227,7 @@ def publish(repository, destination, tag):
         gh("release", "upload", tag, "--repo", repository, "--clobber",
            *[str(destination / name) for name in ASSETS])
     verify(repository, tag, destination)
-    # 完整回读成功后才更新 Latest；中途失败不动旧版。
+    # 按标签校验附件后切换 Latest，再核对公开下载并清理旧版。切换后的失败不会自动回滚。
     gh("release", "edit", tag, "--repo", repository, "--draft=false", "--latest",
        "--notes-file", str(destination / "release-notes.md"))
     latest = json.loads(gh("api", f"repos/{repository}/releases/latest"))
