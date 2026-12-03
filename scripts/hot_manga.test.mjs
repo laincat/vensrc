@@ -121,9 +121,9 @@ test("详情：分组章节、作者索引与标签命名空间", async () => {
         author: [{ name: "岸本斉史", path_word: "anbenqishi" }],
         theme: [{ name: "冒險", path_word: "maoxian" }],
       },
-      groups: { default: { path_word: "default", name: "默認", count: 7 } },
+      groups: { default: { path_word: "default", name: "默認", count: 2 } },
     })],
-    [/\/chapters\?/, ok({ total: 7, limit: 100, offset: 0, list: [
+    [/\/chapters\?/, ok({ total: 2, limit: 100, offset: 0, list: [
       { uuid: "09a0024c", name: "皆之书" }, { uuid: "189c0da4", name: "第二话" },
     ] })],
   ]);
@@ -188,7 +188,7 @@ test("源声明：key、版本与接口标识保持可审阅", async () => {
   const { source } = fixture([]);
   assert.equal(source.key, "hot_manga");
   assert.equal(source.name, "热辣漫画 · Vensrc MOD");
-  assert.equal(source.version, "1.0.2");
+  assert.equal(source.version, "1.0.3");
   assert.equal(source.minAppVersion, "1.6.0");
   assert.equal(source.comic.idMatch, undefined);
   assert.equal(source.account, undefined);
