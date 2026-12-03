@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-03T02:55:46.476352+00:00",
+  "checkedAt": "2026-12-03T03:22:00.477040+00:00",
   "cli": {
     "repository": "Gandum2077/venera-patrol-cli",
     "commit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
     "version": "1.0.0",
     "packageLockSha256": "7ea394a32e59776dfb39647d0434c106283ae3f275e7329b694f660b771974de",
-    "checkedAt": "2026-12-03T02:33:42.828762+00:00",
+    "checkedAt": "2026-12-03T03:02:08.028861+00:00",
     "patches": [
       {
         "file": "patches/venera-patrol-cli-maxpage-null.patch",
@@ -50,10 +50,10 @@
       }
     },
     "image": "venera-patrol:dd6ded39844e56902d3880b1fc1c201a6d1d1fda-p15078f08",
-    "nodeVersion": "v22.23.5",
-    "imageId": "sha256:9f1978923635bc54509eaed1378e062aa64ff4c334e437839879efa21b4595cc"
+    "nodeVersion": "v26.14.0",
+    "imageId": "sha256:dcb1c8d2e9f886a1bdaf7b7be4c8851a92847234ae3d00e892ea20125e580843"
   },
-  "catalogSha256": "607cbef5c97fe56bbd31d6c537220cea6128cca99e82b74ac362b0c72d6abb56",
+  "catalogSha256": "73d8fa3da2838648e87c0b1ac80ed07f2deefebdb4a5d435a4f70691b4ec929b",
   "rows": [
     {
       "id": "ba1520f9cad1d0d960d8c0d5520c5db02d874e809e1e59c7fe41f43c474c7ccf",
@@ -243,6 +243,10 @@
         {
           "stage": "image.download",
           "category": "anti_bot"
+        },
+        {
+          "stage": "thumbnail.download",
+          "category": "anti_bot"
         }
       ]
     },
@@ -363,6 +367,10 @@
           "category": "auth_required"
         },
         {
+          "stage": "categoryComics.load",
+          "category": "auth_required"
+        },
+        {
           "stage": "comic.loadInfo",
           "category": "auth_required"
         },
@@ -373,34 +381,14 @@
       ]
     },
     {
-      "id": "46ccc7b1b4951f9ebe0b0c4cd04e88cc46ce460abeadfb56e3c5e85d3290b113",
-      "key": "yemancomic",
-      "name": "野蛮漫画",
-      "repository": "hea784/venera-configs",
-      "version": "0.1.2",
+      "id": "ae5fba5713b3398d6d40b9dc3a016050078d692af10d4f99d7d786c05a4d0d40",
+      "key": "ykmh",
+      "name": "优酷漫画 (修复版)",
+      "repository": "handahao666-boop/venera_comic_source",
+      "version": "1.0.7",
       "runtimeProfile": "venerax",
       "corePassed": false,
       "failures": [
-        {
-          "stage": "search.load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[0].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[1].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "categoryComics.load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "categoryComics.ranking.load",
-          "category": "auth_required"
-        },
         {
           "stage": "comic.loadInfo",
           "category": "auth_required"
@@ -531,45 +519,6 @@
         {
           "stage": "explore[0].load",
           "category": "anti_bot"
-        }
-      ]
-    },
-    {
-      "id": "3db355237cecd70b8441ecd8c5b34e71de832300d1bfbaa9e7c9a076a87e0112",
-      "key": "cycomic",
-      "name": "次元漫画",
-      "repository": "Junkrat9527/venera-sources",
-      "version": "1.0.3",
-      "runtimeProfile": "venerax",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "search.load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[0].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[1].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "categoryComics.load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "categoryComics.ranking.load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "comic.loadInfo",
-          "category": "auth_required"
-        },
-        {
-          "stage": "comic.loadEp",
-          "category": "auth_required"
         }
       ]
     },
@@ -1044,8 +993,12 @@
       "repository": "coldnighten/venera-configs",
       "version": "1.0.1",
       "runtimeProfile": "venerax",
-      "corePassed": true,
+      "corePassed": false,
       "failures": [
+        {
+          "stage": "image.download",
+          "category": "auth_required"
+        },
         {
           "stage": "thumbnail.download",
           "category": "auth_required"
@@ -1291,21 +1244,6 @@
       ]
     },
     {
-      "id": "85a5bd2ff028d2cc769294123025c1d5d20fd90caa8ef35379788e39943242fe",
-      "key": "photo_deck_aitoda",
-      "name": "Aitoda · Nao Kanzaki",
-      "repository": "tide23333-max/venera-photo-sources",
-      "version": "0.1.3",
-      "runtimeProfile": "venerax",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "comic.loadInfo",
-          "category": "rate_limited"
-        }
-      ]
-    },
-    {
       "id": "aeac0db633a52a97a62c236adf9078897e2f23fb473dca410779a7ced8149004",
       "key": "pixiv",
       "name": "Pixiv",
@@ -1362,7 +1300,7 @@
       "corePassed": false,
       "failures": [
         {
-          "stage": "explore[2].load",
+          "stage": "explore[3].load",
           "category": "auth_required"
         },
         {
@@ -1370,7 +1308,11 @@
           "category": "auth_required"
         },
         {
-          "stage": "explore[10].load",
+          "stage": "explore[13].load",
+          "category": "auth_required"
+        },
+        {
+          "stage": "explore[14].load",
           "category": "auth_required"
         }
       ]
@@ -1550,21 +1492,6 @@
         {
           "stage": "categoryComics.load",
           "category": "anti_bot"
-        }
-      ]
-    },
-    {
-      "id": "810c02550b8d61cbfaa0b2817f5e3318debe8ebebe88911b22a0f9271151181e",
-      "key": "yyds_04_86b037",
-      "name": "◯ YYDS",
-      "repository": "KadishJoey/venera-json",
-      "version": "0.2.0",
-      "runtimeProfile": "venerax",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "search.load",
-          "category": "auth_required"
         }
       ]
     },
@@ -1756,6 +1683,10 @@
         {
           "stage": "image.download",
           "category": "anti_bot"
+        },
+        {
+          "stage": "thumbnail.download",
+          "category": "anti_bot"
         }
       ]
     },
@@ -1877,45 +1808,6 @@
         },
         {
           "stage": "categoryComics.load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "comic.loadInfo",
-          "category": "auth_required"
-        },
-        {
-          "stage": "comic.loadEp",
-          "category": "auth_required"
-        }
-      ]
-    },
-    {
-      "id": "46ccc7b1b4951f9ebe0b0c4cd04e88cc46ce460abeadfb56e3c5e85d3290b113",
-      "key": "yemancomic",
-      "name": "野蛮漫画",
-      "repository": "hea784/venera-configs",
-      "version": "0.1.2",
-      "runtimeProfile": "venera-next",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "search.load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[0].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[1].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "categoryComics.load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "categoryComics.ranking.load",
           "category": "auth_required"
         },
         {
@@ -2071,45 +1963,6 @@
       ]
     },
     {
-      "id": "3db355237cecd70b8441ecd8c5b34e71de832300d1bfbaa9e7c9a076a87e0112",
-      "key": "cycomic",
-      "name": "次元漫画",
-      "repository": "Junkrat9527/venera-sources",
-      "version": "1.0.3",
-      "runtimeProfile": "venera-next",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "search.load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[0].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[1].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "categoryComics.load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "categoryComics.ranking.load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "comic.loadInfo",
-          "category": "auth_required"
-        },
-        {
-          "stage": "comic.loadEp",
-          "category": "auth_required"
-        }
-      ]
-    },
-    {
       "id": "19fdc46bcfeb4dd0ecbe5191db865a60791a3dd1bf1c024a7a001d1b770be591",
       "key": "ex_fangliding",
       "name": "ExHentai (fangliding 镜像)",
@@ -2172,17 +2025,17 @@
       ]
     },
     {
-      "id": "d87412d3bf9dbb0d0775bcc03aab0ea216451bbbb896e611d7761f8cca396943",
-      "key": "gmanhua_59_ee9658",
-      "name": "GMANHUA",
-      "repository": "KadishJoey/venera-json",
-      "version": "0.2.0",
+      "id": "a5044dc65e35ab1a3cc0a12e84be5427529f05d84e15b21763520f22eab90492",
+      "key": "gravuregalaxy",
+      "name": "GravureGalaxy",
+      "repository": "LX7kM9/venera-configs",
+      "version": "2.0.1",
       "runtimeProfile": "venera-next",
-      "corePassed": false,
+      "corePassed": true,
       "failures": [
         {
           "stage": "search.load",
-          "category": "auth_required"
+          "category": "rate_limited"
         }
       ]
     },
@@ -2559,21 +2412,6 @@
       ]
     },
     {
-      "id": "095a6b7f72176785c3460d536977a713722ae3dbf3eddbda7e0067e6f3bdcfd7",
-      "key": "lcmhx",
-      "name": "乐成漫画",
-      "repository": "coldnighten/venera-configs",
-      "version": "1.0.1",
-      "runtimeProfile": "venera-next",
-      "corePassed": true,
-      "failures": [
-        {
-          "stage": "thumbnail.download",
-          "category": "auth_required"
-        }
-      ]
-    },
-    {
       "id": "42f5b36dbd386a063c594b230e3e90b07014165eaf0bb08cf10439856afd6c5f",
       "key": "legacy_bdido",
       "name": "1359漫画网",
@@ -2859,37 +2697,6 @@
       ]
     },
     {
-      "id": "372767ebd00430e5085a904954fc814dc5b5cc07a12a6c185630a5bd2aaafb74",
-      "key": "qimanwu",
-      "name": "奇漫屋",
-      "repository": "token1008/venera-cn-64bit",
-      "version": "1.0.0",
-      "runtimeProfile": "venera-next",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "search.load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[5].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[8].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[11].load",
-          "category": "auth_required"
-        },
-        {
-          "stage": "explore[12].load",
-          "category": "auth_required"
-        }
-      ]
-    },
-    {
       "id": "d9d3f92061a97793f33ccd780f68a63f39dcd47bfbc7d0140c71aec89debcfdf",
       "key": "source_07_49effa",
       "name": "☄️ 最次元",
@@ -3066,24 +2873,9 @@
           "category": "anti_bot"
         }
       ]
-    },
-    {
-      "id": "810c02550b8d61cbfaa0b2817f5e3318debe8ebebe88911b22a0f9271151181e",
-      "key": "yyds_04_86b037",
-      "name": "◯ YYDS",
-      "repository": "KadishJoey/venera-json",
-      "version": "0.2.0",
-      "runtimeProfile": "venera-next",
-      "corePassed": false,
-      "failures": [
-        {
-          "stage": "search.load",
-          "category": "auth_required"
-        }
-      ]
     }
   ],
-  "patrolRunUrl": "https://github.com/laincat/vensrc/actions/runs/47020658019",
+  "patrolRunUrl": "https://github.com/laincat/vensrc/actions/runs/47024427491",
   "browser": [
     {
       "key": "bakamh",
@@ -3174,5 +2966,5 @@
     }
   ],
   "browserCliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
-  "diagnosticRunUrl": "https://github.com/laincat/vensrc/actions/runs/47023700765"
+  "diagnosticRunUrl": "https://github.com/laincat/vensrc/actions/runs/47027129502"
 }
