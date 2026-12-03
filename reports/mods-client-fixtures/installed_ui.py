@@ -70,7 +70,7 @@ def seed(profile, catalogs, base):
         dump(catalogs / f'{name}.json', rows)
         libraries.append(dict(id=name, name=f'Review {name}', enabled=True, priority=i, url=f'{base}/{name}.json'))
     dump(profile / 'appdata.json', dict(settings=dict(comicSourceLibraries=libraries, comicSourceOrigins=origins,
-         comicSourceProvenance=provenance, comicSourceLibrariesMigrated=True), searchHistory=[]))
+         comicSourceProvenance=provenance, comicSourceLibrariesMigrated=True, checkUpdateOnStart=False, minimizeToTray=False), searchHistory=[]))
     dump(EVIDENCE / 'readonly-loopback-catalogs.json', entries)
 
 
@@ -165,6 +165,32 @@ def run():
         find(text, **kwargs).click_input()
         time.sleep(.6)
 
+    def switch_icon(row):
+        # VeneraX merges the icon buttons into the source row's UIA label.
+        # Match the branch icon from the real 2.3.6 window in run 47064242726.
+        # Require its two upper squares and lower-right square in this row.
+        image = window.capture_as_image().convert('L')
+        bounds = row.rectangle()
+        frame = window.rectangle()
+        glyph = [0x7f07f,0x7f07f,0x73fe3,0x73fe3,0x73763,0x7f77f,0x7f77f,0x700,
+                 0x700,0x77f,0x77f,0x763,0x7e3,0x3e3,0x7f,0x7f]
+        pixels = image.load()
+        band_left = image.width-150
+        band_top = max(0,bounds.top-frame.top)
+        lines = [int(''.join('1' if pixels[x,y]<175 else '0' for x in range(band_left,image.width)),2)
+                 for y in range(band_top,min(image.height,bounds.bottom-frame.top))]
+        matches = []
+        for y in range(len(lines)-len(glyph)+1):
+            for x in range(100):
+                shift = 150-x-19
+                distance = sum((mask ^ ((line >> shift) & 0x7ffff)).bit_count() for mask,line in zip(glyph,lines[y:]))
+                if distance<32:
+                    matches.append((distance,band_left+x+9,band_top+y+8))
+        if not matches:
+            raise RuntimeError(f'Cannot identify switch icon in {row.window_text()}')
+        _,x,y = min(matches)
+        window.click_input(coords=(x,y))
+
     def sources_page():
         # The home dashboard's Comic Source section can be below the fold.
         for _ in range(8):
@@ -189,12 +215,15 @@ def run():
                 row = find(title)
                 capture(f'{phase}-{key}-before')
                 checkpoint(profile,f'{phase}-{key}-before',states)
-                click('Update from another library',near=row.rectangle().mid_point().y)
+                switch_icon(row)
                 target = 'MOD' if phase=='new' else channel
                 find('Review '+target)
                 capture(f'{phase}-{key}-picker')
                 click('Review '+target)
                 find('Switch source library')
+                confirmation = '\n'.join(e.window_text() for e in window.descendants())
+                if title not in confirmation or 'clears its login and local data' not in confirmation:
+                    raise RuntimeError('Unexpected source switch confirmation')
                 capture(f'{phase}-{key}-confirm')
                 click('Confirm')
                 find(name+' · Vensrc MOD' if phase=='new' else name,timeout=45)
