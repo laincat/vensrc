@@ -1,11 +1,11 @@
 {
-  "checkedAt": "2026-12-03T03:22:00.477040+00:00",
+  "checkedAt": "2026-12-03T08:21:38.483554+00:00",
   "cli": {
     "repository": "Gandum2077/venera-patrol-cli",
     "commit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
     "version": "1.0.0",
     "packageLockSha256": "7ea394a32e59776dfb39647d0434c106283ae3f275e7329b694f660b771974de",
-    "checkedAt": "2026-12-03T03:02:08.028861+00:00",
+    "checkedAt": "2026-12-03T08:06:43.983963+00:00",
     "patches": [
       {
         "file": "patches/venera-patrol-cli-maxpage-null.patch",
@@ -15,10 +15,10 @@
       }
     ],
     "adapterSha256": {
-      "scripts/client_bridge.mjs": "ec822f73af3def047ae82031ce89deb80930619cf966bfc0b280b2e8c011e5e5",
+      "scripts/client_bridge.mjs": "839015653dfd5c9073443782758a4e3b72b8426dfbf931efa9d654025d49e3e1",
       "scripts/prepare_client.py": "3db728792aee5f4cc617f09750fa7b42cb1eb39e0aa9fb625674bd940b3b5a5b",
       "scripts/patrol-worker.c": "a86a0d7bf0b199e94c52c46de47841eb6db2e71ab1d7dd376eead845dae5a75f",
-      "monitor/clients.json": "164c9467adfa2dbe8d6080fffe935a95f28faa293e1a087fb6032a27ab8d9e41"
+      "monitor/clients.json": "2919f1853afa8f4e44922224c07587e8a38d2c50c2f6f4eb092400971e0b08d4"
     },
     "clientProfiles": {
       "venerax": {
@@ -33,32 +33,20 @@
           "lib/network/cloudflare.dart": "7823ac8a2d7d063ffc0edf7fbfc7ee38ec3b5eea821b3f7a90a9e1d983c9aa40"
         },
         "scope": "全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟"
-      },
-      "venera-next": {
-        "repository": "CyrilPeng/Venera-Next",
-        "commit": "47f7416cecc2dbbc97c7618f8dd53aa92f587601",
-        "version": "1.18.0",
-        "files": {
-          "assets/init.js": "5854a85bc3822819c2742529906ab3b56bd233323034e6d3e7dc062d8e992a35",
-          "pubspec.yaml": "50a246f003c2e099efe441564bf90060647a254068aec527a34cc084ced7ff66",
-          "lib/foundation/js_engine.dart": "74613ef66731313b1632dc3e1bddb2997bc040b6a4b26c398744c9d018c569fb",
-          "lib/features/comic_source/parser.dart": "77cb151a2cab6718c743f8acd38fd396007ae79c18132f90cc6ed769e881587d",
-          "lib/network/cloudflare.dart": "e31bd2242afc77fa7241125624bf0c590207817292ff545636b72f6bf30b78e4"
-        },
-        "scope": "全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟"
       }
     },
     "image": "venera-patrol:dd6ded39844e56902d3880b1fc1c201a6d1d1fda-p15078f08",
     "nodeVersion": "v26.14.0",
-    "imageId": "sha256:dcb1c8d2e9f886a1bdaf7b7be4c8851a92847234ae3d00e892ea20125e580843"
+    "imageId": "sha256:7058806445e49369d20978014fa6b5de2d64c64335b2a3d2141f6a76c8bb7085"
   },
-  "catalogSha256": "73d8fa3da2838648e87c0b1ac80ed07f2deefebdb4a5d435a4f70691b4ec929b",
+  "catalogSha256": "1c81cdb62e940baf2f09e1eaa66774cabbc1218713441be2b752911dbcb8c106",
   "builds": 244,
-  "main": 23,
-  "extended": 75,
-  "runUrl": "https://github.com/laincat/vensrc/actions/runs/47024427491",
-  "clientExecutions": 488,
-  "officialExclusionsSha256": "c5f102894f3da65825a5e2083973242e0ff96472e5f221d0bf3b56a7f6fc12ac",
+  "main": 27,
+  "extended": 65,
+  "mods": 2,
+  "runUrl": "https://github.com/laincat/vensrc/actions/runs/47063583529",
+  "clientExecutions": 244,
+  "officialExclusionsSha256": "b082439e0197c384e6d352f45b10e19d989177af160f7d995faba8b84c2da1bc",
   "officialBaselineKeys": 33,
   "officialExcludedBuilds": 6,
   "officialOverrides": 13

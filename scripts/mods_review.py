@@ -18,6 +18,11 @@ def base_file(root, path):
 
 
 def build(root):
+    frozen = 'c6dd46190b55ee42fdad414be1a95a786662962a'
+    catalog = 'monitor/catalog.json'
+    frozen_catalog = subprocess.check_output(['git', 'show', frozen + ':' + catalog], cwd=root)
+    if (root / catalog).read_bytes() != frozen_catalog:
+        raise ValueError('此历史回放只适用于原候选目录，当前目录请走正式巡检与暂存。')
     sources = audit.validate_catalog(audit.load(root / 'monitor/catalog.json'))['sources']
     by_id = {item['id']: item for item in sources}
     maintained = {item['key']: item for item in sources if audit.maintained_mod(item)}

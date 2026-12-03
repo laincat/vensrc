@@ -12,10 +12,11 @@
 | 扩展订阅 | [extended.json](https://github.com/laincat/vensrc/releases/latest/download/extended.json) |
 | MOD 订阅 | [mods.json](https://github.com/laincat/vensrc/releases/latest/download/mods.json) |
 
-主订阅收录满足阅读门槛且有热度证据的原版，扩展收录其余可读原版。本仓自改、合并或独立维护的版本优先进入 MOD。阅读、登录与迁移的实测边界见[VeneraX 验收记录](reports/VENERAX_ACCEPTANCE.md)。
+主订阅收录满足阅读门槛且有热度证据的原版，扩展收录其余可读原版。本仓自改、合并或独立维护的版本优先进入 MOD。两源新版本的实测结果见[当轮审核记录](reports/ROUND_47063583529.md)。
 
 ## 文档
 
-- [首版三索引候选、迁移差异与回退](reports/MODS_FIRST.md)
+- [本轮正式路径暂存、固定 SHA、Windows 换库与回退](reports/ROUND_47063583529.md)
+- [前次审核与设计依据](reports/MODS_FIRST.md)
 - [订阅安装、收录条件与版本规则](docs/订阅与版本规则.md)
 - [巡检入口、自动化与结果报告](docs/巡检与自动化.md)
