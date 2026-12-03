@@ -4,6 +4,7 @@ import hashlib
 import http.server
 import json
 import os
+from contextlib import closing
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -46,7 +47,7 @@ def seed(profile, catalogs, base):
     scripts.mkdir(parents=True)
     entries = {name: [] for name in ('index', 'extended', 'MOD')}
     origins, provenance = {}, {}
-    with sqlite3.connect(profile / 'history.db') as history, sqlite3.connect(profile / 'local_favorite.db') as shelf:
+    with closing(sqlite3.connect(profile / 'history.db')) as history, closing(sqlite3.connect(profile / 'local_favorite.db')) as shelf, history, shelf:
         history.execute('CREATE TABLE history (id TEXT,title TEXT,subtitle TEXT,cover TEXT,time INT,type INT,ep INT,page INT,readEpisode TEXT,max_page INT,chapter_group INT,hidden INT,PRIMARY KEY(id,type))')
         shelf.execute('CREATE TABLE Shelf (id TEXT,name TEXT,author TEXT,type INT,tags TEXT,cover_path TEXT,time TEXT,display_order INT,translated_tags TEXT,authors TEXT,comic_status TEXT,update_time_meta TEXT,extra_meta TEXT,PRIMARY KEY(id,type))')
         for key, (name, old, new, pin, old_hash, new_hash, channel, book, kind) in SOURCES.items():
@@ -83,9 +84,9 @@ def checkpoint(profile, label, states):
         path = scripts / f'{key}.data'
         data = json.loads(path.read_text(encoding='utf8')) if path.exists() else {}
         origin = config['comicSourceProvenance'][key]
-        with sqlite3.connect((profile / 'history.db').as_uri()+'?mode=ro', uri=True) as db:
+        with closing(sqlite3.connect((profile / 'history.db').as_uri()+'?mode=ro', uri=True)) as db:
             reading = db.execute('SELECT ep,page FROM history WHERE id=? AND type=?',(book,kind)).fetchall()
-        with sqlite3.connect((profile / 'local_favorite.db').as_uri()+'?mode=ro', uri=True) as db:
+        with closing(sqlite3.connect((profile / 'local_favorite.db').as_uri()+'?mode=ro', uri=True)) as db:
             saved = db.execute('SELECT name FROM Shelf WHERE id=? AND type=?',(book,kind)).fetchall()
         expected_lib = 'MOD' if state == 'new' else channel
         marker = data.get('reviewMarker') == MARK
@@ -133,8 +134,9 @@ def run():
         deadline = time.monotonic()+50
         while proc.is_running() and time.monotonic()<deadline:
             windows = desktop.windows(process=proc.pid, visible_only=True)
-            if windows:
-                window = max(windows, key=lambda w: w.rectangle().area())
+            windows = [w for w in windows if w.window_text() == 'VeneraX']
+            if len(windows) == 1:
+                window = windows[0]
                 window.maximize()
                 return window
             time.sleep(.5)
