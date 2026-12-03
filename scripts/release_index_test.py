@@ -18,7 +18,7 @@ def fixture(root, repository="example/source", official_version=None):
         "repository": repository,
         "version": "1.0.0", "fileName": "fixture.js", "minAppVersion": "1.0.0",
         "sample": {"comicId": "1", "epId": "2", "keyword": "测试"},
-        "runtimeProfile": "venerax", "verifyProfiles": ["venera-next"],
+        "runtimeProfile": "venerax", "verifyProfiles": [],
     }
     catalog = {"schemaVersion": 1, "priorityRepositories": [], "sources": [item]}
     audit.save(root / "monitor/catalog.json", catalog)
@@ -31,7 +31,7 @@ def fixture(root, repository="example/source", official_version=None):
         exclusions["versions"][item["key"]] = official_version
     audit.save(root / "monitor/official-keys.json", exclusions)
     audit.save(root / "data/official-exclusions.json", exclusions)
-    profiles = audit.load(audit.ROOT / "monitor/clients.json")["profiles"]
+    profiles = {"venerax": audit.load(audit.ROOT / "monitor/clients.json")["profiles"]["venerax"]}
     cli = {
         "commit": "c" * 40, "clientProfiles": profiles,
         "adapterSha256": {name: audit.sha((audit.ROOT / name).read_bytes()) for name in (
@@ -77,7 +77,7 @@ def fixture(root, repository="example/source", official_version=None):
             "accountPlanSha256": audit.sha((root / "monitor/accounts.json").read_bytes()),
         },
         "access-results.json": {
-            "patrolRunUrl": run, "diagnosticRunUrl": run + "2", "cli": cli,
+            "patrolRunUrl": run, "diagnosticRunUrl": run + "2", "cli": cli, "rows": [],
             "catalogSha256": state["catalogSha256"],
         },
     }
@@ -110,8 +110,7 @@ class ReleaseIndexTests(unittest.TestCase):
                     "schemaVersion": 1, "catalogSha256": state["catalogSha256"],
                     "checkedAt": state["checkedAt"], "cli": cli,
                     "officialExclusions": data["official-exclusions.json"],
-                    "records": [r for r in records if r["runtimeProfile"] == "venerax"],
-                    "clientRecords": [r for r in records if r["runtimeProfile"] == "venera-next"],
+                    "records": records,
                 }
                 # Exercise the actual patrol producer and release consumer together.
                 with patch.object(audit, "ROOT", root), \
@@ -130,6 +129,27 @@ class ReleaseIndexTests(unittest.TestCase):
                 notes = (destination / "release-notes.md").read_text(encoding="utf-8")
                 self.assertIn("同一 key 没有社区构建", notes)
                 self.assertIn("**0** 个严格高于官方版本", notes)
+
+    def test_release_accepts_one_account_record_and_rejects_duplicates(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = fixture(root)
+            record = release.accounts.sanitized(data["client-results.json"]["records"][0])
+            site = {"site": "fixture", "key": "fixture", "buildId": record["id"],
+                    "secret": "PATROL_AUTH_FIXTURE", "loginReviewed": True}
+            plan = root / "monitor/accounts.json"
+            audit.save(plan, {"schemaVersion": 1, "sites": [site]})
+            account = data["account-results.json"]
+            account["accountPlanSha256"] = audit.sha(plan.read_bytes())
+            evidence = {"site": site["site"], "key": site["key"], "records": [record]}
+            account["sites"] = [evidence]
+            target = root / "data/account-results.json"
+            audit.save(target, account)
+            release.validate(root)
+            evidence["records"].append(record)
+            audit.save(target, account)
+            with self.assertRaises(AssertionError):
+                release.validate(root)
 
     def test_official_fallback_is_rejected_when_any_community_build_exists(self):
         for version, status in (("0.9.0", "failed"), ("1.0.0", "passed"), ("1.1.0", "failed")):

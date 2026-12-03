@@ -1,6 +1,6 @@
 # Vensrc
 
-为 VeneraX 与 Venera-Next 整理、巡检社区漫画源。主订阅按 VeneraX 结果收录，Venera-Next 使用相同样本独立对照。
+为 VeneraX 整理、巡检社区漫画源。正式收录、候选晋级与发布均以 VeneraX 的固定样本证据为准。
 
 ## 订阅
 
@@ -12,10 +12,10 @@
 | 扩展订阅 | [extended.json](https://github.com/laincat/vensrc/releases/latest/download/extended.json) |
 | MOD 订阅 | [mods.json](https://github.com/laincat/vensrc/releases/latest/download/mods.json) |
 
-主订阅收录满足阅读门槛且有热度证据的原版，扩展收录其余可读原版。本仓自改、合并或独立维护的版本优先进入 MOD。各端和各项能力的实测状态见[双端报告](reports/CLIENT_RESULTS.md)。
+主订阅收录满足阅读门槛且有热度证据的原版，扩展收录其余可读原版。本仓自改、合并或独立维护的版本优先进入 MOD。阅读、登录与迁移的实测边界见[VeneraX 验收记录](reports/VENERAX_ACCEPTANCE.md)。
 
 ## 文档
 
 - [首版三索引候选、迁移差异与回退](reports/MODS_FIRST.md)
 - [订阅安装、收录条件与版本规则](docs/订阅与版本规则.md)
-- [每日巡检、自动化与结果报告](docs/巡检与自动化.md)
+- [巡检入口、自动化与结果报告](docs/巡检与自动化.md)

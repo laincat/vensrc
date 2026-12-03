@@ -9,7 +9,9 @@ const { default: runtime } = await import("venera-runtime");
 const { runtimeImages } = await import("venera-runtime/platform");
 const { installClientProfile } = await import("./client_bridge.mjs");
 
-for (const [name, version] of [["venerax", "2.3.6"], ["venera-next", "1.18.0"]]) {
+{
+  const name = "venerax";
+  const version = "2.3.6";
   test(`${name}: 绅士漫画导入顺序及真实 bootstrap 的字节正文转换`, async () => {
     process.env.VENERA_CLIENT_PROFILE = name;
     const globals = runtime.createVeneraRuntime();
@@ -201,20 +203,14 @@ for (const [name, version] of [["venerax", "2.3.6"], ["venera-next", "1.18.0"]])
     }`;
     const source = runtime.loadVeneraConfigBySourceCode(sourceCode, globals, false);
     globals.__clientSourceLoaded?.(source);
-    assert.equal(source.isAppVersionAfter("1.16.0"), name === "venerax");
-    if (name === "venerax") assert.equal(source.isAppVersionAfter("99.0.0"), false);
+    assert.equal(source.isAppVersionAfter("1.16.0"), true);
+    assert.equal(source.isAppVersionAfter("99.0.0"), false);
     const numericKey = runtime.loadVeneraConfigBySourceCode(
       sourceCode.replace('key="fixture"', 'key="18fixture"'), globals, false);
-    assert.throws(() => globals.__clientSourceLoaded(numericKey),
-      name === "venera-next" ? /key 18fixture is invalid/ : SyntaxError);
+    assert.throws(() => globals.__clientSourceLoaded(numericKey), SyntaxError);
     assert.equal(source.loadSetting("dailyCheckInTask"), false);
     source.saveData("fixture", "value");
     assert.equal(source.loadData("fixture"), "value");
-    if (name === "venera-next") {
-      globals.ComicSource.sources.fixture = new globals.ComicSource();
-      assert.throws(() => source.loadData("fixture"), /replaced/);
-      globals.ComicSource.sources.fixture = source;
-    }
     assert.throws(() => runtime.loadVeneraConfigBySourceCode(
       sourceCode.replace('minAppVersion="1.16.0"', 'minAppVersion="99.0.0"'),
       globals, false), /minAppVersion 99.0.0/);

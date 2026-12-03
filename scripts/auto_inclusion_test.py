@@ -12,9 +12,8 @@ import cloud_audit as audit
 
 CORE = ("source.load", "search.load", "comic.loadInfo", "comic.loadEp", "image.download", "image.decode")
 STAGES = [{"path": path, "status": "passed"} for path in CORE]
-PROFILES = {name: {"repository": f"client/{name}", "commit": letter * 40, "version": "1.0.0",
-                   "scope": "fixture", "files": {"assets/init.js": letter * 64}}
-            for name, letter in (("venerax", "1"), ("venera-next", "2"))}
+PROFILES = {"venerax": {"repository": "client/venerax", "commit": "1" * 40, "version": "1.0.0",
+                        "scope": "fixture", "files": {"assets/init.js": "1" * 64}}}
 SAMPLE = {"keyword": "漫画", "comicId": "1", "epId": "2"}
 CHECKED = "2026-11-22T00:00:00+00:00"
 
@@ -48,7 +47,7 @@ def record(candidate, profile, ok=True, **changes):
 
 
 class Workspace:
-    """临时仓库根目录：一份清单里的旧构建，加上两端客户端身份。"""
+    """临时仓库根目录：一份清单里的旧构建，加上VeneraX 客户端身份。"""
 
     def __init__(self, case):
         directory = tempfile.TemporaryDirectory()
@@ -57,7 +56,7 @@ class Workspace:
         self.files = {}
         self.old_bytes = source("1.0.0")
         self.old = self.serve(build(self.old_bytes, sample=SAMPLE, officialKey=False, settings={},
-                                    runtimeProfile="venerax", verifyProfiles=["venera-next"]), self.old_bytes)
+                                    runtimeProfile="venerax", verifyProfiles=[]), self.old_bytes)
         baseline = audit.official_policy()
         audit.save(self.root / "monitor/official-keys.json", baseline)
         audit.save(self.root / "monitor/upstreams.json", {
@@ -268,7 +267,8 @@ class LaneTests(unittest.TestCase):
         self.assertEqual(len(audit.select_trials(many, {}, now)), audit.TRIAL_LIMIT)
         recent = (now - timedelta(days=1)).isoformat()
         old = (now - timedelta(days=4)).isoformat()
-        results = {ids[3]: {"checkedAt": recent}, ids[5]: {"checkedAt": old}, ids[1]: {"checkedAt": old}}
+        results = {build_id: {"checkedAt": stamp, "reviewVersion": audit.REVIEW_VERSION}
+                   for build_id, stamp in ((ids[3], recent), (ids[5], old), (ids[1], old))}
         # 试过的要等重试期：自动通道 3 天，仅试跑通道 14 天；没试过的排在重试之前。
         self.assertEqual(audit.select_trials(updates, results, now), [ids[5], ids[2], ids[0]])
 
@@ -328,7 +328,7 @@ class DiscoveryTests(unittest.TestCase):
         # 没有新提交的仓库沿用上一轮的判断，不再读文件列表；试过且未到重试期的候选不重复安排。
         audit.save(space.root / "data/pending-updates.json", result)
         audit.save(space.root / "data/candidate-results.json", {"results": {
-            auto["id"]: {"checkedAt": datetime.now(timezone.utc).isoformat()}}})
+            auto["id"]: {"reviewVersion": audit.REVIEW_VERSION, "checkedAt": datetime.now(timezone.utc).isoformat()}}})
         urls.clear()
         del trees["noise/app"], trees["real/sources"]
         result = discover()
@@ -361,7 +361,8 @@ class TrialTests(unittest.TestCase):
         if command[:2] == ["docker", "kill"]:
             return SimpleNamespace(returncode=0)
         name = command[command.index("--config") + 1].split("/")[-1].split(".")[0]
-        if "VENERA_CLIENT_PROFILE=venera-next" in command and getattr(self, "break_next", False):
+        self.assertIn("VENERA_CLIENT_PROFILE=venerax", command)
+        if getattr(self, "break_docker", False):
             raise OSError("docker 不可用")
         mount = next(part for part in command if part.endswith(",target=/work"))
         output = Path(mount.split("source=", 1)[1].split(",target=", 1)[0])
@@ -400,12 +401,12 @@ class TrialTests(unittest.TestCase):
             self.assertIn(f"type=bind,source={self.sources},target=/sources,readonly", command)
             self.assertFalse(any("TOKEN" in part or "docker.sock" in part for part in command))
             # 除了容器名和配置文件，隔离参数与已审阅构建完全相同。
-            name = command[command.index("--name") + 1]
-            profile = next(part for part in command if part.startswith("VENERA_CLIENT_PROFILE="))
+            self.assertIn("--name", command)
+            self.assertIn("VENERA_CLIENT_PROFILE=venerax", command)
             self.assertIn("PATROL_WORKER=/usr/local/bin/patrol-worker", command)
             self.assertIn("PATROL_WORKER=/usr/local/bin/patrol-worker", reviewed)
         mounts = [next(part for part in cmd if part.endswith(",target=/work")) for cmd in self.commands]
-        self.assertEqual(len(set(mounts)), 4)
+        self.assertEqual(len(set(mounts)), 2)
 
     def test_candidate_failures_stay_with_the_candidate_and_never_raise(self):
         good = {**self.space.candidate(), "trial": True}
@@ -413,16 +414,15 @@ class TrialTests(unittest.TestCase):
         self.space.files[tampered["url"]] = b"changed after discovery"
         unpinned = {**self.space.candidate("1.0.3"), "trial": True,
                     "url": "https://raw.githubusercontent.com/community/source/main/fixture.js"}
-        self.break_next = True
+        self.break_docker = True
         records = self.trial([good, tampered, unpinned])
         by_id = {}
         for item in records:
             by_id.setdefault(item["id"], {})[item["runtimeProfile"]] = item
-        self.assertIn("source", by_id[good["id"]]["venerax"])
-        self.assertIn("docker 不可用", by_id[good["id"]]["venera-next"]["error"])
+        self.assertIn("docker 不可用", by_id[good["id"]]["venerax"]["error"])
         self.assertIn("SHA-256", by_id[tampered["id"]]["venerax"]["error"])
-        self.assertIn("固定提交", by_id[unpinned["id"]]["venera-next"]["error"])
-        self.assertEqual(len(self.commands), 2)
+        self.assertIn("固定提交", by_id[unpinned["id"]]["venerax"]["error"])
+        self.assertEqual(len(self.commands), 1)
 
     def test_exhausted_time_budget_leaves_candidates_for_the_next_round(self):
         self.assertEqual(self.trial([{**self.space.candidate(), "trial": True}], budget=0), [])
@@ -449,9 +449,7 @@ class InclusionTests(unittest.TestCase):
         for result in payload["candidateRecords"]:
             result["inputs"] = entry["sample"]
         self.assertEqual(before, plan.read_bytes())
-        old_pair = [record(self.space.old, profile) for profile in audit.TRIAL_PROFILES]
-        formal = self.space.payload(records=[old_pair[0], payload["candidateRecords"][0]])
-        formal["clientRecords"] = [old_pair[1], payload["candidateRecords"][1]]
+        formal = self.space.payload(records=[record(self.space.old, "venerax"), payload["candidateRecords"][0]])
         audit.publish(formal, self.space.root)
         self.assertEqual([row["key"] for row in audit.load(self.space.root / "subscriptions/extended.json")], ["new_reader"])
 
@@ -463,7 +461,7 @@ class InclusionTests(unittest.TestCase):
                              ("trialRun", "earlier-run")):
             with self.subTest(field=field, value=value):
                 payload = self.space.payload([self.candidate])
-                payload["candidateRecords"][1][field] = value
+                payload["candidateRecords"][0][field] = value
                 state, results = self.space.publish(payload, [self.candidate])
                 self.assertEqual(state["pending"], [])
                 self.assertEqual(results[self.candidate["id"]]["outcome"], "rejected")
@@ -477,7 +475,7 @@ class InclusionTests(unittest.TestCase):
             self.assertFalse(state["pending"])
             audit.request.assert_not_called()
 
-    def test_new_key_with_duplicate_site_or_different_reading_samples_is_held(self):
+    def test_new_key_with_duplicate_site_or_missing_reading_sample_is_held(self):
         data = source("1.0.0", key="new_reader")
         candidate = self.space.serve(build(data, commit="f"), data)
         for conflict in ("site", "sample", "account"):
@@ -488,9 +486,9 @@ class InclusionTests(unittest.TestCase):
                 if conflict == "site":
                     payload["records"] = [record(self.space.old, "venerax")]
                 elif conflict == "sample":
-                    payload["candidateRecords"][1]["readSample"] = {"comicId": "other"}
+                    payload["candidateRecords"][0]["readSample"] = {}
                 else:
-                    payload["candidateRecords"][1]["accountCapabilities"] = ["account.login"]
+                    payload["candidateRecords"][0]["accountCapabilities"] = ["account.login"]
                 state, results = self.space.publish(payload, [candidate])
                 self.assertEqual(state["pending"], [])
                 self.assertEqual(results[candidate["id"]]["outcome"], "rejected")
@@ -514,26 +512,32 @@ class InclusionTests(unittest.TestCase):
         report = (self.space.root / "reports/CANDIDATES.md").read_text(encoding="utf-8")
         self.assertIn("1.0.0 → 1.0.1", report)
 
-    def test_publish_rejects_evidence_that_does_not_match_pinned_bytes_or_both_clients(self):
+    def test_legacy_pending_requires_fresh_trial(self):
+        state, results = self.queue()
+        del state["policy"]["trialProfiles"]
+        audit.save(self.space.root / "data/auto-inclusion.json", state)
+        self.assertEqual(self.space.promote()["added"], [])
+        results[self.candidate["id"]]["reviewVersion"] = 3
+        candidate = {**self.candidate, "lane": "auto"}
+        self.assertEqual(audit.select_trials([candidate], results, datetime.fromisoformat(CHECKED)), [candidate["id"]])
+        self.queue()
+        self.assertEqual(self.space.promote()["added"][0]["id"], candidate["id"])
+
+    def test_publish_rejects_evidence_that_does_not_match_pinned_bytes_or_venerax_identity(self):
         candidate = self.candidate
         wrong_hash = self.space.payload([candidate])
         wrong_hash["candidateRecords"][0]["source"]["sourceSha256"] = "0" * 64
         wrong_version = self.space.payload([candidate])
-        wrong_version["candidateRecords"][1]["source"]["version"] = "9.9.9"
+        wrong_version["candidateRecords"][0]["source"]["version"] = "9.9.9"
         wrong_sample = self.space.payload([candidate])
         wrong_sample["candidateRecords"][0]["inputs"] = {"keyword": "别的"}
         wrong_client = self.space.payload([candidate])
         wrong_client["candidateRecords"][0]["source"]["stages"][0]["output"]["value"] = json.dumps(
             {"name": "venerax", "repository": "forged/client", "commit": "0" * 40, "version": "1",
              "scope": "x", "bootstrapSha256": "0" * 64})
-        one_sided = self.space.payload([candidate])
-        del one_sided["candidateRecords"][1]
         for name, payload, outcome in (
             ("执行哈希不符", wrong_hash, "rejected"), ("实际加载版本不符", wrong_version, "rejected"),
             ("样本被换", wrong_sample, "rejected"), ("客户端身份不符", wrong_client, "rejected"),
-            ("缺一端记录", one_sided, "error"),
-            ("Venera-Next 未通过", self.space.payload(
-                [candidate], failing={(candidate["id"], "venera-next")}), "failed"),
             ("VeneraX 未通过", self.space.payload(
                 [candidate], failing={(candidate["id"], "venerax")}), "failed"),
         ):
@@ -582,7 +586,7 @@ class InclusionTests(unittest.TestCase):
         self.assertEqual([entry["id"] for entry in summary["added"]], [self.candidate["id"]])
         self.assertEqual((new["id"], new["version"], new["url"], new["sample"], new["repository"]),
                          (self.candidate["id"], "1.0.1", self.candidate["url"], SAMPLE, "community/source"))
-        self.assertEqual((new["runtimeProfile"], new["verifyProfiles"]), ("venerax", ["venera-next"]))
+        self.assertEqual((new["runtimeProfile"], new["verifyProfiles"]), ("venerax", []))
         self.assertEqual({name: new["autoIncluded"][name] for name in ("replaces", "replacesVersion", "cliCommit")},
                          {"replaces": old["id"], "replacesVersion": "1.0.0", "cliCommit": "c" * 40})
         self.assertEqual(old["rollbackFor"], new["id"])
@@ -606,7 +610,7 @@ class InclusionTests(unittest.TestCase):
             audit.save(state_path, state)
 
         cases = {
-            "队列里的记录被改成失败": lambda entry: entry["records"]["venera-next"]["source"]["stages"].pop(),
+            "队列里的记录被改成失败": lambda entry: entry["records"]["venerax"]["source"]["stages"].pop(),
             "队列里的哈希被换": lambda entry: entry["candidate"].update(id="0" * 64, sha256="0" * 64),
             "地址不再固定": lambda entry: entry["candidate"].update(
                 url="https://raw.githubusercontent.com/community/source/main/fixture.js"),
@@ -635,7 +639,7 @@ class ModPromotionTests(unittest.TestCase):
         self.body = 'url = "https://www.example.com/list"\n    parse(doc) { return doc.querySelector(".title") }'
         data = source("1.0.0", self.body)
         self.old = self.space.serve(build(data, repository=audit.SELF_MAINTAINED,
-                                         sample=SAMPLE), data)
+                                         runtimeProfile="venerax", verifyProfiles=[], sample=SAMPLE), data)
         self.space.catalog([self.space.old, self.old])
 
     def candidate(self, body=None, key="fixture", file="fixture.js"):
@@ -686,11 +690,11 @@ class ModPromotionTests(unittest.TestCase):
         self.assertEqual(self.space.gate(candidate)["lane"], "trial")
         self.assertFalse(self.space.publish(self.payload(candidate), [candidate])[0]["pending"])
 
-    def test_only_reviewed_path_and_two_full_verified_passes_promote(self):
+    def test_only_reviewed_path_and_a_full_verified_pass_promote(self):
         candidate = self.candidate(self.body.replace(".title", ".heading"))
         self.assertEqual(self.space.gate(candidate)["baseline"]["id"], self.old["id"])
         for change in (lambda p: p["records"].pop(),
-                       lambda p: p["candidateRecords"][1]["source"].update(status="partial"),
+                       lambda p: p["candidateRecords"][0]["source"].update(status="partial"),
                        lambda p: p["candidateRecords"][0].update(accountCapabilities=["account.login"]),
                        lambda p: p["candidateRecords"][0].update(networkHosts=["m.example.com"])):
             payload = self.payload(candidate)
@@ -716,18 +720,28 @@ class RollbackTests(unittest.TestCase):
         """跑一轮真实的 publish：订阅选择、稳定计数都走正式代码。"""
         self.moment += timedelta(hours=hours)
         catalog = self.space.catalog()
-        records, clients = [], []
+        records = []
         for item in catalog["sources"]:
             ok = new_ok if item["id"] == self.new["id"] else old_ok
-            for profile in audit.TRIAL_PROFILES:
-                (records if profile == "venerax" else clients).append(record(item, profile, ok))
-        payload = {**self.space.payload(records=records), "clientRecords": clients,
+            records.append(record(item, "venerax", ok))
+        payload = {**self.space.payload(records=records),
                    "checkedAt": self.moment.isoformat()}
         with contextlib.redirect_stdout(io.StringIO()):
             audit.publish(payload, self.space.root)
             audit.publish_candidates(payload, {"updates": []}, self.space.root)
         index = audit.load(self.space.root / "subscriptions/index.json")
         return index, audit.load(self.space.root / "data/auto-inclusion.json")["builds"].get(self.new["id"])
+
+    def test_legacy_observation_requires_fresh_selection_before_retirement(self):
+        path = self.space.root / "data/auto-inclusion.json"
+        state = audit.load(path)
+        del state["policy"]["trialProfiles"]
+        state["builds"][self.new["id"]].update(stable=True, passes=audit.STABLE_PASSES)
+        audit.save(path, state)
+        self.assertEqual(self.space.promote()["retired"], [])
+        _, observed = self.round()
+        self.assertEqual(observed["passes"], 1)
+        self.assertFalse(observed["stable"])
 
     def test_subscription_falls_back_to_the_old_build_while_the_new_one_fails(self):
         index, build = self.round()

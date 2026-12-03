@@ -38,5 +38,5 @@ jobs:
           node --check sources/hot_manga.js
           node --test scripts/wnacg.test.mjs
           node --test scripts/hot_manga.test.mjs
-      - name: 用最新 CLI 构建并测试两个真实客户端接口
+      - name: 用最新 CLI 构建并测试 VeneraX 客户端接口
         run: python3 scripts/cloud_audit.py setup-cli --work "$RUNNER_TEMP/ci-cli"

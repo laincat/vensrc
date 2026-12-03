@@ -25,7 +25,11 @@ def collect(payload):
     assert payload["catalogSha256"] == audit.sha((ROOT / "monitor/catalog.json").read_bytes())
     items = {i["id"]: i for i in catalog["sources"]}
     rows = []
-    for record in payload["records"] + payload.get("clientRecords", []):
+    assert not payload.get("clientRecords"), "诊断只接受 VeneraX 主巡检记录"
+    seen = set()
+    for record in payload["records"]:
+        assert record["runtimeProfile"] == "venerax" and record["id"] not in seen
+        seen.add(record["id"])
         item = items[record["id"]]
         failures = [s for s in record["source"]["stages"] if s["status"] == "failed" and
                     s.get("category") in ("anti_bot", "rate_limited", "region_restricted", "auth_required")]
@@ -45,7 +49,13 @@ def collect(payload):
     }
 
 
+def validate_rows(rows):
+    assert all(row["runtimeProfile"] == "venerax" for row in rows)
+    assert len({row["id"] for row in rows}) == len(rows)
+
+
 def publish(payload, destination, browser=None):
+    validate_rows(payload["rows"])
     (destination / "reports").mkdir(parents=True, exist_ok=True)
     browser = browser or {"schemaVersion": 1, "results": []}
     assert browser["schemaVersion"] == 1

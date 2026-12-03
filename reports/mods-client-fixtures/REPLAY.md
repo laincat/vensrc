@@ -1,74 +1,56 @@
-# Windows fixture replay
+# VeneraX Windows fixture replay
 
-Run from the candidate vensrc worktree in PowerShell with Python, Git, Node and npm available. The fixtures use a fresh `.regression` directory directly below the worktree. Git must contain the baseline and source objects listed in the report. Extract each source archive under `.regression/<profile>/V*`, each Windows release under `.regression/<profile>/app`, and each corresponding Flutter Windows stable SDK under `.regression/flutter-<version>/flutter`. The report records the binary hashes. Verify those hashes before loading the DLLs. The downloads come from the public tagged Windows releases, GitHub source archives at the indicated commits, and the Flutter stable archive.
+Run in PowerShell from the candidate worktree. The separate `.regression-x` directory holds the pinned CLI, source/profile cache, raw reports and synthetic databases. Each live invocation creates its own reading directory. Choose only the cases requiring verification. The checkout and installed npm dependencies can be reused for production validation.
 
 ```powershell
-python -B reports/mods-client-fixtures/prepare_run.py
-$work = (Resolve-Path .regression).Path
-$fixtures = (Resolve-Path reports/mods-client-fixtures).Path
-$profiles = (Get-Content -Raw monitor/clients.json | ConvertFrom-Json).profiles
-foreach ($n in 'venerax','venera-next') {
-    $p = $profiles.$n
-    $dir = Join-Path $work $n
-    New-Item -ItemType Directory -Force $dir | Out-Null
-    curl.exe -fLsS "https://codeload.github.com/$($p.repository)/zip/$($p.commit)" -o "$dir/source.zip"
-    python -m zipfile -e "$dir/source.zip" $dir
-    $release = Invoke-RestMethod "https://api.github.com/repos/$($p.repository)/releases/tags/v$($p.version)"
-    $asset = $release.assets | Where-Object name -like '*windows.zip'
-    curl.exe -fLsS $asset.browser_download_url -o "$dir/windows.zip"
-    $hash = (Get-FileHash "$dir/windows.zip").Hash.ToLowerInvariant()
-    if ("sha256:$hash" -ne $asset.digest) { throw 'Windows archive digest mismatch' }
-    python -m zipfile -e "$dir/windows.zip" "$dir/app"
+$fixture = 'reports/mods-client-fixtures/prepare_run.py'
+python -B $fixture
+$work = (Resolve-Path .regression-x).Path
+if (!(Test-Path "$work/cli/.git")) {
+    git -c core.autocrlf=false clone https://github.com/Gandum2077/venera-patrol-cli.git "$work/cli"
+    git -C "$work/cli" checkout dd6ded39844e56902d3880b1fc1c201a6d1d1fda
 }
-python reports/mods-client-fixtures/quickjs_probe.py
-node --test scripts/hot_manga.test.mjs scripts/wnacg.test.mjs
+if (!(Test-Path "$work/cli/node_modules")) { npm --prefix "$work/cli" ci --no-audit --no-fund }
+python -B $fixture --live hot_manga wnacg jm jmx
+python -B $fixture --live bh3 copy_web_routes copy_manga copy_manga_multi_accounts source_05_1be182
 ```
 
-For live-site evidence, use a fresh CLI checkout. The preparation script applies the repository patch and profile adapter, checks the source and profile hashes, starts each profile in an empty directory, and passes only system paths and run-local directories to the Node worker. The report preserves the selected stage outputs. Raw CLI reports and traces belong in the disposable directory.
+The runner verifies source hashes, stages the VeneraX profile, applies the repository CLI patches in a disposable checkout and invokes `check-all`. It restricts calls to anonymous reading stages, stops further transport on a recognized denial, and blocks common account routes locally. A nonzero CLI exit can accompany a complete report with failed stages. Raw reports and traces are private working files. The evidence records the exact live-run patches and hashes. The local account-route guard was added after JMX's background `/favorite` request encountered a 401. [Acceptance results](../VENERAX_ACCEPTANCE.md)
+
+## Native migration and post-exit reopen
+
+Use the retained VeneraX checkout at commit `a4e20b9f14061fd333e89ca31c6458571e7a7e00`, release 2.3.6 DLLs, and Flutter 3.44.3 Windows SDK. The commands assume the replay layout below. `$client` may instead point to a separate disposable VeneraX checkout at that pin. To restore missing assets, the public [source archive](https://github.com/Kyosee/VeneraX/archive/a4e20b9f14061fd333e89ca31c6458571e7a7e00.zip), [Windows release](https://github.com/Kyosee/VeneraX/releases/tag/v2.3.6) and [Flutter SDK](https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_3.44.3-stable.zip) supply those three inputs. Verify the release ZIP SHA-256 `d8e8b99847d11ce171f72b1e92ddda5fce5bc809e391078b35bdae65f2c6884a` before extraction. Run in a fresh PowerShell session.
 
 ```powershell
-git -c core.autocrlf=false clone https://github.com/Gandum2077/venera-patrol-cli.git .regression/cli
-git -C .regression/cli checkout dd6ded39844e56902d3880b1fc1c201a6d1d1fda
-Push-Location .regression/cli
-npm ci --no-audit --no-fund --cache ../npm-cache
-Pop-Location
-python -B reports/mods-client-fixtures/prepare_run.py --live
-```
-
-For production Dart methods, replay each retained fixture in its matching client. The tests set the application paths explicitly and use the release DLLs from the process search path. The VeneraX update task needs access to the two pinned public source URLs. The Next update service receives exact catalog and script bytes through a Dio fixture. Its public dependency forks moved to `venera-app`; the process-local Git rewrite retains the commits in `pubspec.lock`.
-
-```powershell
+$fixture = (Resolve-Path reports/mods-client-fixtures/prepare_run.py).Path
+python -B $fixture
+$work = (Resolve-Path .regression-x).Path
+$client = (Get-ChildItem "$work/venerax" -Directory -Filter 'VeneraX*' | Select-Object -First 1).FullName
+$flutter = "$work/flutter-3.44.3/flutter/bin/flutter.bat"
+$dll = Get-ChildItem "$work/venerax/app" -Recurse -Filter flutter_qjs_plugin.dll
+if ((Get-FileHash $dll.FullName).Hash -ne 'f8590ab13072a6139a55d7066233c68a611a8317231d2ebc0042ad07d31b2f41') { throw 'DLL digest mismatch' }
+python -B reports/mods-client-fixtures/quickjs_probe.py
 $env:MOD_FIXTURE = $work
 $env:CI = 'true'
 $env:FLUTTER_SUPPRESS_ANALYTICS = 'true'
-$env:TEMP = $env:TMP = "$work/tmp"
-$env:APPDATA = "$work/roaming"
-$env:LOCALAPPDATA = "$work/local"
+$run = Join-Path $work ([guid]::NewGuid().ToString())
+$env:TEMP = $env:TMP = "$run/tmp"
+$env:APPDATA = "$run/roaming"
+$env:LOCALAPPDATA = "$run/local"
+$env:PUB_CACHE = "$work/pub-venerax"
 New-Item -ItemType Directory -Force $env:TEMP,$env:APPDATA,$env:LOCALAPPDATA | Out-Null
-$env:GIT_CONFIG_COUNT = '2'
-$env:GIT_CONFIG_KEY_0 = 'core.longpaths'
-$env:GIT_CONFIG_VALUE_0 = 'true'
-$env:GIT_CONFIG_KEY_1 = 'url.https://github.com/venera-app/.insteadOf'
-$env:GIT_CONFIG_VALUE_1 = 'https://github.com/CyrilPeng/'
-$initialPath = $env:PATH
-foreach ($n in 'venerax','venera-next') {
-    $v = if ($n -eq 'venerax') { '3.44.3' } else { '3.41.4' }
-    $sdk = "$work/flutter-$v"
-    curl.exe -fLsS "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_$v-stable.zip" -o "$sdk.zip"
-    python -m zipfile -e "$sdk.zip" $sdk
-    $flutter = "$sdk/flutter/bin/flutter.bat"
-    $env:PUB_CACHE = "$work/pub-$n"
-    $dll = Get-ChildItem "$work/$n/app" -Recurse -Filter flutter_qjs_plugin.dll
-    $env:PATH = "$($dll.DirectoryName);$initialPath"
-    $client = Get-ChildItem "$work/$n" -Directory -Filter 'V*' | Select-Object -First 1
-    Copy-Item "$fixtures/$($n.Replace('-','_'))_test.dart" "$($client.FullName)/test/mods_install_test.dart"
-    Push-Location $client.FullName
+$env:PATH = "$($dll.DirectoryName);$env:PATH"
+Copy-Item reports/mods-client-fixtures/venerax_test.dart "$client/test/mods_install_test.dart"
+Push-Location $client
+try {
     & $flutter pub get --enforce-lockfile
+    if ($LASTEXITCODE) { throw 'Flutter dependency resolution failed' }
     & $flutter test --no-pub -r expanded test/mods_install_test.dart
-    if ($n -eq 'venerax') { & $flutter test --no-pub -r expanded test/source_library_test.dart }
-    else { & $flutter test --no-pub -r expanded test/features/comic_source/source_repositories_test.dart test/features/comic_source/comic_source_page_test.dart }
-    Pop-Location
-}
+    if ($LASTEXITCODE) { throw 'Migration fixture failed' }
+} finally { Pop-Location }
+$profile = @(Get-ChildItem $env:TEMP -Directory -Filter 'mods-*')
+if ($profile.Count -ne 1) { throw 'Expected one synthetic profile from this invocation' }
+python -B $fixture --reopen $profile[0].FullName
 ```
 
-Both fixture files report a verified line per source, followed by `All tests passed!`. The Flutter process uses temporary synthetic profiles. For a separate post-exit check, read only the fixture directories it created under `.regression/tmp/mods-*`. Check `appdata.json` → `settings.comicSourceOrigins`, hash `comic_source/*.js`, and query `SELECT id,type,page FROM history ORDER BY id` plus `SELECT id,type,name FROM Shelf ORDER BY id`. VeneraX uses `history.db` and `local_favorite.db`; the Next fixture uses `history.db` and `favorites.db`. The report records the expected values.
+The fixture installs both old scripts, writes page 7 and `Shelf`, exercises single-provider and overlapping catalogs, switches update origin, and checks the replacement bytes and records through production Dart methods. The final Python process reopens both SQLite files read-only and checks the two installed scripts. The test uses the pinned public source URLs and a loopback catalog server. Its result covers synthetic application data and production methods. A native-window relaunch remains unverified.

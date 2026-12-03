@@ -1,4 +1,6 @@
-# 首批 MOD 四组匿名 CLI 复测
+# 历史记录：首批 MOD 四组匿名 CLI 复测
+
+此记录在收敛到 VeneraX 之前生成，用于审阅已冻结的源码及历史适配层。现行验收见 [VeneraX 实测](VENERAX_ACCEPTANCE.md)。
 
 2026-12-03 UTC，两份冻结脚本在 VeneraX 2.3.6 与 Venera-Next 1.18.0 的固定 CLI 适配器上再次完成搜索、固定详情、章节取图及一张正文图片的下载和解码。四组共记录 108 个阶段，80 次通过、28 次跳过、0 次失败、0 次恢复。机器记录按原顺序保留每次调用的 ID、路径、状态、分类和耗时，包括重名的 `comic.onClickTag`。`category: null` 表示 CLI 未给分类。保留的输出指标限于计数和字节数。[完整脱敏记录](MODS_FOUR_STAGE_RECHECK.json)
 
@@ -22,7 +24,7 @@
 
 ## 固定输入与证据范围
 
-两配置均用 `火影` 搜索。`hot_manga` 1.0.1 固定漫画 `huoyingrenzhetedian` 和章节 `09a0024c-e0fb-11e8-a1df-00163e0ca5bd`；`wnacg` 1.4.2 固定漫画 `397513`，章节由源返回。两源均使用空设置、一页列表、一张图片样本、零重试。源码 SHA-256 与首轮相同，完整请求预算及摘要见 JSON。按回放夹具使用全新 CLI 副本、仓库补丁和适配层，两配置各有独立空运行目录，全程匿名。[回放说明](mods-client-fixtures/REPLAY.md)
+两配置均用 `火影` 搜索。`hot_manga` 1.0.1 固定漫画 `huoyingrenzhetedian` 和章节 `09a0024c-e0fb-11e8-a1df-00163e0ca5bd`；`wnacg` 1.4.2 固定漫画 `397513`，章节由源返回。两源均使用空设置、一页列表、一张图片样本、零重试。源码 SHA-256 与首轮相同，完整请求预算及摘要见 JSON。按回放夹具使用全新 CLI 副本、仓库补丁和适配层，两配置各有独立空运行目录，全程匿名。[历史回放说明](https://github.com/laincat/vensrc/blob/27ebf3d2dfd818562d686aa3f90d1b05b56d5846/reports/mods-client-fixtures/REPLAY.md)
 
 CLI 固定于 `dd6ded39844e56902d3880b1fc1c201a6d1d1fda`。本轮直接取得两客户端固定提交清单中的五个文件并逐一核验 SHA-256；四次 `runtime.load` 均返回对应配置名、提交与 bootstrap 摘要。执行宿主为 Windows Node v26.12.1。固定客户端提交及文件摘要随本轮记录保存。[适配器清单](../monitor/clients.json)
 

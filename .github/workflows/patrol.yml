@@ -44,7 +44,7 @@ jobs:
         run: |
           python3 scripts/cloud_audit.py self-test
           python3 -m unittest discover -s scripts -p '*_test.py'
-      - name: 重新核对固定提交地址、SHA-256、收录条件和两端记录后写入清单
+      - name: 重新核对固定提交地址、SHA-256、收录条件和 VeneraX 记录后写入清单
         run: python3 scripts/cloud_audit.py promote
       - name: 提交清单改动
         id: write
@@ -117,7 +117,7 @@ jobs:
           retention-days: 30
 
   account_patrol:
-    name: 按站点隔离账号并对照两个客户端
+    name: 按站点隔离账号并验证 VeneraX 登录
     needs: promote
     if: ${{ !cancelled() }}
     runs-on: ubuntu-26.04
@@ -178,7 +178,7 @@ jobs:
           path: .account-results
       - name: 复核账号白名单并生成中文报告
         run: python3 scripts/account_patrol.py publish --input .account-results/data/account-results.json
-      - name: 单列七个社区替代构建与三个自用仓库的双客户端和登录结果
+      - name: 单列七个社区替代构建与三个自用仓库的VeneraX 阅读和登录结果
         run: python3 scripts/focus_report.py
       - name: 提交中文报告与订阅
         if: github.ref == 'refs/heads/main'

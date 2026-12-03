@@ -23,7 +23,10 @@ class AccessReportTests(unittest.TestCase):
                 }]},
             }],
         }
+        with self.assertRaises(AssertionError):
+            access.collect({**payload, "records": payload["records"] * 2})
         result = access.collect(payload)
+        self.assertEqual([r["runtimeProfile"] for r in result["rows"]], ["venerax"])
         self.assertEqual(result["rows"][0]["failures"][0]["category"], "anti_bot")
         self.assertNotIn("fixture-private-text", json.dumps(result))
         with tempfile.TemporaryDirectory() as directory:
@@ -43,7 +46,7 @@ class AccessReportTests(unittest.TestCase):
 
     def test_manual_verification_is_separate_from_http_rejection(self):
         payload = {"checkedAt": "2026-10-24", "rows": [{
-            "name": "fixture", "key": "rawkuma", "version": "1", "repository": "fixture/repo",
+            "id": "a" * 64, "name": "fixture", "key": "rawkuma", "version": "1", "repository": "fixture/repo",
             "runtimeProfile": "venerax", "corePassed": False,
             "failures": [
                 {"stage": "search.load", "category": "auth_required"},

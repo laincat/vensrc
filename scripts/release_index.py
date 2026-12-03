@@ -11,6 +11,7 @@ import tempfile
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
+import access_report
 import account_patrol as accounts
 import cloud_audit as audit
 
@@ -56,8 +57,7 @@ def validate(root, check_latest=False):
     clients = audit.load(root / "data/client-results.json")
     assert state["runUrl"] == clients["runUrl"] and state["cli"] == clients["cli"]
     records = {(r["id"], r["runtimeProfile"]): r for r in clients["records"]}
-    expected = {(i["id"], p) for i in items.values()
-                for p in (i["runtimeProfile"], *i["verifyProfiles"])}
+    expected = {(build_id, "venerax") for build_id in items}
     assert len(records) == len(clients["records"]) == len(expected) and set(records) == expected
     for record in records.values():
         audit.validate_client_record(record, items[record["id"]], {"cli": state["cli"]})
@@ -125,8 +125,9 @@ def validate(root, check_latest=False):
     assert [(s["site"], s["key"]) for s in account["sites"]] == [
         (s["site"], s["key"]) for s in plan["sites"]]
     for site, expected_site in zip(account["sites"], plan["sites"], strict=True):
-        assert len(site["records"]) in (0, 2)
+        assert len(site["records"]) <= 1
         for record in site["records"]:
+            assert record["runtimeProfile"] == "venerax"
             assert record == accounts.sanitized(record), "账号结果含非公开字段"
             assert record["id"] == expected_site["buildId"]
             assert record["inputs"] == items[record["id"]]["sample"]
@@ -135,6 +136,8 @@ def validate(root, check_latest=False):
     assert access["patrolRunUrl"] == state["runUrl"], "诊断与订阅不是同轮结果，暂不发布"
     assert access["diagnosticRunUrl"]
     assert access["cli"]["commit"] == state["cli"]["commit"]
+    access_report.validate_rows(access["rows"])
+    assert all(row["id"] in items for row in access["rows"])
     assert account["cli"]["commit"] == state["cli"]["commit"]
     return state, access
 
@@ -209,7 +212,7 @@ def stage(root, destination, repository, check_latest=False):
         "不打包账号凭据、Cookie、Token、原始追踪、认证状态或漫画内容。\n\n"
         f"CLI：`{state['cli']['commit']}`（本轮巡检开始前获取的最新版本）。\n\n"
         f"[重点复测](https://github.com/{repository}/blob/main/reports/FOCUS_RESULTS.md) · "
-        f"[双客户端清单](https://github.com/{repository}/blob/main/reports/CLIENT_RESULTS.md) · "
+        f"[VeneraX 巡检清单](https://github.com/{repository}/blob/main/reports/CLIENT_RESULTS.md) · "
         f"[账号登录结果](https://github.com/{repository}/blob/main/reports/ACCOUNT_RESULTS.md)\n\n"
         f"附件 SHA-256：\n\n```text\n{checksums}```\n\n"
         f"巡检 Actions：{state['runUrl']}\n\n诊断 Actions：{access['diagnosticRunUrl']}\n"

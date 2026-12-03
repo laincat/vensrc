@@ -1,11 +1,18 @@
 from pathlib import Path
 import os, ctypes as C, json, hashlib
 
-p = Path(".regression")
-profiles = json.loads(Path("monitor/clients.json").read_text())["profiles"]
-for name, profile in profiles.items():
-    dll = next((p / name / "app").rglob("flutter_qjs_plugin.dll")).resolve()
-    init = next((p / name / "app").rglob("init.js")).read_bytes()
+p = Path(__file__).resolve().parents[2] / '.regression-x'
+
+
+def probe():
+    app = p / 'venerax' / 'app'
+    dll, = app.rglob('flutter_qjs_plugin.dll')
+    init_file, = app.rglob('flutter_assets/assets/init.js')
+    init = init_file.read_bytes()
+    if hashlib.sha256(dll.read_bytes()).hexdigest() != 'f8590ab13072a6139a55d7066233c68a611a8317231d2ebc0042ad07d31b2f41':
+        raise ValueError('VeneraX DLL digest mismatch')
+    if hashlib.sha256(init).hexdigest() != '695ae894d90b82a990f427bb4f2be82d0d7cc05f59fa909fc25ea3260c603961':
+        raise ValueError('VeneraX release bootstrap digest mismatch')
     with os.add_dll_directory(str(dll.parent)):
         d = C.CDLL(str(dll))
         ptr = C.c_void_p
@@ -21,7 +28,7 @@ for name, profile in profiles.items():
         for key, cls in [("hot_manga", "HotManga"), ("wnacg", "Wnacg")]:
             for label, file in [
                 ("old", p / (key + ".old.js")),
-                ("candidate", Path("sources") / (key + ".js")),
+                ("candidate", p.parent / "sources" / (key + ".js")),
             ]:
                 ctx = bind("jsNewContext", ptr, ptr)(runtime)
 
@@ -61,7 +68,7 @@ for name, profile in profiles.items():
                     else "https://example.invalid/17.jpg",
                 ]
                 print(
-                    name,
+                    'venerax',
                     label,
                     hashlib.sha256(file.read_bytes()).hexdigest(),
                     result,
@@ -69,3 +76,7 @@ for name, profile in profiles.items():
                 )
                 bind("jsFreeContext", None, ptr)(ctx)
         bind("jsFreeRuntime", None, ptr)(runtime)
+
+
+if __name__ == '__main__':
+    probe()

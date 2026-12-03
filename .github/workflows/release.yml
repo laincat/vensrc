@@ -53,6 +53,25 @@ jobs:
             subscriptions/extended.json
             subscriptions/mods.json
             data/mods-first-review.json
+            data/popularity/
+            data/site-*.json*
+            data/source-update-review.json
+            docs/人气分层证据.md
+            reports/MODS_FIRST.md
+            reports/VENERAX_*
+            reports/COPY_MERGE_REVIEW.md
+            reports/JM_WNACG_MERGE_*
+            reports/OTHER_SITE_MERGE_*
+            reports/CROSS_KEY_MIGRATION.md
+            reports/SUBSCRIPTION_MEMBERSHIP_REVIEW.md
+            reports/SITE_MERGE_INVENTORY.md
+            reports/SIMPLIFICATION.md
+            reports/BUILD_INPUT_UPDATES.md
+            reports/BUILD_INPUT_EVIDENCE.json
+            reports/MODS_CLIENT_REGRESSION.md
+            reports/mods-client-fixtures/
+            reports/SOURCE_UPDATE_REVIEW.md
+            reports/review-only/
       - name: 复核当前分支快照并生成审阅摘要
         if: github.ref != 'refs/heads/review/mods-first'
         run: |

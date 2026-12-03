@@ -8,8 +8,8 @@ from account_patrol import login_stage
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def login_label(records, build_id, profile):
-    record = records.get((build_id, profile))
+def login_label(records, build_id):
+    record = records.get((build_id, "venerax"))
     if record is None:
         return "未对该构建执行账号巡检"
     stage = login_stage(record["source"])
@@ -45,28 +45,24 @@ def publish(root):
     lines = [
         "# 社区替代源与自用仓库重点复测", "",
         f"核验时间：{state['checkedAt']}（UTC）；CLI：`{state['cli']['commit']}`。",
-        "VeneraX 为订阅依据，Venera-Next 单独对照；固定样本、最低应用版本与源码哈希保持不变。",
+        "订阅采用固定源码及样本在 VeneraX 的巡检结果。",
         "表内“核心／整次”分别表示阅读链路和报告总状态。登录只采用完全相同构建的独立账号任务证据。",
-        "未执行、跳过、缺少凭据和未触发回调均不计通过；两边分时执行的差异也可能来自源站或网络。", "",
+        "未执行、跳过、缺少凭据和未触发回调均不计通过。", "",
     ]
 
     def table(builds):
         lines.extend([
-            "| key | 版本／官方基线 | 来源仓库 | 订阅 | VeneraX 核心／整次 | Next 核心／整次 | X 登录 | Next 登录 |",
-            "| --- | --- | --- | --- | --- | --- | --- | --- |",
+            "| key | 版本／官方基线 | 来源仓库 | 订阅 | VeneraX 核心／整次 | VeneraX 登录 |",
+            "| --- | --- | --- | --- | --- | --- |",
         ])
         for item in builds:
-            cells = []
-            for profile in ("venerax", "venera-next"):
-                source = records[(item["id"], profile)]["source"]
-                cells.append(("通过" if audit.core(source) else "未通过") +
-                             "／" + audit.LABELS[source["status"]])
+            source = records[(item["id"], "venerax")]["source"]
+            status = ("通过" if audit.core(source) else "未通过") + "／" + audit.LABELS[source["status"]]
             locked = locks.get(item["id"])
             channel = {"main": "主订阅", "extended": "扩展订阅", "mods": "MOD"}[locked["channel"]] if locked else "未收录"
             lines.append("| " + " | ".join(audit.text(v) for v in (
                 item["key"], item["version"] + "／" + policy["versions"].get(item["key"], "无"),
-                item["repository"], channel, *cells,
-                *(login_label(auth, item["id"], profile) for profile in ("venerax", "venera-next")),
+                item["repository"], channel, status, login_label(auth, item["id"]),
             )) + " |")
         lines.append("")
 
@@ -78,7 +74,7 @@ def publish(root):
         table([item for item in items.values() if repository in item.get("trackedBy", [])])
     lines += [
         "## 完整证据", "",
-        "- [客户端逐阶段对照](CLIENT_RESULTS.md)",
+        "- [VeneraX 逐阶段结果](CLIENT_RESULTS.md)",
         "- [账号登录失败、未验证与跳过项](ACCOUNT_RESULTS.md)",
         "- [反爬与人工验证](ACCESS_RESULTS.md)",
         "- [源码哈希及固定样本](../data/sources.lock.json)",

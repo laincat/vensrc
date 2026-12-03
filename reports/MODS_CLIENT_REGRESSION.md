@@ -1,4 +1,6 @@
-# 首批 MOD 客户端回归实测
+# 历史记录：首批 MOD 客户端回归实测
+
+此记录对应首轮审核时的客户端与适配层。现行验收只使用 VeneraX。以下命令、夹具和其它客户端结果均按当时的固定版本解释。
 
 2026-12-03 UTC，Windows x64。`hot_manga` 和 `wnacg` 的候选字节在两个 CLI 客户端配置上均完成匿名搜索、固定详情、章节、正文图片下载与解码。两个固定提交的 Flutter 客户端也在隔离测试目录完成旧脚本安装、显式切换和同版本替换，切换后重新读取到原阅读页码及本地书架条目。**仅添加 `mods.json` 不足以证明迁移成功**，尤其是两个条目均保留旧版本号。
 
@@ -18,7 +20,7 @@
 ## 迁移证据 · 生产 Dart 方法，隔离数据夹具
 
 - **VeneraX** 使用真实 `ComicSourceParser.createAndParse` 和 `ComicSourceManager.add` 安装旧索引所指的脚本，记录旧来源。回环 HTTP 服务分别提供本分支切换后的三份目录，以及旧目录与 MOD 同时提供该 key 的情境。切换后，`checkComicSourceUpdate()` 报 0 项更新，`originId` 仍为旧库，`updateLibraryId` 已为 MOD，唯一提供库为 MOD，解析出的下载地址等于候选固定 URL。在重叠情境中两个库都出现在提供列表。夹具执行选择器确认回调所用的来源写入、清理钩子和真实 `updateSourceFile()`，从候选 HTTPS 地址下载、替换并重新加载。两源的实际文件和来源均通过断言。选择器点击由方法调用代替。测试版号与路径通过平台测试接口注入，桌面窗口生命周期未运行。[VeneraX 夹具](mods-client-fixtures/venerax_test.dart)
-- **Venera-Next** 使用 `SourceRepositories.save/parseCatalog` 解析真实旧索引和 MOD 索引，`ComicSourceManager.installScript` 以旧字节及来源安装两源。生产方法 `link` 更新来源和固定 URL，当场读取安装文件仍为旧字节。随后显式调用 `SourceUpdateService.update`，断言请求顺序是 MOD 目录、候选固定 URL。Dio 夹具只为这两个精确 URL 返回目录和候选字节。真实管理器完成替换并写盘，两源文件和来源均通过断言。该步骤的下载响应是夹具；两条固定 HTTPS 源码另经匿名 GET 逐字节核对。[Venera-Next 夹具](mods-client-fixtures/venera_next_test.dart)
+- **Venera-Next** 使用 `SourceRepositories.save/parseCatalog` 解析真实旧索引和 MOD 索引，`ComicSourceManager.installScript` 以旧字节及来源安装两源。生产方法 `link` 更新来源和固定 URL，当场读取安装文件仍为旧字节。随后显式调用 `SourceUpdateService.update`，断言请求顺序是 MOD 目录、候选固定 URL。Dio 夹具只为这两个精确 URL 返回目录和候选字节。真实管理器完成替换并写盘，两源文件和来源均通过断言。该步骤的下载响应是夹具；两条固定 HTTPS 源码另经匿名 GET 逐字节核对。[Venera-Next 夹具](https://github.com/laincat/vensrc/blob/fa3d91d7a54c629377e5a043cce2f9802f4d8e56/reports/mods-client-fixtures/venera_next_test.dart)
 - **历史与书架** 在绑定旧库后，分别经真实历史和本地收藏接口写入样本第 1 章第 7 页和 `Shelf` 条目。绑定 MOD、替换脚本后按同一漫画 ID 和类型重读成功。测试进程退出后再次只读打开测试 SQLite 文件和设置文件，两个配置均读到 `397513` 类型 `823512256`、`huoyingrenzhetedian` 类型 `29663848`，页码均为 7，`Shelf` 中两条记录均在。两个 key 的来源均指向测试中的 MOD 库，落盘脚本 SHA-256 均等于下表候选值。测试使用新建的历史数据，未覆盖已有用户数据库升级、真实登录状态、云同步或客户端重启后页面渲染。
 
 ## 用户可见的切换步骤 · 依据固定客户端源码
@@ -50,4 +52,4 @@ Windows 开始菜单、运行进程及 PATH 查询均未发现目标客户端，
 | Kyosee/VeneraX 2.3.6 | `a4e20b9f14061fd333e89ca31c6458571e7a7e00`，Flutter 3.44.3 | `0b06d172699be4ca5d405f4d99379299194603ac` | `d8e8b99847d11ce171f72b1e92ddda5fce5bc809e391078b35bdae65f2c6884a` | `f8590ab13072a6139a55d7066233c68a611a8317231d2ebc0042ad07d31b2f41` |
 | CyrilPeng/Venera-Next 1.18.0 | `47f7416cecc2dbbc97c7618f8dd53aa92f587601`，Flutter 3.41.4 | `3602e2605ddda8c776cdfc327bad1dfd641ef95c` | `a343ab2d3c12e0b89a6391b5b7b89841d21514fc105279df06157853c0d8a78d` | `fd98cd089fcaf758279dda8629b2218039f5ce25f13fc07ac8bfbb0b690b48f9` |
 
-ZIP 摘要逐一比对 GitHub Release 返回的 SHA-256。两个 release 标签提交均与巡检用源码提交不同。X 打包的 bootstrap 原始哈希为 `695ae894d90b82a990f427bb4f2be82d0d7cc05f59fa909fc25ea3260c603961`，CRLF 转 LF 后与巡检 pin 一致。Next 打包字节与配置 pin 完全一致。CLI `Gandum2077/venera-patrol-cli@dd6ded39844e56902d3880b1fc1c201a6d1d1fda`，包 1.0.0，Node v26.12.1，`venera-runtime` 0.1.2，`sharp` 0.35.5。CLI lock SHA-256 `7ea394a32e59776dfb39647d0434c106283ae3f275e7329b694f660b771974de`，`client_bridge.mjs` SHA-256 `ec822f73af3def047ae82031ce89deb80930619cf966bfc0b280b2e8c011e5e5`。CLI 运行于 Windows Node worker；各 profile 文件按清单校验。[配置及接口哈希](../monitor/clients.json) · [复测命令](mods-client-fixtures/REPLAY.md)
+ZIP 摘要逐一比对 GitHub Release 返回的 SHA-256。两个 release 标签提交均与巡检用源码提交不同。X 打包的 bootstrap 原始哈希为 `695ae894d90b82a990f427bb4f2be82d0d7cc05f59fa909fc25ea3260c603961`，CRLF 转 LF 后与巡检 pin 一致。Next 打包字节与配置 pin 完全一致。CLI `Gandum2077/venera-patrol-cli@dd6ded39844e56902d3880b1fc1c201a6d1d1fda`，包 1.0.0，Node v26.12.1，`venera-runtime` 0.1.2，`sharp` 0.35.5。CLI lock SHA-256 `7ea394a32e59776dfb39647d0434c106283ae3f275e7329b694f660b771974de`，`client_bridge.mjs` SHA-256 `ec822f73af3def047ae82031ce89deb80930619cf966bfc0b280b2e8c011e5e5`。CLI 运行于 Windows Node worker；各 profile 文件按清单校验。[配置及接口哈希](../monitor/clients.json) · [当时的复测命令](https://github.com/laincat/vensrc/blob/fa3d91d7a54c629377e5a043cce2f9802f4d8e56/reports/mods-client-fixtures/REPLAY.md)

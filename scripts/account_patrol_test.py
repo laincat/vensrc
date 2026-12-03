@@ -57,11 +57,11 @@ class AccountIsolationTests(unittest.TestCase):
             with self.subTest(credentialKey=bad), self.assertRaises(AssertionError):
                 accounts.validate_plan({"schemaVersion": 1, "sites": [site]}, catalog)
 
-    def test_all_catalog_sources_have_both_client_profiles(self):
+    def test_all_catalog_sources_use_only_venerax(self):
         catalog = audit.load(accounts.ROOT / "monitor/catalog.json")
         for item in catalog["sources"]:
             self.assertEqual(item["runtimeProfile"], "venerax")
-            self.assertEqual(item["verifyProfiles"], ["venera-next"])
+            self.assertEqual(item["verifyProfiles"], [])
 
     def test_login_failures_are_separate_from_reading_and_skips(self):
         payload = {

@@ -83,7 +83,7 @@ def render(payload, destination):
         "# 隔离账号巡检结果", "",
         f"核验时间：{payload['checkedAt']}（UTC）。",
         f"最新 CLI 提交：`{payload['cli']['commit']}`。",
-        "每个源只接收本站凭据；同一固定源码及样本分别在 VeneraX、Venera-Next 执行。",
+        "每个源只接收本站凭据；固定源码及样本在 VeneraX 执行。",
         "不发布用户名、密码、Cookie、Token、收藏内容、异常原文或原始追踪。",
         "登录通过表示源登录接口满足本次契约；阅读链路独立判断，不代替匿名订阅的收录结果。",
         "没有接入账号 Secret 的源、无登录接口的源及未登记站点均如实标记。",
@@ -178,7 +178,7 @@ def patrol(work):
         data = audit.request(item["url"])
         if audit.sha(data) != item["sha256"]:
             raise ValueError("账号源源码哈希不匹配，停止执行")
-        for profile in ("venerax", "venera-next"):
+        for profile in audit.TRIAL_PROFILES:
             latest = audit.run("git", "ls-remote", "https://github.com/Gandum2077/venera-patrol-cli.git",
                                "HEAD", capture_output=True, text=True).stdout.split()[0]
             if latest != metadata["commit"]:
@@ -244,8 +244,9 @@ def publish(path):
         (s["site"], s["key"]) for s in plan["sites"]]
     items = {i["id"]: i for i in catalog["sources"]}
     for site, expected in zip(payload["sites"], plan["sites"], strict=True):
-        assert len(site["records"]) in (0, 2)
+        assert len(site["records"]) <= 1
         for record in site["records"]:
+            assert record["runtimeProfile"] == "venerax"
             assert record["id"] == expected["buildId"]
             assert record["inputs"] == items[record["id"]]["sample"]
             assert record == sanitized(record), "账号产物包含未允许字段"
