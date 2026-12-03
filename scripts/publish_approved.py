@@ -1,24 +1,23 @@
-"""Publish the explicitly approved snapshot from its verified patrol artifact."""
+"""Publish a frozen approval, checking its exact delta against the previous release."""
 import hashlib
-import io
 import json
 import os
-import re
 from pathlib import Path
 import subprocess
 import tempfile
 from urllib.request import Request, urlopen
-from zipfile import ZipFile
 
 REPO = 'laincat/vensrc'
-COMMIT = '40a05023bb3d94ecaf498cba20991d442b54b640'
-RUN = '47089568749'
-ARTIFACT = '15711081733'
-ZIP_SHA = 'be10ace2aff52c94b1bce22215cc2552a6a30adbe7729116f3c18f5b35e75705'
-TAG = 'rolling-d089cb8b3f4fb454'
-PREVIOUS = 'rolling-d4ca032832fcfdc9'
+COMMIT = '0a3f5c0d6c9f79a11d4838c2834f145a13ca6d4e'
+BATCH = 'reports/batches/jm-original-1.9.4'
+TAG = 'rolling-7fa5ce36435a0eeb'
+PREVIOUS = 'rolling-d089cb8b3f4fb454'
+PREVIOUS_INDEX_SHA = 'fe26ac74c255eb8289ef252e18e4ff9bf93cad1a1a7401fac13bc1eb5a976f16'
+CANDIDATE = 'b57d52ab8aa927a11d143e7539a8115a4372a185'
+AUTHOR_ROOT = 'https://raw.githubusercontent.com/BB-CHICKEN/venera-jm/5996229a5b7387c66082b19ba5dc5d4e0f3e1aef'
+SCRIPT_SHA = 'fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584'
 ASSETS = {
-    'index.json': (25, 'fe26ac74c255eb8289ef252e18e4ff9bf93cad1a1a7401fac13bc1eb5a976f16'),
+    'index.json': (26, '7cebb10c70a4d87bac2dd1c00c126d94d1c9d2def62a575f74712e49eb675fb7'),
     'extended.json': (62, '45ee8aee7cad0a35392dfe7c9e98fe1057c3a7aba1598a2fd5ba05a7cada5c89'),
     'mods.json': (4, '5834ebffb08eca8caa90d400f56233d8d00d3420283fa12132190acaacf4d28f'),
 }
@@ -54,27 +53,38 @@ def verify(files):
         keys.update(members)
         if name == 'mods.json':
             require(members == MOD_KEYS, 'Unexpected MOD keys')
-    require(len(keys) == 91, 'Unexpected key count')
+    require(len(keys) == 92, 'Unexpected key count')
     checksums = ''.join(f'{ASSETS[n][1]}  {n}\n' for n in sorted(ASSETS))
     require(TAG == 'rolling-' + hashlib.sha256(checksums.encode()).hexdigest()[:16], 'Wrong tag')
 
 
-def stage(archive, directory):
-    require(hashlib.sha256(archive).hexdigest() == ZIP_SHA, 'Patrol artifact hash differs')
-    batch = f'reports/batches/{RUN}'
-    with ZipFile(io.BytesIO(archive)) as z:
-        files = {n: z.read('evidence/staged/' + n) for n in ASSETS}
-        verify(files)
-        for n, data in files.items():
-            fixed = download(f'https://raw.githubusercontent.com/{REPO}/{COMMIT}/{batch}/{n}')
-            require(fixed == data, 'Approved Git bytes differ: ' + n)
-            (directory / n).write_bytes(data)
-        notes = z.read('evidence/release-notes.md').decode()
-    notes = notes.replace('发布后才清理旧版，最终只保留一个 Release。', '发布后保留上一标签供回退。')
-    # Point the run-specific diagnostics to the artifact rather than a moving main report.
-    artifact_url = f'https://github.com/{REPO}/actions/runs/{RUN}/artifacts/{ARTIFACT}'
-    notes = re.sub(r'https://github\.com/laincat/vensrc/blob/main/(?:data|reports)/[^)\s]+', artifact_url, notes)
-    notes += f'\n批准快照：[{COMMIT}](https://github.com/{REPO}/tree/{COMMIT}/{batch})\n'
+def verify_delta(files):
+    candidate, = json.loads(download(f'https://raw.githubusercontent.com/{REPO}/{CANDIDATE}/reports/candidates/BB-CHICKEN-jm-1.9.4.json'))
+    script_url = AUTHOR_ROOT + '/recode-jm.js'
+    author, = json.loads(download(AUTHOR_ROOT + '/index.json'))
+    version = json.loads(download(AUTHOR_ROOT + '/version.json'))
+    require(author['key'] == 'jm' and author['name'] == '禁漫天堂' and author['version'] == '1.9.4', 'Unexpected author identity')
+    require(author['url'] in (script_url, 'https://github.com/BB-CHICKEN/venera-jm/releases/latest/download/recode-jm.js'), 'Unexpected author URL')
+    require(version['version'] == author['version'] and author['description'] == version['notes'], 'Author text differs')
+    require(candidate == {**author, 'url': script_url}, 'Author entry differs from approval')
+    require(hashlib.sha256(download(script_url)).hexdigest() == SCRIPT_SHA, 'JM script differs')
+    old_base = f'https://github.com/{REPO}/releases/download/{PREVIOUS}'
+    old = download(old_base + '/index.json')
+    require(hashlib.sha256(old).hexdigest() == PREVIOUS_INDEX_SHA, 'Previous main index differs')
+    require(json.loads(files['index.json']) == json.loads(old) + [candidate], 'Delta must be exactly one JM row')
+    for name in ('extended.json', 'mods.json'):
+        require(files[name] == download(f'{old_base}/{name}'), f'Previous asset differs: {name}')
+
+
+def stage(directory):
+    base = f'https://raw.githubusercontent.com/{REPO}/{COMMIT}/{BATCH}'
+    files = {name: download(f'{base}/{name}') for name in ASSETS}
+    verify(files)
+    verify_delta(files)
+    for name, data in files.items():
+        (directory / name).write_bytes(data)
+    notes = download(base + '/release-notes.md').decode('utf8')
+    notes += f'\n批准快照：[{COMMIT}](https://github.com/{REPO}/tree/{COMMIT}/{BATCH})\n'
     (directory / 'notes.md').write_text(notes, encoding='utf8')
 
 
@@ -85,10 +95,9 @@ def publish():
             'Requires the exact approved main dispatch')
     require(api('users/' + os.environ['GITHUB_ACTOR'])['type'] == 'User', 'Expected a user dispatch')
     prefix = f'repos/{REPO}/releases'
-    archive = gh('api', f'repos/{REPO}/actions/artifacts/{ARTIFACT}/zip')
     with tempfile.TemporaryDirectory() as tmp:
         directory = Path(tmp)
-        stage(archive, directory)
+        stage(directory)
         latest = api(prefix + '/latest')['tag_name']
         require(latest in (PREVIOUS, TAG), 'Latest changed since approval')
         pages = json.loads(gh('api', '--paginate', '--slurp', prefix))
@@ -112,8 +121,10 @@ def publish():
         latest = api(prefix + '/latest')
         require(latest['tag_name'] == TAG and not latest['draft'] and set(a['name'] for a in latest['assets']) == set(ASSETS), 'Latest assets differ')
         require(api(f'repos/{REPO}/commits/{TAG}')['sha'] == COMMIT, 'Tag commit differs')
-        verify({n: download(f'https://github.com/{REPO}/releases/latest/download/{n}') for n in ASSETS})
-        print(f'Verified {latest["html_url"]}, commit {COMMIT}, 25/62/4, 91 unique keys.')
+        public = {n: download(f'https://github.com/{REPO}/releases/latest/download/{n}') for n in ASSETS}
+        verify(public)
+        verify_delta(public)
+        print(f'Verified {latest["html_url"]}, commit {COMMIT}, 26/62/4, 92 unique keys.')
 
 
 if __name__ == '__main__':
