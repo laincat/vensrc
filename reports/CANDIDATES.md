@@ -1,14 +1,14 @@
 # 上游候选试跑短名单
 
-核验时间：2026-12-03T02:55:46.476352+00:00（UTC）。本轮试跑 40 个候选（每轮上限 40 个），还有 8 个等待首次试跑。
-待审构建 522 个：自动收录通道 116 个，试跑但不收录 406 个；未登记仓库的 37 个文件只列出、不下载执行（见 UPDATES.md）。
+核验时间：2026-12-03T03:22:00.477040+00:00（UTC）。本轮试跑 38 个候选（每轮上限 40 个），还有 0 个等待首次试跑。
+待审构建 521 个：自动收录通道 115 个，试跑但不收录 406 个；未登记仓库的 37 个文件只列出、不下载执行（见 UPDATES.md）。
 试跑与已审阅构建使用同一隔离容器，VeneraX 与 Venera-Next 各跑一次；「通过」指核心阅读链路通过，不代表其他能力可用。
 
 ## 已排入自动收录（下一轮开始时再次复核并写入清单）
 
 | key | 名称 | 现有版本 → 新版本 | 仓库 |
 | --- | --- | --- | --- |
-| jm | 禁漫天堂 | 1.9.3 → 1.9.4 | BB-CHICKEN/venera-jm |
+| pic12345 | 美女图库 | 首次收录 → 1.0.1 | meaninglesslyy/venera-config |
 
 ## 自动收录观察期
 
@@ -16,8 +16,9 @@
 
 | key | 新版本 | 旧版本 | 本轮订阅选中 | 连续选中轮数 | 起算时间 |
 | --- | --- | --- | --- | --- | --- |
-| jm | 1.9.3 | 1.9.2 | 新构建 | 1 | 2026-12-03T02:55:46.476352+00:00 |
-| mycomic | 1.2.0 | 1.1.0 | 新构建 | 3 | 2026-12-01T11:03:55.618094+00:00 |
+| jm | 1.9.3 | 1.9.2 | 未选中新构建（保留旧构建） | 0 |  |
+| jm | 1.9.4 | 1.9.3 | 新构建 | 1 | 2026-12-03T03:22:00.477040+00:00 |
+| mycomic | 1.2.0 | 1.1.0 | 新构建 | 4 | 2026-12-01T11:03:55.618094+00:00 |
 
 ## 试跑通过、等待人工确认
 
@@ -38,6 +39,7 @@
 | bh3 | 《崩坏3》IP站 | 1.0.2 | LX7kM9/venera-configs | 版本 1.0.2 未严格高于清单现有版本 1.0.2 | 无 | 通过 | 通过 |
 | bzmgcn | 包子漫画 | 1.1.1 | YUIRIKIiii/venera-sources | 与清单现有源重名或属于已合并的 key | 无 | 通过 | 通过 |
 | ccc | CCC追漫台 | 1.0.2 | nightcat3254/venera-sources | 版本 1.0.2 未严格高于清单现有版本 1.0.2 | 无 | 通过 | 通过 |
+| ccc | CCC追漫台 | 1.0.2 | hea784/venera-configs | 版本 1.0.2 未严格高于清单现有版本 1.0.2 | 无 | 通过 | 通过 |
 | ccc | CCC追漫台 | 1.0.9 | Junkrat9527/venera-sources | 同 key 同版本有多个不同构建，需人工选择 | 无 | 通过 | 通过 |
 | ccc | CCC追漫台 | 1.0.9 | LX7kM9/venera-configs | 同 key 同版本有多个不同构建，需人工选择 | 无 | 通过 | 通过 |
 | ccc | CCC追漫台 | 1.0.9 | lldaydayhappy/venera-sources | 新增主机名：raw.githubusercontent.com | raw.githubusercontent.com | 通过 | 通过 |
@@ -62,6 +64,7 @@
 | gfmh | 古风漫画 | 1.3.1 | LX7kM9/venera-configs | 与清单现有源重名或属于已合并的 key | 无 | 通过 | 通过 |
 | globalcomix | GlobalComix 中文 | 1.0.0 | LX7kM9/venera-configs | 新 key 涉及凭据能力：cookie | 无 | 通过 | 通过 |
 | globalcomix | GlobalComix 中文 | 1.0.0 | handahao666-boop/venera_comic_source | 新 key 涉及凭据能力：cookie | 无 | 通过 | 通过 |
+| hcomic | H-Comic | 1.0.1 | hea784/venera-configs | 版本 1.0.1 未严格高于清单现有版本 1.0.1 | 无 | 通过 | 通过 |
 | hot_manga | 热辣漫画 | 1.0.1 | Magentadots/venera-configs | 本仓库自建维护的源，不自动替换 | 无 | 通过 | 通过 |
 | hot_manga | 热辣漫画 | 1.0.1 | nightcat3254/venera-sources | 本仓库自建维护的源，不自动替换 | 无 | 通过 | 通过 |
 | isamanhua | 爱飒漫画 | 1.0.0 | Zicheng0326/my-venera-sources | 版本 1.0.0 未严格高于清单现有版本 1.0.0 | 无 | 通过 | 通过 |
@@ -73,6 +76,7 @@
 | laimanhua_split | 来漫画（分流） | 1.2.2 | Junkrat9527/venera-sources | 新增主机名：cdn.jsdelivr.net | cdn.jsdelivr.net | 通过 | 通过 |
 | lanraragi | Lanraragi | 1.2.0 | coldnighten/venera-configs | 版本 1.2.0 未严格高于清单现有版本 1.2.1 | 无 | 通过 | 通过 |
 | lanraragi | Lanraragi | 1.2.0 | VComic-org/venera-comic-source | 版本 1.2.0 未严格高于清单现有版本 1.2.1 | 无 | 通过 | 通过 |
+| lanraragi | Lanraragi | 1.2.0 | zhimouzhou/venera-manga-sources | 版本 1.2.0 未严格高于清单现有版本 1.2.1 | 无 | 通过 | 通过 |
 | lanraragi | Lanraragi | 1.2.3 | LX7kM9/venera-configs | 新增主机名：127.0.0.1 | 127.0.0.1 | 通过 | 通过 |
 | lanraragi | Lanraragi | 1.2.3 | lldaydayhappy/venera-sources | 新增主机名：127.0.0.1、raw.githubusercontent.com | 127.0.0.1、raw.githubusercontent.com | 通过 | 通过 |
 | lanraragi | Lanraragi | 1.3.1 | LX7kM9/venera-configs | 新增主机名：127.0.0.1 | 127.0.0.1 | 通过 | 通过 |
@@ -89,6 +93,7 @@
 | manhuagui | 漫画柜 | 1.2.2 | YHQY-Dev/venera-sources | 与清单现有源重名或属于已合并的 key | 无 | 通过 | 通过 |
 | manhuaren | 漫画人 | 1.0.1 | nightcat3254/venera-sources | 版本 1.0.1 未严格高于清单现有版本 1.0.1 | 无 | 通过 | 通过 |
 | manhuaren | 漫画人 | 1.0.1 | Taototo/venera-comic-sources | 版本 1.0.1 未严格高于清单现有版本 1.0.1 | 无 | 通过 | 通过 |
+| manhuaren | 漫画人 | 1.0.1 | hea784/venera-configs | 版本 1.0.1 未严格高于清单现有版本 1.0.1 | 无 | 通过 | 通过 |
 | manhuaren | 漫画人 | 2.0.0 | Junkrat9527/venera-sources | 新增主机名：cdn.jsdelivr.net | cdn.jsdelivr.net | 通过 | 通过 |
 | manhuaren | 漫画人 | 2.0.1 | LX7kM9/venera-configs | 新增主机名：cdn.jsdelivr.net | cdn.jsdelivr.net | 通过 | 通过 |
 | manhuashe | 漫画社 | 1.0.2 | LX7kM9/venera-configs | 同 key 同版本有多个不同构建，需人工选择 | 311s.com、cdn.jsdelivr.net、github.com、www.311s.com | 通过 | 通过 |
@@ -181,6 +186,7 @@
 | bilimanga | 嗶哩漫畫 | 1.1.0 | n3114576614-cell/N_venera_source | 版本 1.1.0 未严格高于清单现有版本 1.1.7 | 无 | 断在 image.download：反爬拦截：Cloudflare challenge requires browser verification | 断在 image.download：反爬拦截：Cloudflare challenge requires browser verification |
 | bilimanga | 嗶哩漫畫 | 1.1.3 | hgnbh/sw | 版本 1.1.3 未严格高于清单现有版本 1.1.7 | 无 | 断在 image.download：反爬拦截：Cloudflare challenge requires browser verification | 断在 image.download：反爬拦截：Cloudflare challenge requires browser verification |
 | bilimanga | 嗶哩漫畫 | 1.2.0 | meaninglesslyy/venera-config | 新增主机名：cdn.jsdelivr.net | cdn.jsdelivr.net | 断在 image.download：反爬拦截：Cloudflare challenge requires browser verification | 断在 image.download：反爬拦截：Cloudflare challenge requires browser verification |
+| bilimanga | 嗶哩漫畫 | 1.2.7 | handahao666-boop/venera_comic_source | 新增主机名：raw.githubusercontent.com | raw.githubusercontent.com | 断在 image.download：反爬拦截：Cloudflare challenge requires browser verification | 断在 image.download：反爬拦截：Cloudflare challenge requires browser verification |
 | bilimanga | 哔哩漫画 | 1.6.2 | Junkrat9527/venera-sources | 新增主机名：cdn.jsdelivr.net | cdn.jsdelivr.net | 断在 image.download：反爬拦截：Cloudflare challenge requires browser verification | 断在 image.download：反爬拦截：Cloudflare challenge requires browser verification |
 | bilimanga | 哔哩漫画 | 2.4.7 | LX7kM9/venera-configs | 新增主机名：127.0.0.1、cdn.jsdelivr.net、f-droid.org、images.weserv.nl、wsrv.nl、www.bilicomic.net | 127.0.0.1、cdn.jsdelivr.net、f-droid.org、images.weserv.nl、wsrv.nl、www.bilicomic.net | 断在 image.decode：未执行 | 断在 image.decode：未执行 |
 | bukamh | 布卡漫画 | 1.0.0 | YHQY-Dev/venera-sources | 版本 1.0.0 未严格高于清单现有版本 1.2.9 | 无 | 断在 search.load：需要登录：Invalid status: 403 | 断在 search.load：需要登录：Invalid status: 403 |
@@ -194,6 +200,7 @@
 | comic_walker | カドコミ | 1.0.2 | hgnbh/sw | 同 key 有更高版本的候选 1.1.0 | 无 | 断在 image.decode：未执行 | 断在 image.decode：未执行 |
 | comic_walker | カドコミ | 1.0.2 | token1008/venera-cn-64bit | 同 key 有更高版本的候选 1.1.0 | 无 | 断在 image.decode：未执行 | 断在 image.decode：未执行 |
 | comic_walker | カドコミ | 1.0.2 | maplessovo/venera-configs | 同 key 有更高版本的候选 1.1.0 | 无 | 断在 image.decode：未执行 | 断在 image.decode：未执行 |
+| comic_walker | カドコミ | 1.0.2 | hea784/venera-configs | 同 key 有更高版本的候选 1.1.0 | 无 | 断在 search.load：HTTP 错误：HTTP 400: {     "message": "UserAgentの形式が不正です",     "code": "invalid_request_parameter" } | 断在 search.load：HTTP 错误：HTTP 400: {     "message": "UserAgentの形式が不正です",     "code": "invalid_request_parameter" } |
 | comic_walker | カドコミ | 1.1.0 | coldnighten/venera-configs | 自动收录通道，两端试跑未全部通过 | 无 | 断在 explore[0].load：前置能力未通过：Source setup or initialization did not complete | 断在 explore[0].load：前置能力未通过：Source setup or initialization did not complete |
 | comic_walker | カドコミ | 1.3.2 | Junkrat9527/venera-sources | 新增主机名：comic-walker.com | comic-walker.com | 断在 image.decode：未执行 | 断在 image.decode：未执行 |
 | comic_walker | カドコミ | 1.3.2 | LX7kM9/venera-configs | 新增主机名：comic-walker.com | comic-walker.com | 断在 image.decode：未执行 | 断在 image.decode：未执行 |
@@ -292,6 +299,7 @@
 | hotmanga | 热辣漫画备用 | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 自动收录通道，两端试跑未全部通过 | cdn.jsdelivr.net、www.manga2024.com | 断在 search.load：返回结构或样本不满足契约：当前关键词或列表为空，需复核样本或解析规则 | 断在 search.load：返回结构或样本不满足契约：当前关键词或列表为空，需复核样本或解析规则 |
 | ikanman | 爱看漫 | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 与清单现有源重名或属于已合并的 key | 无 | 断在 search.load：HTTP 错误：搜索失败: 404 | 断在 search.load：HTTP 错误：搜索失败: 404 |
 | ikanmantw | 爱看漫繁体 | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 自动收录通道，两端试跑未全部通过 | cdn.jsdelivr.net、tw.manhuagui.com | 断在 search.load：HTTP 错误：搜索失败: 404 | 断在 search.load：HTTP 错误：搜索失败: 404 |
+| ikmmh | 爱看漫 | 1.0.7 | hea784/venera-configs | 同 key 有更高版本的候选 3.0.2 | 无 | 断在 search.load：需要登录：当前关键词或列表为空，需复核样本或解析规则 | 断在 search.load：需要登录：当前关键词或列表为空，需复核样本或解析规则 |
 | ikmmh | 爱看漫 | 1.0.7 | Magentadots/venera-configs | 同 key 有更高版本的候选 3.0.1 | 无 | 断在 search.load：需要登录：当前关键词或列表为空，需复核样本或解析规则 | 断在 search.load：需要登录：当前关键词或列表为空，需复核样本或解析规则 |
 | ikmmh | 爱看漫 | 1.0.7 | nightcat3254/venera-sources | 同 key 有更高版本的候选 3.0.1 | 无 | 断在 search.load：需要登录：当前关键词或列表为空，需复核样本或解析规则 | 断在 search.load：需要登录：当前关键词或列表为空，需复核样本或解析规则 |
 | ikmmh | 爱看漫 | 1.0.8 | VComic-org/venera-comic-source | 新增主机名：raw.githubusercontent.com、ymcdnyfqdapp.ikmmh.com | raw.githubusercontent.com、ymcdnyfqdapp.ikmmh.com | 断在 search.load：需要登录：当前关键词或列表为空，需复核样本或解析规则 | 断在 search.load：需要登录：当前关键词或列表为空，需复核样本或解析规则 |
@@ -310,6 +318,7 @@
 | jm | 禁漫天堂 | 1.4.1 | maplessovo/venera-configs | 版本 1.4.1 未严格高于清单现有版本 1.9.3 | 无 | 断在 comic.loadEp：源配置错误：Invalid Data | 断在 comic.loadEp：源配置错误：Invalid Data |
 | jm | 禁漫天堂 | 1.4.2 | ChopDream/venera-source-hub | 版本 1.4.2 未严格高于清单现有版本 1.9.3 | 无 | 断在 comic.loadEp：源配置错误：Invalid Data | 断在 comic.loadEp：源配置错误：Invalid Data |
 | jm | 禁漫天堂 | 1.4.3 | yuxuanmian/venera-configs | 版本 1.4.3 未严格高于清单现有版本 1.9.3 | 无 | 断在 comic.loadEp：源配置错误：Invalid Data | 断在 comic.loadEp：源配置错误：Invalid Data |
+| jm | 禁漫天堂 | 1.4.3 | hea784/venera-configs | 版本 1.4.3 未严格高于清单现有版本 1.9.4 | 无 | 断在 comic.loadEp：HTTP 错误：Invalid Status Code: 500 | 断在 comic.loadEp：源配置错误：Invalid Data |
 | jm | 禁漫天堂 | 1.4.3 | lldaydayhappy/venera-sources | 版本 1.4.3 未严格高于清单现有版本 1.9.3 | 无 | 断在 comic.loadEp：源配置错误：Invalid Data | 断在 comic.loadEp：源配置错误：Invalid Data |
 | jm | 禁漫天堂 | 1.4.3 | Magentadots/venera-configs | 版本 1.4.3 未严格高于清单现有版本 1.9.3 | 无 | 断在 search.load：HTTP 错误：Invalid Status Code: 404 | 断在 search.load：HTTP 错误：Invalid Status Code: 404 |
 | jm | 禁漫天堂 | 1.4.3 | VComic-org/venera-comic-source | 版本 1.4.3 未严格高于清单现有版本 1.9.3 | 无 | 断在 comic.loadEp：源配置错误：Invalid Data | 断在 comic.loadEp：源配置错误：Invalid Data |
@@ -483,8 +492,8 @@
 | sources_hub | 漫画源聚合与全量导入器 | 1.0.0 | Magentadots/venera-configs | 自动收录通道，两端试跑未全部通过 | appcn.baozimh.com、bakamh.com、biccam.com、cdn.jsdelivr.net、cn.bzmgcn.com、mycomic.com | 断在 image.download：需要登录：Image HTTP 403 | 断在 image.download：需要登录：Image HTTP 403 |
 | tencent_comics | 腾讯动漫 | 1.1.3 | Junkrat9527/venera-sources | 与清单现有源重名或属于已合并的 key | 无 | 断在 comic.loadInfo：源配置错误：Comic detail selector no longer matches | 断在 comic.loadInfo：源配置错误：Comic detail selector no longer matches |
 | test | 测试源 | 1.0.0 | LX7kM9/venera-configs | 自动收录通道，两端试跑未全部通过 | cdn.jsdelivr.net | 断在 search.load：返回结构或样本不满足契约：当前关键词或列表为空，需复核样本或解析规则 | 断在 search.load：返回结构或样本不满足契约：当前关键词或列表为空，需复核样本或解析规则 |
-| tooopen | 美图公社 | 1.0.6 | LX7kM9/venera-configs | 自动收录通道，两端试跑未全部通过 | 161.248.86.5、cdn.jsdelivr.net、desk.tooopen.com、imgfzone.tooopen.com、tooopen.com、www.desk.tooopen.com、www.tooopen.com | 断在 search.load：源配置错误：网络请求超时，请重试 | 断在 comic.loadEp：源配置错误：未找到图片。 |
-| ttkmh | 天天看漫画 | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 自动收录通道，两端试跑未全部通过 | cdn.jsdelivr.net、www.ttkmh.com | 断在 search.load：反爬拦截：Cloudflare challenge requires browser verification | 断在 search.load：反爬拦截：Cloudflare challenge requires browser verification |
+| tooopen | 美图公社 | 1.0.6 | LX7kM9/venera-configs | 自动收录通道，两端试跑未全部通过 | 161.248.86.5、cdn.jsdelivr.net、desk.tooopen.com、imgfzone.tooopen.com、tooopen.com、www.desk.tooopen.com、www.tooopen.com | 断在 search.load：源配置错误：网络请求超时，请重试 | 通过 |
+| ttkmh | 天天看漫画 | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 自动收录通道，两端试跑未全部通过 | cdn.jsdelivr.net、www.ttkmh.com | 断在 search.load：网络错误：网络请求失败 | 断在 search.load：网络错误：网络请求失败 |
 | u17 | 有妖气 | 1.0.0 | weihanlong267-spec/Venera-Next-sources | 自动收录通道，两端试跑未全部通过 | cdn.jsdelivr.net、u17.com | 断在 search.load：DNS 错误：网络请求失败 | 断在 search.load：DNS 错误：网络请求失败 |
 | update_notice | 源更新提醒 | 1.1.0 | LX7kM9/venera-configs | 自动收录通道，两端试跑未全部通过 | cdn.jsdelivr.net、ghfast.top、raw.githubusercontent.com | 断在 search.load：返回结构或样本不满足契约：当前关键词或列表为空，需复核样本或解析规则 | 断在 search.load：返回结构或样本不满足契约：当前关键词或列表为空，需复核样本或解析规则 |
 | venera_diag | 诊断与日志上传 | 2.1.2 | token1008/venera-cn-64bit | 新 key 涉及凭据能力：authorization、cookie | 无 | 断在 comic.loadInfo：返回结构或样本不满足契约：详情没有返回章节 | 断在 comic.loadInfo：返回结构或样本不满足契约：详情没有返回章节 |
@@ -542,7 +551,6 @@
 | manwaba | 漫蛙吧 | 1.1.4 | Magentadots/venera-configs | 试跑访问新增主机名：52.128.238.250、manwauu.cc | 无 | 通过 | 通过 |
 | mwuu | 漫蛙漫画 | 1.2.0 | Angus-fw/venera-configs | 不同 key 的详情请求指向清单已有站点 | cdn.jsdelivr.net、manwari.cc、mwuu.cc | 通过 | 通过 |
 | photo_deck_4khd | SZZS / 4KHD | 0.1.7 | tide23333-max/venera-photo-sources | 不同 key 的详情请求指向清单已有站点 | 4khd.com、en.girlstop.info、girlstop.info、i0.wp.com、img.4khd.com、me.girlstop.info、pic.4khd.com、raw.githubusercontent.com、szzs.uuss.uk、www.4khd.com | 通过 | 通过 |
-| pic12345 | 美女图库 | 1.0.1 | meaninglesslyy/venera-config | 两端实际阅读样本不一致 | cdn.jsdelivr.net、m.pic12345.net | 通过 | 通过 |
 | private_myhl | 魅影画廊 | 1.0.2 | Taototo/venera-comic-sources | 试跑访问新增主机名：tk3.myhl005.sbs | 无 | 通过 | 通过 |
 | xiutaku | Xiutaku | 1.2.0 | meaninglesslyy/venera-config | 试跑访问新增主机名：i.xiutaku.com | 无 | 通过 | 通过 |
 | ykmh | 优酷漫画 | 1.1.0 | lldaydayhappy/venera-sources | 试跑访问新增主机名：js100.haotuyk.top | 无 | 通过 | 通过 |

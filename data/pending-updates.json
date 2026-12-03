@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-03T02:35:16.940718+00:00",
+  "checkedAt": "2026-12-03T03:03:17.449375+00:00",
   "updates": [
     {
       "id": "fdab1f9f87c055e33fdf069a744ef1ed60c1f421c4c85806b5e69412be9a6ee3",
@@ -138,7 +138,7 @@
         "repository": "Magentadots/venera-configs"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "c36110d27ea41a64fdd9f1180bc3cf4b0936b0cdffa0fb30a14c5c8c64612236",
@@ -193,7 +193,7 @@
         "manwari.cc",
         "mwuu.cc"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "a2a515bde9bb5c7b7c1b22417559e7d4db03e872523cef4053b9808c11cf93de",
@@ -227,37 +227,6 @@
         "kkmh.com"
       ],
       "trial": false
-    },
-    {
-      "id": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584",
-      "key": "jm",
-      "name": "禁漫天堂",
-      "version": "1.9.4",
-      "fileName": "recode-jm.js",
-      "url": "https://raw.githubusercontent.com/BB-CHICKEN/venera-jm/5996229a5b7387c66082b19ba5dc5d4e0f3e1aef/recode-jm.js",
-      "sha256": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584",
-      "repository": "BB-CHICKEN/venera-jm",
-      "minAppVersion": "1.16.0",
-      "sample": {
-        "comicId": "1485211",
-        "epId": "ep_1485211",
-        "keyword": "火影"
-      },
-      "trackedBy": [
-        "BB-CHICKEN/venera-jm"
-      ],
-      "priority": 20,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：自动收录（1.9.3 → 1.9.4，未新增主机名）",
-      "lane": "auto",
-      "reason": "auto",
-      "detail": "1.9.3 → 1.9.4，未新增主机名",
-      "baseline": {
-        "id": "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74",
-        "version": "1.9.3",
-        "repository": "BB-CHICKEN/venera-jm"
-      },
-      "newHosts": [],
-      "trial": true
     },
     {
       "id": "e696aaf1b4fb36d0bc29591fc407854c89e43ff4280211233192eb66b45963ed",
@@ -422,13 +391,13 @@
         "ChopDream/venera-source-hub"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.2 未严格高于清单现有版本 1.9.3）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.2 未严格高于清单现有版本 1.9.4）",
       "lane": "trial",
       "reason": "version",
-      "detail": "版本 1.4.2 未严格高于清单现有版本 1.9.3",
+      "detail": "版本 1.4.2 未严格高于清单现有版本 1.9.4",
       "baseline": {
-        "id": "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74",
-        "version": "1.9.3",
+        "id": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584",
+        "version": "1.9.4",
         "repository": "BB-CHICKEN/venera-jm"
       },
       "newHosts": [],
@@ -669,7 +638,7 @@
         "cdn.jsdelivr.net",
         "roum28.xyz"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "e7dda68f4770edfad5e0bf4842c7e7ed2b0542112e72627bf67ee08716850446",
@@ -991,7 +960,7 @@
       "newHosts": [
         "hanime1.me"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "729836e4e65b01161f5ba1f9998fdc1630d08dd6407e480f063d578cfa7ea7c7",
@@ -1020,7 +989,7 @@
         "i2.nhentai.net",
         "t2.nhentai.net"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "d1907a2788fe9f6c3f91282c458ea3564dd0cdd7be04f6abe543b1ef98108825",
@@ -1086,7 +1055,7 @@
       "newHosts": [
         "raw.githubusercontent.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "3b96bb8d7338b89d295ba6be2615c3ff7a1bde3a857141ae7777e5bd068dd40a",
@@ -1270,7 +1239,7 @@
       "newHosts": [
         "m.ac.qq.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "113b94d281f16f53877f75c18df909c2e0b3e3233746cb99ac7b3976e6cc0398",
@@ -1783,7 +1752,7 @@
         "repository": "venera-app/venera-configs"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "8ba27a5dee5e7f62c10f73144c1de0ee210d1d244e6e4dbaaf7b5e03fe1de875",
@@ -1870,7 +1839,7 @@
         "repository": "handahao666-boop/venera_comic_source"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "89743e3f5d48a5b8d063c3209097c0249cc5b3e2b0a862552235ca38108dc804",
@@ -1901,7 +1870,7 @@
         "repository": "zakkida/venera-sources"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "7953ba194590d960e21fe25f5a6ec440203436184beb685bb12bbe28a4d318e2",
@@ -1932,7 +1901,7 @@
         "repository": "handahao666-boop/venera_comic_source"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "7d62ecc297375fbb0b7428e6fd34983106223d7a4412e7df9a3b078001908839",
@@ -1963,7 +1932,7 @@
         "repository": "Magentadots/venera-configs"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "cfc7ddb4645bd99fe7fdf2c161cccd45c9cbb62e1164570c5f220cc16536af40",
@@ -2038,17 +2007,17 @@
         "hea784/venera-configs"
       ],
       "priority": 20,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.3 未严格高于清单现有版本 1.9.3）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.3 未严格高于清单现有版本 1.9.4）",
       "lane": "trial",
       "reason": "version",
-      "detail": "版本 1.4.3 未严格高于清单现有版本 1.9.3",
+      "detail": "版本 1.4.3 未严格高于清单现有版本 1.9.4",
       "baseline": {
-        "id": "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74",
-        "version": "1.9.3",
+        "id": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584",
+        "version": "1.9.4",
         "repository": "BB-CHICKEN/venera-jm"
       },
       "newHosts": [],
-      "trial": false
+      "trial": true
     },
     {
       "id": "1a0824caf0a2e50c5cf58e78510a269a16132fed75a1b2a47e3f5356c647650f",
@@ -3526,13 +3495,13 @@
         "VComic-org/venera-comic-source"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.3 未严格高于清单现有版本 1.9.3）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.3 未严格高于清单现有版本 1.9.4）",
       "lane": "trial",
       "reason": "version",
-      "detail": "版本 1.4.3 未严格高于清单现有版本 1.9.3",
+      "detail": "版本 1.4.3 未严格高于清单现有版本 1.9.4",
       "baseline": {
-        "id": "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74",
-        "version": "1.9.3",
+        "id": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584",
+        "version": "1.9.4",
         "repository": "BB-CHICKEN/venera-jm"
       },
       "newHosts": [],
@@ -4711,7 +4680,7 @@
       "newHosts": [
         "m.ac.qq.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "ef411add79295e8eadfd2829f59168ceb9c51a9b242c8e2e7d5947405b343190",
@@ -4813,7 +4782,7 @@
       "newHosts": [
         "tw.manhuagui.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "bf7ceb95c7581e9d2be88cbccec1f52642310178493a3bd2e04e4dbd2f5f5302",
@@ -5090,7 +5059,7 @@
       "newHosts": [
         "manwa.me"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "6fad2dc6dbc90ebfbc9993b2ca1be598852d3aef8f3d41097e7613c91d453719",
@@ -5117,7 +5086,7 @@
       "newHosts": [
         "cn.webmota.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "ac108c730710ebc57cac9484a39acf6ee1ffd998b7f824601ffbd1d5ad6b8da6",
@@ -5951,13 +5920,13 @@
         "lldaydayhappy/venera-sources"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.3 未严格高于清单现有版本 1.9.3）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.3 未严格高于清单现有版本 1.9.4）",
       "lane": "trial",
       "reason": "version",
-      "detail": "版本 1.4.3 未严格高于清单现有版本 1.9.3",
+      "detail": "版本 1.4.3 未严格高于清单现有版本 1.9.4",
       "baseline": {
-        "id": "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74",
-        "version": "1.9.3",
+        "id": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584",
+        "version": "1.9.4",
         "repository": "BB-CHICKEN/venera-jm"
       },
       "newHosts": [],
@@ -7266,7 +7235,7 @@
         "www.soraraw.com",
         "www.soraraw.net"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "b1bdba83c70a5b60247944d4a6d55785462da9db1c284c3b21dd8f351c5d9c44",
@@ -7639,7 +7608,7 @@
         "dogemanga.com",
         "www.dogemanga.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "0b6e3d9c10acd166be0e59a649be68fc7f05855998f21e1b7a7d83ad2507dca4",
@@ -7669,7 +7638,7 @@
         "www.gutenberg.org",
         "www.w3.org"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "b07ef825a30055873ebd386daa7f6a4732f7a7d5b197bbc93693b87e383422d3",
@@ -7702,7 +7671,7 @@
         "www.desk.tooopen.com",
         "www.tooopen.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "2a330215eec93051cae7faa26ab79b06e3bd322122492597d78ca3564801c34c",
@@ -7732,7 +7701,7 @@
         "meitula.org",
         "www.meitula.org"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "4cc6a768c02333b851ba9427f2897a69af4ed6a8f17adb1de7baf20a66cffa81",
@@ -7867,7 +7836,7 @@
         "repository": "Junkrat9527/venera-sources"
       },
       "newHosts": [],
-      "trial": true
+      "trial": false
     },
     {
       "id": "b2e46a8fee35e575dae429fcbaafb9d87f09de944900e910a3484936760ae1a8",
@@ -8302,13 +8271,13 @@
         "Magentadots/venera-configs"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.3 未严格高于清单现有版本 1.9.3）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.3 未严格高于清单现有版本 1.9.4）",
       "lane": "trial",
       "reason": "version",
-      "detail": "版本 1.4.3 未严格高于清单现有版本 1.9.3",
+      "detail": "版本 1.4.3 未严格高于清单现有版本 1.9.4",
       "baseline": {
-        "id": "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74",
-        "version": "1.9.3",
+        "id": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584",
+        "version": "1.9.4",
         "repository": "BB-CHICKEN/venera-jm"
       },
       "newHosts": [],
@@ -8821,7 +8790,7 @@
         "cn.bzmgcn.com",
         "mycomic.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "d6f574c13a37a262d90d964305bf4e86fe9f8454206c1bf0528a0ff868502a0e",
@@ -8931,13 +8900,13 @@
         "maplessovo/venera-configs"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.1 未严格高于清单现有版本 1.9.3）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.1 未严格高于清单现有版本 1.9.4）",
       "lane": "trial",
       "reason": "version",
-      "detail": "版本 1.4.1 未严格高于清单现有版本 1.9.3",
+      "detail": "版本 1.4.1 未严格高于清单现有版本 1.9.4",
       "baseline": {
-        "id": "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74",
-        "version": "1.9.3",
+        "id": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584",
+        "version": "1.9.4",
         "repository": "BB-CHICKEN/venera-jm"
       },
       "newHosts": [],
@@ -9399,7 +9368,7 @@
         "span.page-numbers.current",
         "www.everia.club"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "bd1902405a618cd93132674566f9c8885fbf1b2fcaa9101177107e6449ea5165",
@@ -9427,7 +9396,7 @@
         "cdn.jsdelivr.net",
         "m.pic12345.net"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "b90e424a9b85056d234b340dc1ac02bfe11b3abf07ace4e5424c2d1d522be50e",
@@ -9589,7 +9558,7 @@
       "newHosts": [
         "www.manhuade.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "f0c44336e60ff75bed25c5022401cabe7ca58e6546bc244bfed7ea88c28e4b02",
@@ -9641,7 +9610,7 @@
       "newHosts": [
         "h-ciyuan.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "eddd1c834ec3a4baea59be68589657424eff61f45de8fc778cf2d399d0945ef8",
@@ -9891,13 +9860,13 @@
         "nightcat3254/venera-sources"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.1 未严格高于清单现有版本 1.9.3）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.1 未严格高于清单现有版本 1.9.4）",
       "lane": "trial",
       "reason": "version",
-      "detail": "版本 1.4.1 未严格高于清单现有版本 1.9.3",
+      "detail": "版本 1.4.1 未严格高于清单现有版本 1.9.4",
       "baseline": {
-        "id": "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74",
-        "version": "1.9.3",
+        "id": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584",
+        "version": "1.9.4",
         "repository": "BB-CHICKEN/venera-jm"
       },
       "newHosts": [],
@@ -10265,7 +10234,7 @@
         "mwmissing1.cc",
         "raw.githubusercontent.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "3a383515749605a38609e8b5260e1f9aaf6aefd4f2dde22a38c07d9e606b93f2",
@@ -10513,7 +10482,7 @@
         "szfwp.com",
         "www.szfwp.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "2fbb6236652b0ea8776cd46d1b44e4ffc57d7812576550ddfe824ec8688ec42d",
@@ -10565,13 +10534,13 @@
         "Taototo/venera-comic-sources"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.1 未严格高于清单现有版本 1.9.3）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.1 未严格高于清单现有版本 1.9.4）",
       "lane": "trial",
       "reason": "version",
-      "detail": "版本 1.4.1 未严格高于清单现有版本 1.9.3",
+      "detail": "版本 1.4.1 未严格高于清单现有版本 1.9.4",
       "baseline": {
-        "id": "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74",
-        "version": "1.9.3",
+        "id": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584",
+        "version": "1.9.4",
         "repository": "BB-CHICKEN/venera-jm"
       },
       "newHosts": [],
@@ -10748,7 +10717,7 @@
         "szzs.uuss.uk",
         "www.4khd.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "f8ebab172959a71ed447c310767c8623f1cc726a9ba0166881a4ef6f870064c5",
@@ -10805,7 +10774,7 @@
         "raw.githubusercontent.com",
         "www.danryoku.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "1cf4d225ad85622faac0ac3fe97707215d17383ab22b008ed60bbc17ff369de5",
@@ -11371,7 +11340,7 @@
         "m.haoduoman.com",
         "www.haoduoman.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "2bbc3b44b3fca765b8e4e984158a734aa5ad3811456e19cb9981e02a3ca1db74",
@@ -11431,7 +11400,7 @@
         "komiic.com",
         "www.komiic.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "3a0dded6b83d8e89281ffa73be5d038abb71163a1c25a5511f23f8ed173b07b6",
@@ -11460,7 +11429,7 @@
         "m.yymanhua.com",
         "www.yymanhua.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "50698ca2fc0ffdacdc0a52d8b8088176b9c2e86003268b4d23dda8addce1ca2d",
@@ -11488,7 +11457,7 @@
         "cdn.jsdelivr.net",
         "m.ymgjmh.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "146504b647d58270cf9d01138a948b4093ce9c2f368f7c7ec41625ab6d8d8482",
@@ -11597,7 +11566,7 @@
         "cdn.jsdelivr.net",
         "www.36mh.org"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "5d48f377b60a57c0fd076ad7a4b914946df474c44e658529a69a2c209051ec04",
@@ -11684,7 +11653,7 @@
         "cdn.jsdelivr.net",
         "www.ttkmh.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "151c2241e36e589666c35cf866d86918023bf69cf8e7d54178845b8211e30628",
@@ -11712,7 +11681,7 @@
         "cdn.jsdelivr.net",
         "www.dashumanhua.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "42df5b650c70a13e630fb1c773df6aae7824a73653993520c2a07ade1afb647a",
@@ -11740,7 +11709,7 @@
         "cdn.jsdelivr.net",
         "www.manhuayu88.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "4a946f6ca208e1aa7ad3156110c96eb9b4cef9c4c5d756b7ed9b142aad957d3c",
@@ -11768,7 +11737,7 @@
         "cdn.jsdelivr.net",
         "m.rumanhua2.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "2e9cc2c30d2819c99a43b2a43585875c21c84974ba34a03dc3e3035bed0f50b1",
@@ -11796,7 +11765,7 @@
         "cdn.jsdelivr.net",
         "m.pufei.cc"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "45c98e71b33e9d348861ed20e9e5e0854fb7dc93f334442ce798aabdaf3b0b05",
@@ -11849,7 +11818,7 @@
         "cdn.jsdelivr.net",
         "www.haoduoman.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "16b1ebeb1e1f37369367c35a7c24ece64394b5ff4487a7b5d2f52f6829bb0c26",
@@ -11927,7 +11896,7 @@
         "cdn.jsdelivr.net",
         "tw.manhuagui.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "b1fe28747575daa75b32248ff3824c6be4e6b5158b506939b2de5851ea8a61d3",
@@ -11955,7 +11924,7 @@
         "cdn.jsdelivr.net",
         "migudm.cn"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "df4e428166a6d9f0cff65f06f0f83f042dd7b2aec0dff3f60569e1d99db15319",
@@ -11983,7 +11952,7 @@
         "cdn.jsdelivr.net",
         "m.dmzj.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "08ac104b5091cfd0575948b4573f6f9045153ead15998494497f415c759cce1e",
@@ -12036,7 +12005,7 @@
         "cdn.jsdelivr.net",
         "u17.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "811e12f5038e4b6f3ae8460a3d501330273e8901e97e25dae1167ebf398cc44e",
@@ -12089,7 +12058,7 @@
         "cdn.jsdelivr.net",
         "komiic.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "0c20df919a92edfc6962d1d330bc9df2dde116ee3b2277989e83be71065ffa19",
@@ -12319,7 +12288,7 @@
         "cdn.jsdelivr.net",
         "www.dashumanhua.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "e7d3e3247c676edb741d8dbb25f68e5cf41e194b316e172eb16a61a50230fb5e",
@@ -12431,7 +12400,7 @@
         "cdn.jsdelivr.net",
         "www.feixuemh.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "6f2cc0230466a1f2abe28359f97a38f24330485a65f017c15d7061179a38e0d4",
@@ -12459,7 +12428,7 @@
         "cdn.jsdelivr.net",
         "mh.fumanhua.net"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "4603882d813be826486025455d18bfefd6af86e92e622c3a7d0e5f59c296b26d",
@@ -12546,7 +12515,7 @@
         "cdn.jsdelivr.net",
         "www.hanhuaba.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "58a18f3e65e6b93d755f7c6ffb661e8d27d61771d5b91253a7e010f4b53b19d4",
@@ -12574,7 +12543,7 @@
         "cdn.jsdelivr.net",
         "www.hhxxee.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "eb25ef1b967173041719bf2903c788d7126b59b93db3aec2c249c675e5e34265",
@@ -12602,7 +12571,7 @@
         "cdn.jsdelivr.net",
         "www.manga2024.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "f9cefbcbd1ca8f72665ee2ce94847a667e7096adca838987c6ca93e0a17bcd0f",
@@ -12655,7 +12624,7 @@
         "cdn.jsdelivr.net",
         "tw.manhuagui.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "27869910b1c6c5032f15f9f00f918f01fcb567151c9c612751f6edef0bb2be30",
@@ -12708,7 +12677,7 @@
         "cdn.jsdelivr.net",
         "www.jpm1234.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "e32f22a5c6a1edbd2b4d554f59821c09e31729a279238d49640344ddcb31c6a6",
@@ -12789,7 +12758,7 @@
         "cdn.jsdelivr.net",
         "www.manhua666.cc"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "51c51f302841a1c46c637538f507d9dbf52276caca943f04b41eecafc96181d1",
@@ -12817,7 +12786,7 @@
         "cdn.jsdelivr.net",
         "www.kanman.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "082b7b5f3d94fc81b0d8b2b154febd7558f591f9a23476b4d0635f5d126f9fd1",
@@ -12870,7 +12839,7 @@
         "cdn.jsdelivr.net",
         "m.wuqimh.net"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "b20307fccb8fa8717deb9ee25a09fdebdb4c20c3264d56406b4ed933992d7388",
@@ -12898,7 +12867,7 @@
         "cdn.jsdelivr.net",
         "m.522manhua.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "1efdff54fd28185f03bd11697370e16a2535b20c32fe61c2c707b3e1aaeb2214",
@@ -12982,7 +12951,7 @@
         "cdn.jsdelivr.net",
         "www.mkzhan.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "c9ee59de31161808432ad3672882c508e75b310bfe4ab8b04da682f15cee4942",
@@ -13010,7 +12979,7 @@
         "cdn.jsdelivr.net",
         "www.mumumh.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "53a3adca770d099642d4da4c80c3c18e9854807e367bb12bc233216a711bea49",
@@ -13038,7 +13007,7 @@
         "cdn.jsdelivr.net",
         "www.mxshm.top"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "0951a76595bf01f6c99d62ab8b49460ef38c4e393552fa8ac514c6d752be3e22",
@@ -13120,7 +13089,7 @@
         "cdn.jsdelivr.net",
         "m.roumh.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "b4ab2f8472a99eb4357c6dd3fb861e44265c8be3be4ae452dfd626fe08bad158",
@@ -13148,7 +13117,7 @@
         "cdn.jsdelivr.net",
         "mm.sfacg.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "86279ebe75df2d56f9990b4b3d9f6c7c0e0ff2ce27c0e493b5bae447337fac49",
@@ -13257,7 +13226,7 @@
         "cdn.jsdelivr.net",
         "xmanhua.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "f0cfd7e0bb1a5e78ea854e770ec3548f01c1cfd9de846ff56b45a60578ad7c32",
@@ -13285,7 +13254,7 @@
         "cdn.jsdelivr.net",
         "www.yibenmanhua.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "b152e216e84d22e76fc3a043d0f2b75f70ac6e70d4a2daaf063989dbd7a5dae6",
@@ -13313,7 +13282,7 @@
         "cdn.jsdelivr.net",
         "www.udm123.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "ef36d29508d9268539bc00e3259581272fd4cc2fdca8cc951fd1e22756e2b5ab",
@@ -13341,7 +13310,7 @@
         "cdn.jsdelivr.net",
         "www.yymanhua.com"
       ],
-      "trial": false
+      "trial": true
     },
     {
       "id": "46ab685a91fab10dc9f3e8b6ee5e6b3166067e43ef4585f5f047dd1165e6e2ac",
@@ -13501,7 +13470,7 @@
         "m.taomanhua.com",
         "mhpic.manhualang.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "c502bad23746384baf352bee7a4425a92b5d2293d0de6d464989c02040cdd823",
@@ -13528,7 +13497,7 @@
       "newHosts": [
         "www.733.so"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "3e601fef4cf97bc2ef723af643564b019e0c7b146ccd73ed0d853547f474dbe2",
@@ -14046,7 +14015,7 @@
         "repository": "YUIRIKIiii/venera-sources"
       },
       "newHosts": [],
-      "trial": true
+      "trial": false
     },
     {
       "id": "bdecb2aa93b51026f257c8ea3595e18b84ce027bbc1f47ee62d9e65b20c0dd67",
@@ -14231,13 +14200,13 @@
         "yuxuanmian/venera-configs"
       ],
       "priority": 0,
-      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.3 未严格高于清单现有版本 1.9.3）",
+      "state": "发现阶段只读取文本，未加载、未执行；通道：试跑但不收录（版本 1.4.3 未严格高于清单现有版本 1.9.4）",
       "lane": "trial",
       "reason": "version",
-      "detail": "版本 1.4.3 未严格高于清单现有版本 1.9.3",
+      "detail": "版本 1.4.3 未严格高于清单现有版本 1.9.4",
       "baseline": {
-        "id": "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74",
-        "version": "1.9.3",
+        "id": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584",
+        "version": "1.9.4",
         "repository": "BB-CHICKEN/venera-jm"
       },
       "newHosts": [],
@@ -14354,7 +14323,7 @@
         "gcore.jsdelivr.net",
         "kmansin09.top"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "c1f129e654e9031bc8582f7d65feeeb2d91b693a37e0835d77adcb4995baa514",
@@ -14439,7 +14408,7 @@
         "dokiraw.guru",
         "gcore.jsdelivr.net"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "dacecb6bf46a5a236c1f8617aa4c81369ae646d33c58d5e31c6374f0cdb6f02f",
@@ -14467,7 +14436,7 @@
         "gcore.jsdelivr.net",
         "klto9.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "2b843f03f678177daf3427836b293526cf2c3e7b4077918616928b1a9444b702",
@@ -14495,7 +14464,7 @@
         "gcore.jsdelivr.net",
         "hachiraw.win"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "dea854e67e2ad373a5cd21727e064a415f5b3a38bf15b9db83559df579532476",
@@ -14524,7 +14493,7 @@
         "gcore.jsdelivr.net",
         "pocket.shonenmagazine.com"
       ],
-      "trial": true
+      "trial": false
     },
     {
       "id": "8ec53577ba8e5a865589884f3d2be53ec108aff1085610124e66444e943c91b3",
@@ -15764,8 +15733,18 @@
   ],
   "newRepositories": [
     {
+      "repository": "laincat/Nekophage",
+      "description": "Nekularity 的桌面端：Venera 兼容源阅读与视频播放（Go + MyGo）",
+      "foundBy": "venera in:name,description"
+    },
+    {
       "repository": "laincat/VeneraCat-Sources",
       "description": "Shared cross-platform source collection and converters for VeneraCat",
+      "foundBy": "venera in:name,description"
+    },
+    {
+      "repository": "laincat/VeneraCat-Core",
+      "description": "Shared Go core for the Nekularity (iOS) and Nekophage (desktop) clients: Venera-compatible comic sources, video plugins, .venera backups. GPL-3.0",
       "foundBy": "venera in:name,description"
     },
     {
@@ -15851,16 +15830,6 @@
     {
       "repository": "3176289965f-ai/my-venera-sources",
       "description": "",
-      "foundBy": "venera in:name,description"
-    },
-    {
-      "repository": "laincat/VeneraCat-Core",
-      "description": "Shared Go core for the Nekularity (iOS) and Nekophage (desktop) clients: Venera-compatible comic sources, video plugins, .venera backups. GPL-3.0",
-      "foundBy": "venera in:name,description"
-    },
-    {
-      "repository": "laincat/Nekophage",
-      "description": "Nekularity 的桌面端：Venera 兼容源阅读与视频播放（Go + MyGo）",
       "foundBy": "venera in:name,description"
     },
     {
@@ -16615,8 +16584,20 @@
   ],
   "repositoryChecks": [
     {
+      "repository": "laincat/Nekophage",
+      "pushedAt": "2026-12-03T02:48:13Z",
+      "relevant": true,
+      "reason": "文件列表含索引或脚本线索"
+    },
+    {
       "repository": "laincat/VeneraCat-Sources",
-      "pushedAt": "2026-12-03T02:34:39Z",
+      "pushedAt": "2026-12-03T02:46:33Z",
+      "relevant": true,
+      "reason": "文件列表含索引或脚本线索"
+    },
+    {
+      "repository": "laincat/VeneraCat-Core",
+      "pushedAt": "2026-12-03T03:00:38Z",
       "relevant": true,
       "reason": "文件列表含索引或脚本线索"
     },
@@ -16658,7 +16639,7 @@
     },
     {
       "repository": "Kyosee/VeneraX",
-      "pushedAt": "2026-12-02T13:00:53Z",
+      "pushedAt": "2026-12-03T02:58:09Z",
       "relevant": true,
       "reason": "文件列表含索引或脚本线索"
     },
@@ -16725,18 +16706,6 @@
     {
       "repository": "3176289965f-ai/my-venera-sources",
       "pushedAt": "2026-11-30T02:31:49Z",
-      "relevant": true,
-      "reason": "文件列表含索引或脚本线索"
-    },
-    {
-      "repository": "laincat/VeneraCat-Core",
-      "pushedAt": "2026-12-03T02:34:18Z",
-      "relevant": true,
-      "reason": "文件列表含索引或脚本线索"
-    },
-    {
-      "repository": "laincat/Nekophage",
-      "pushedAt": "2026-12-03T02:34:42Z",
       "relevant": true,
       "reason": "文件列表含索引或脚本线索"
     },
@@ -17319,6 +17288,6 @@
   ],
   "trial": {
     "limit": 40,
-    "selected": 40
+    "selected": 38
   }
 }
