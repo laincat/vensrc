@@ -36,27 +36,23 @@ class AccountEvidenceTests(unittest.TestCase):
         self.envelope = {'schemaVersion': 1, 'runAttempt': '2', 'cli': cli,
                          'ref': 'refs/heads/main', 'checkedAt': self.now.isoformat(),
                          'runUrl': 'https://github.com/laincat/vensrc/actions/runs/1'}
-        original = self.data['client-results.json']['records']
-        anon = [self.clone(record, self.item) for record in original]
-        auth = copy.deepcopy(anon)
-        for record in auth:
-            record['source']['stages'].insert(2, {'path': 'account.login', 'status': 'passed'})
-            record['readingReceipt'] = dict(searchCount=1, downloadBytes=72, imageWidth=4, imageHeight=7,
-                                            detailFromSearch=True, episodeFromDetail=True)
-        self.anonymous = anon[0]
-        for record in anon:
-            record['source']['status'] = 'failed'
-            record['source']['stages'][2:] = [
-                {'path': 'account.login', 'status': 'skipped', 'category': 'credentials_missing'},
-                {'path': 'search.load', 'status': 'failed', 'category': 'auth_required', 'reason': 'Not logged in'},
-                {'path': 'explore[3].load', 'status': 'failed', 'category': 'config_error', 'reason': 'Not logged in'},
-            ]
-        self.patrol = {**self.envelope, 'records': [original[0], anon[0]], 'clientRecords': [original[1], anon[1]]}
+        original, = self.data['client-results.json']['records']
+        authenticated = self.clone(original, self.item)
+        authenticated['source']['stages'].insert(2, {'path': 'account.login', 'status': 'passed'})
+        authenticated['readingReceipt'] = dict(searchCount=1, downloadBytes=72, imageWidth=4, imageHeight=7,
+                                               detailFromSearch=True, episodeFromDetail=True)
+        self.anonymous = self.clone(original, self.item)
+        self.anonymous['source']['status'] = 'failed'
+        self.anonymous['source']['stages'][2:] = [
+            {'path': 'account.login', 'status': 'skipped', 'category': 'credentials_missing'},
+            {'path': 'search.load', 'status': 'failed', 'category': 'auth_required', 'reason': 'Not logged in'},
+            {'path': 'explore[3].load', 'status': 'failed', 'category': 'config_error', 'reason': 'Not logged in'},
+        ]
+        self.patrol = {**self.envelope, 'records': [original, self.anonymous]}
         self.account = {**self.envelope, 'sites': [{'site': self.site['site'], 'key': self.item['key'],
-                                                   'records': [accounts.sanitized(record) for record in auth]}]}
+                                                   'records': [accounts.sanitized(authenticated)]}]}
         self.account['cli'] = {**cli, 'imageId': 'separate-build'}
-        for name in ('scripts/client_bridge.mjs', 'scripts/prepare_client.py', 'monitor/clients.json',
-                     *(f'{frozen.BATCH}/{asset}' for asset in frozen.ASSETS)):
+        for name in (f'{frozen.BATCH}/{asset}' for asset in frozen.ASSETS):
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes((audit.ROOT / name).read_bytes())
@@ -125,9 +121,7 @@ class AccountEvidenceTests(unittest.TestCase):
         self.site.update(key='jm', buildId=item['id'])
         self.write_plan()
         self.write_catalog()
-        for records in (self.patrol['records'], self.patrol['clientRecords']):
-            records[1] = self.clone(records[1], item)
-        self.anonymous = self.patrol['records'][1]
+        self.anonymous = self.patrol['records'][1] = self.clone(self.anonymous, item)
         site = self.account['sites'][0]
         site['key'] = 'jm'
         site['records'] = [self.clone(record, item) for record in site['records']]
@@ -162,6 +156,20 @@ class AccountEvidenceTests(unittest.TestCase):
                 self.assertIsNone(self.proof())
         self.account['sites'][0]['records'].append(record)
         self.assertIsNone(self.proof())
+
+    def test_mixed_client_evidence_cannot_admit_a_reviewed_build(self):
+        self.assertIsNotNone(self.proof())
+        record, = self.account['sites'][0]['records']
+        next_record = {**record, 'runtimeProfile': 'venera-next'}
+        with patch.dict(self.account['sites'][0], records=[record, next_record]):
+            self.assertIsNone(self.proof())
+        with patch.dict(self.patrol, clientRecords=[next_record]):
+            self.assertIsNone(self.proof())
+        with patch.dict(self.patrol, records=[*self.patrol['records'], next_record]):
+            self.assertIsNone(self.proof())
+        profiles = self.account['cli']['clientProfiles']
+        with patch.dict(self.account['cli'], clientProfiles={**profiles, 'venera-next': {}}):
+            self.assertIsNone(self.proof())
 
     def test_receipt_must_be_the_same_main_run_and_exact_reviewed_build(self):
         for field in ('ref', 'runUrl', 'runAttempt', 'catalogSha256', 'accountPlanSha256', 'schemaVersion'):
@@ -201,7 +209,6 @@ class AccountEvidenceTests(unittest.TestCase):
         self.catalog['sources'].append(replacement)
         self.write_catalog()
         self.patrol['records'].append(self.clone(self.anonymous, replacement))
-        self.patrol['clientRecords'].append(self.clone(self.patrol['clientRecords'][1], replacement))
         audit.publish(self.patrol, self.root, self.account)
         self.assertEqual(self.locks()[-1]['buildId'], self.item['id'])
         self.patrol['records'][-1] = self.clone(self.patrol['records'][0], replacement)

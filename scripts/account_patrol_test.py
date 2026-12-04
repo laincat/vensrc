@@ -107,15 +107,15 @@ class AccountIsolationTests(unittest.TestCase):
             with self.subTest(credentialKey=bad), self.assertRaises(AssertionError):
                 accounts.validate_plan({"schemaVersion": 1, "sites": [site]}, catalog)
 
-    def test_all_catalog_sources_have_both_client_profiles(self):
+    def test_all_catalog_sources_use_venerax_only(self):
         catalog = audit.load(accounts.ROOT / "monitor/catalog.json")
         for item in catalog["sources"]:
             self.assertEqual(item["runtimeProfile"], "venerax")
-            self.assertEqual(item["verifyProfiles"], ["venera-next"])
+            self.assertEqual(item["verifyProfiles"], [])
 
     def test_login_failures_are_separate_from_reading_and_skips(self):
         payload = {
-            "checkedAt": "2026-10-24", "cli": {"commit": "a" * 40},
+            "checkedAt": "2026-10-24", "cli": {"commit": "a" * 40, "clientProfiles": {"venerax": {}}},
             "sites": [
                 {"site": "登录拒绝", "key": "fixture", "note": "旧源没有滑块验证流程", "records": [{
                     "runtimeProfile": "venerax", "source": {
@@ -139,6 +139,13 @@ class AccountIsolationTests(unittest.TestCase):
             self.assertNotIn("首个失败类别", report)
             self.assertIn("## 已核对的登录流程差异", report)
             self.assertIn("旧源没有滑块验证流程", report)
+            self.assertNotIn("Venera-Next", report)
+            records = payload["sites"][0]["records"]
+            records.append({**records[0], "runtimeProfile": "venera-next"})
+            with self.assertRaisesRegex(AssertionError, "仅包含 VeneraX"):
+                accounts.render(payload, Path(directory))
+            self.assertEqual(audit.load(Path(directory) / "data/account-results.json")["sites"][0]["records"],
+                             records[:1])
 
     def test_cookie_login_without_a_session_is_not_reported_as_passed(self):
         source = {"status": "partial", "stages": [{
@@ -147,7 +154,7 @@ class AccountIsolationTests(unittest.TestCase):
         }]}
         self.assertEqual(accounts.login_stage(source)["status"], "skipped")
         payload = {
-            "checkedAt": "2026-10-24", "cli": {"commit": "a" * 40},
+            "checkedAt": "2026-10-24", "cli": {"commit": "a" * 40, "clientProfiles": {"venerax": {}}},
             "sites": [{"site": "绅士漫画", "key": "wnacg", "note": "本站密码不再注入",
                        "records": [{"runtimeProfile": "venerax", "source": source}]}],
         }

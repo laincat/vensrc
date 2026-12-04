@@ -96,6 +96,8 @@ class OfficialPolicyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             audit.save(root / "monitor/official-keys.json", baseline)
+            stage, client_cli = audit.client_test_fixture(root, audit.ROOT)
+            stages.insert(0, stage)
             items = []
             for number, key, repo in (
                 ("a", "fixture", "community/source"),
@@ -105,6 +107,7 @@ class OfficialPolicyTests(unittest.TestCase):
                 items.append({
                     "id": number * 64, "sha256": number * 64, "key": key, "name": key,
                     "repository": repo, "version": "1.0.0", "fileName": key + ".js",
+                    "runtimeProfile": "venerax", "verifyProfiles": [],
                     "url": f"https://raw.githubusercontent.com/{repo}/" + "d" * 40 + f"/{key}.js",
                     "minAppVersion": "1.0.0", "sample": {"comicId": "1", "epId": "2"},
                 })
@@ -116,9 +119,9 @@ class OfficialPolicyTests(unittest.TestCase):
                 "schemaVersion": 1,
                 "catalogSha256": audit.sha((root / "monitor/catalog.json").read_bytes()),
                 "checkedAt": "2026-10-24T00:00:00+00:00",
-                "cli": {"commit": "e" * 40, "version": "fixture", "packageLockSha256": "f" * 64},
+                "cli": {**client_cli, "commit": "e" * 40, "version": "fixture", "packageLockSha256": "f" * 64},
                 "records": [{
-                    "id": item["id"], "source": {
+                    "id": item["id"], "runtimeProfile": "venerax", "inputs": item["sample"], "source": {
                         "key": item["key"], "sourceSha256": item["sha256"],
                         "status": "passed", "stages": stages,
                     },
@@ -160,7 +163,7 @@ class OfficialPolicyTests(unittest.TestCase):
                                     "category": "credentials_missing"}],
             }
             payload["records"].append({
-                "id": items[-1]["id"], "source": {
+                "id": items[-1]["id"], "runtimeProfile": "venerax", "inputs": items[-1]["sample"], "source": {
                     "key": "jm", "sourceSha256": items[-1]["sha256"], "version": "99.0.0",
                     "status": "passed", "stages": stages,
                 },
