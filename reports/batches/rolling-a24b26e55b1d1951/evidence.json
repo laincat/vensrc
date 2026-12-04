@@ -1,0 +1,58 @@
+{
+  "runUrl": "https://github.com/laincat/vensrc/actions/runs/47297549856",
+  "checkedAt": "2026-12-04T08:36:58.142296+00:00",
+  "runAttempt": "1",
+  "catalogSha256": "6f3db4cb66fc5064e1231aa3f167ec62c27c8aa8a150ae72243a6e47a9b5220f",
+  "configCommit": "41ecd792073053a6521008918d2cb168b6a31b7f",
+  "accessRunUrl": "https://github.com/laincat/vensrc/actions/runs/47299130575",
+  "heatCommit": "8a9cf179c6d62ceb3f98f70560157362e99735c8",
+  "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
+  "keys": {
+    "picacg": {
+      "hourlyBuildId": "a404719b7f3f338911dd0a8a77a73fc50c6aa22048cf6458413f7b5a5a9d152b",
+      "hourlyChannel": "extended",
+      "asset": "extended.json",
+      "reason": "本轮仅凭同次登录阅读凭据进入扩展订阅",
+      "buildId": "a404719b7f3f338911dd0a8a77a73fc50c6aa22048cf6458413f7b5a5a9d152b",
+      "status": "failed",
+      "eligibility": "authenticated",
+      "heat": {
+        "site": "picacomic.com",
+        "2026-09": "unknown",
+        "2026-10": "unknown",
+        "qualified": false
+      },
+      "readingProof": {
+        "mode": "authenticated",
+        "channel": "extended",
+        "anonymousStatus": "failed",
+        "accountStatus": "partial",
+        "accountPlanSha256": "37615b7fd4bfe65a244648973a3a4da8a87b76f984db415e3850e46cf8aab547",
+        "runUrl": "https://github.com/laincat/vensrc/actions/runs/47297549856",
+        "runAttempt": "1",
+        "accountCheckedAt": "2026-12-04T08:27:51.940522+00:00",
+        "readingReceipt": {
+          "searchCount": 20,
+          "imageWidth": 1280,
+          "imageHeight": 1870,
+          "downloadBytes": 310051,
+          "detailFromSearch": true,
+          "episodeFromDetail": true
+        }
+      },
+      "readback": {
+        "url": "https://raw.githubusercontent.com/venera-app/venera-configs/a04e05591f7832f7166d6660546613c114d6738a/picacg.js",
+        "sha256": "a404719b7f3f338911dd0a8a77a73fc50c6aa22048cf6458413f7b5a5a9d152b",
+        "declared": {
+          "key": "picacg",
+          "name": "Picacg",
+          "version": "1.0.6",
+          "minAppVersion": "1.0.0"
+        }
+      }
+    }
+  },
+  "scope": {
+    "accountAddition": "picacg"
+  }
+}

@@ -23,6 +23,24 @@ class FreezeTest(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 freeze.bind(*inputs)
 
+    def test_single_account_addition_preserves_prior_rows_and_rejects_other_attempt(self):
+        previous = {'index.json': b'[ {"key":"a"} ]', 'extended.json': b'[{"key":"b"}]', 'mods.json': b'[]'}
+        m = dict(previousAssets=freeze.identity(previous)[0], runUrl='run', runAttempt='1',
+                 changes=[dict(key='a', reason='removed'), dict(key='p', reason='login')])
+        proof = dict(channel='extended', runUrl='run', runAttempt='1')
+        e = dict(keys={'p': dict(eligibility='authenticated', asset='extended.json', readingProof=proof)})
+        files = {'extended.json': freeze.encoded([dict(key='p', description='需登录')]),
+                 'manifest.json': freeze.encoded(m), 'evidence.json': freeze.encoded(e)}
+        result = freeze.account_addition(files, previous, 'p')
+        self.assertEqual(result['index.json'], previous['index.json'])
+        self.assertEqual(result['mods.json'], previous['mods.json'])
+        self.assertEqual([r['key'] for r in json.loads(result['extended.json'])], ['b', 'p'])
+        self.assertEqual(json.loads(result['manifest.json'])['changes'], [m['changes'][1]])
+        proof['runAttempt'] = '2'
+        files['evidence.json'] = freeze.encoded(e)
+        with self.assertRaises(ValueError):
+            freeze.account_addition(files, previous, 'p')
+
     def test_mod_fallback(self):
         def item(build, version, repository):
             return dict(key='hachiraw', id=build, version=version, repository=repository,
