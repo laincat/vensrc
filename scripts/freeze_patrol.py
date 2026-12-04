@@ -1,0 +1,296 @@
+"""Freeze three release assets from an overlaid config checkout and one patrol attempt."""
+import argparse
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+import csv
+from datetime import datetime, timedelta
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+
+import cloud_audit as audit
+import release_index
+import publish_approved
+from publish_approved import require
+
+PREVIOUS_COMMIT = 'ec5e246bf6761997b446d4bef537f6f0bc2186f5'
+PREVIOUS_BATCH = 'reports/batches/official-four-a04e055'
+PREVIOUS_TAG = 'rolling-81e82523a37eff89'
+HEAT_COMMIT = '8a9cf179c6d62ceb3f98f70560157362e99735c8'
+ASSETS = ('index.json', 'extended.json', 'mods.json')
+PUBLIC = ('name', 'key', 'version', 'fileName', 'url', 'minAppVersion')
+RUN_URL = r'https://github\.com/[\w.-]+/[\w.-]+/actions/runs/[1-9][0-9]*'
+
+
+def encoded(value):
+    return (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf8')
+
+
+def blob(root, commit, path):
+    return subprocess.check_output(['git', '-C', str(root), 'show', f'{commit}:{path}'])
+
+
+def identity(files):
+    assets = {name: {'count': len(json.loads(data)), 'sha256': audit.sha(data)}
+              for name, data in files.items()}
+    sums = ''.join(f"{assets[name]['sha256']}  {name}\n" for name in sorted(files)).encode('ascii')
+    return assets, sums, 'rolling-' + audit.sha(sums)[:16]
+
+
+def heat_table(root):
+    def rows(name):
+        return csv.DictReader(blob(root, HEAT_COMMIT, f'data/popularity/{name}.csv').decode().splitlines())
+    sites = {r['key']: r['site'] for r in rows('sites')}
+    heat = {}
+    for r in rows('coverage'):
+        key = r['key']
+        require(sites[key] == r['site'], 'Heat/site mismatch for ' + key)
+        heat[key] = {field: r[field] for field in ('site', '2026-09', '2026-10')}
+        heat[key]['qualified'] = r['qualified'] == '1'
+    # The official Komiic key postdates coverage. The two reviewed site variants agree.
+    variants = [h for h in heat.values() if h['site'] == 'komiic.com']
+    require(variants and all(h == variants[0] for h in variants), 'Ambiguous Komiic heat')
+    heat['Komiic'] = variants[0]
+    return heat
+
+
+def bind(state, clients, account, access):
+    run, attempt = state['runUrl'], state['runAttempt']
+    require(re.fullmatch(RUN_URL, run) and re.fullmatch('[1-9][0-9]*', attempt), 'Invalid patrol identity')
+    require(state['ref'] == account['ref'] == 'refs/heads/main', 'Expected main config')
+    for record in (clients, account):
+        require((record['runUrl'], record['runAttempt']) == (run, attempt), 'Mixed patrol attempts')
+    require(access['patrolRunUrl'] == run and re.fullmatch(RUN_URL, access['diagnosticRunUrl'])
+            and access['diagnosticRunUrl'].rsplit('/', 1)[0] == run.rsplit('/', 1)[0], 'Mixed access runs')
+    require(access.get('patrolRunAttempt', attempt) == attempt, 'Mixed access attempts')
+    require(state['checkedAt'] == clients['checkedAt'] == access['checkedAt'], 'Mixed patrol timestamps')
+    require(state['cli'] == clients['cli'] == access['cli'], 'Mixed patrol CLI metadata')
+    times = [datetime.fromisoformat(p['checkedAt']) for p in (state, account)]
+    require(all(t.utcoffset() == timedelta(0) for t in times) and abs(times[0] - times[1]) <= timedelta(hours=3),
+            'Account evidence outside patrol window')
+
+
+def choose(key, candidates, lock, records, mod_keys, policy, community):
+    if key not in mod_keys:
+        return next((i for i in candidates if lock and i['id'] == lock['buildId']), None)
+    eligible = []
+    for item in candidates:
+        source = records[item['id']]['source']
+        if (item['repository'].casefold() == audit.SELF_MAINTAINED
+                and audit.pinned_repository(item['url']) == audit.SELF_MAINTAINED
+                and re.fullmatch(r'https://raw\.githubusercontent\.com/' + re.escape(audit.SELF_MAINTAINED)
+                                 + r'/[a-f0-9]{40}/sources/' + re.escape(key) + r'\.js', item['url'])
+                and not audit.excluded_official(item, policy, community)
+                and (audit.core(source) or (lock and lock['buildId'] == item['id'] and lock.get('readingProof')))):
+            eligible.append(item)
+    def score(item):
+        return audit.subscription_score(item, records[item['id']]['source'], False, bool(
+            lock and lock['buildId'] == item['id'] and lock.get('readingProof')))
+    return max(eligible, key=score, default=None)
+
+
+def readback(item, source, fetch):
+    require(audit.pinned_repository(item['url']) == item['repository'].casefold(), 'Wrong repository: ' + item['key'])
+    raw = fetch(item['url'])
+    digest = audit.sha(raw)
+    require(digest == item['id'] == item['sha256'] == source['sourceSha256'], 'Source hash differs: ' + item['key'])
+    fields = audit.declared_fields(raw.decode('utf-8-sig'))
+    for field in ('key', 'version', 'name'):
+        require(fields.get(field) == source[field], f"{item['key']} declaration differs: {field}")
+    require(all(fields.get(k) == item[k] for k in ('key', 'version')) and
+            fields.get('minAppVersion', '1.0.0') == item['minAppVersion'], 'Catalog declarations differ: ' + item['key'])
+    return {'url': item['url'], 'sha256': digest, 'declared': fields}
+
+
+def assemble(previous, selected, decisions):
+    old = {name: json.loads(data) for name, data in previous.items()}
+    before = {r['key']: (name, r) for name, rows in old.items() for r in rows}
+    files = {}
+    for name, prior in old.items():
+        order = [r['key'] for r in prior]
+        keys = {k for k, (channel, _) in selected.items() if channel == name}
+        rows = [{**r, **selected[r['key']][1]} for r in prior if r['key'] in keys]
+        rows.extend(selected[k][1] for k in sorted(keys.difference(order)))
+        files[name] = previous[name] if rows == prior else encoded(rows)
+    changes = []
+    for key in sorted(before.keys() | selected.keys()):
+        prior, now = before.get(key), selected.get(key)
+        if prior == now:
+            continue
+        detail = f"{prior[0] if prior else '未收录'} → {now[0] if now else '移除'}"
+        if prior and now:
+            fields = [k for k in now[1] if prior[1][k] != now[1][k]]
+            if fields:
+                detail += '（更新 ' + '、'.join(fields) + '）'
+        changes.append({'key': key, 'reason': detail + '。' + decisions[key]['reason']})
+    return files, changes
+
+
+def validated_round(root, config):
+    paths = ('monitor/catalog.json', 'monitor/source-notes.json', 'monitor/accounts.json',
+             'monitor/clients.json', 'monitor/official-keys.json', 'scripts/client_bridge.mjs',
+             'scripts/prepare_client.py', *(f'{publish_approved.BATCH}/{name}' for name in ASSETS))
+    originals = {path: blob(root, config, path) for path in paths}
+    canonical = True
+    for path, original in originals.items():
+        local = (root / path).read_bytes()
+        if local != original:
+            require(local.replace(b'\r\n', b'\n') == original, 'Wrong config revision: ' + path)
+            canonical = False
+    if canonical:
+        return release_index.validate(root)
+    # Recreate the validator's input with exact tracked bytes, including its hash-bound CLI adapter.
+    with tempfile.TemporaryDirectory() as directory:
+        view = Path(directory)
+        for path, data in originals.items():
+            dest = view / path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
+        for folder in ('data', 'subscriptions', 'reports'):
+            (view / folder).mkdir(exist_ok=True)
+            for source in (root / folder).iterdir():
+                if source.is_file():
+                    shutil.copyfile(source, view / folder / source.name)
+        return release_index.validate(view)
+
+
+def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
+             previous_batch=PREVIOUS_BATCH, previous_tag=PREVIOUS_TAG):
+    require(__debug__, 'Validator requires Python assertions')
+    config = (root / 'config-commit.txt').read_text(encoding='ascii').strip()
+    require(re.fullmatch('[a-f0-9]{40}', config), 'Invalid config commit')
+    require(re.fullmatch('[a-f0-9]{40}', previous_commit) and
+            re.fullmatch(r'reports/batches/[\w.-]+', previous_batch) and
+            re.fullmatch(r'rolling-[a-f0-9]{16}', previous_tag), 'Invalid previous release identity')
+    state, access = validated_round(root, config)
+    clients = audit.load(root / 'data/client-results.json')
+    account = audit.load(root / 'data/account-results.json')
+    bind(state, clients, account, access)
+    previous = {name: blob(root, previous_commit, f'{previous_batch}/{name}') for name in ASSETS}
+    prior_assets, _, prior_tag = identity(previous)
+    require(prior_tag == previous_tag, 'Previous release identity differs')
+    mod_keys = {r['key'] for r in json.loads(previous['mods.json'])}
+    heat = heat_table(root)
+    items = audit.load(root / 'monitor/catalog.json')['sources']
+    grouped = defaultdict(list)
+    for item in items:
+        grouped[item['key']].append(item)
+        if item['repository'].casefold() == audit.SELF_MAINTAINED:
+            mod_keys.add(item['key'])
+    policy, community = audit.official_policy(root), audit.community_keys(items)
+    locks = {r['key']: r for r in audit.load(root / 'data/sources.lock.json')}
+    records = {r['id']: r for r in clients['records']}
+    notes = audit.load(root / 'monitor/source-notes.json')['notes']
+    prior_rows = {r['key']: r for data in previous.values() for r in json.loads(data)}
+    decisions, selected, builds = {}, {}, {}
+    for key in sorted(prior_rows.keys() | grouped.keys()):
+        candidates, lock = grouped[key], locks.get(key)
+        item = choose(key, candidates, lock, records, mod_keys, policy, community)
+        decision = decisions[key] = {'hourlyBuildId': lock['buildId'] if lock else None,
+                                     'hourlyChannel': lock['channel'] if lock else None}
+        if not item:
+            details = []
+            decision['records'] = []
+            for i in candidates:
+                source = records[i['id']]['source']
+                failure = audit.core_break(source)
+                if key in mod_keys and i['repository'].casefold() != audit.SELF_MAINTAINED:
+                    why = '同 key 只收录本仓维护版'
+                elif audit.excluded_official(i, policy, community):
+                    why = '同 key 存在社区实现，排除官方原版' if audit.is_official_item(i) else '未满足高于官方基线的版本要求'
+                elif audit.excluded_jm(i):
+                    why = 'jm 限定 BB-CHICKEN 原版'
+                elif failure:
+                    why = f"{failure['breakAt']}（{failure['category']}）"
+                else:
+                    why = '缺少本轮合格锁定记录'
+                details.append(f"{i['repository']} {i['version']}：{why}")
+                decision['records'].append({'id': i['id'], 'status': source['status'], 'reason': why})
+            decision['reason'] = '本轮未收录。' + ('；'.join(details) if details else '本轮审阅目录无此 key')
+            continue
+        same_lock = lock and lock['buildId'] == item['id']
+        proof = lock.get('readingProof') if same_lock else None
+        h = heat.get(key)
+        if key in mod_keys:
+            name, reason = 'mods.json', '本轮阅读通过，归入本仓维护的 MOD 订阅'
+        elif proof:
+            name, reason = 'extended.json', '本轮仅凭同次登录阅读凭据进入扩展订阅'
+        elif audit.author_jm(item):
+            name, reason = 'index.json', '本轮匿名阅读通过，依照已批准的 BB-CHICKEN 原版主订阅归属'
+        elif h and h['qualified']:
+            name, reason = 'index.json', f"本轮匿名阅读通过，{h['site']} 连续两月热度达标"
+        else:
+            name = 'extended.json'
+            reason = '本轮匿名阅读通过，' + ('固定站点热度未达主订阅门槛' if h else '无固定站点热度证据')
+        if not same_lock:
+            reason += '；据同轮巡检记录择优选取维护版'
+        description = lock['description'] if same_lock else audit.source_annotation(item, notes)
+        prior = prior_rows.get(key)
+        if (prior and all(prior[k] == item[k] for k in ('url', 'version'))
+                and description == '引用源：' + item['repository'] and not prior['description'].endswith('需登录')):
+            description = prior['description']
+        if proof and not description.endswith('需登录'):
+            description += '；需登录'
+        row = {field: item[field] for field in PUBLIC}
+        row['description'] = description
+        selected[key] = (name, row)
+        builds[key] = item
+        decision.update(asset=name, reason=reason, buildId=item['id'], status=records[item['id']]['source']['status'],
+                        eligibility='authenticated' if proof else 'anonymous-core', heat=h)
+        if proof:
+            decision['readingProof'] = proof
+        if same_lock and 'authorNotesSha256' in lock:
+            decision['authorNotesSha256'] = lock['authorNotesSha256']
+    require(selected, 'No eligible builds')
+    def verify(key):
+        item = builds[key]
+        receipt = readback(item, records[item['id']]['source'], fetch)
+        if audit.author_jm(item):
+            for filename in audit.JM_DOCUMENTS:
+                url = item['url'].rsplit('/', 1)[0] + '/' + filename
+                require(audit.sha(fetch(url)) == decisions[key]['authorNotesSha256'][filename],
+                        'Pinned author document differs: ' + filename)
+        return receipt
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for key, receipt in zip(builds, pool.map(verify, builds), strict=True):
+            decisions[key]['readback'] = receipt
+    files, changes = assemble(previous, selected, decisions)
+    assets, sums, tag = identity(files)
+    provenance = {k: state[k] for k in ('runUrl', 'checkedAt', 'runAttempt', 'catalogSha256')}
+    provenance.update(configCommit=config, accessRunUrl=access['diagnosticRunUrl'])
+    manifest = dict(previousTag=prior_tag, previousCommit=previous_commit, previousBatch=previous_batch,
+                    previousAssets=prior_assets, assets=assets, changes=changes, **provenance)
+    evidence = dict(**provenance, heatCommit=HEAT_COMMIT, cliCommit=state['cli']['commit'], keys=decisions)
+    return {**files, 'manifest.json': encoded(manifest), 'evidence.json': encoded(evidence),
+            'SHA256SUMS': sums, 'content-tag.txt': (tag + '\n').encode('ascii')}
+
+
+def freeze(root, output, **options):
+    if output.exists() and (not output.is_dir() or any(output.iterdir())):
+        raise ValueError('Expected empty output directory')
+    files = generate(root, **options)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as temp:
+        stage = Path(temp) / 'batch'
+        stage.mkdir()
+        for name, data in files.items():
+            (stage / name).write_bytes(data)
+        if output.exists():
+            output.rmdir()
+        stage.rename(output)
+    return files['content-tag.txt'].decode('ascii').strip()
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root', required=True, type=Path)
+    parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--previous-commit', default=PREVIOUS_COMMIT)
+    parser.add_argument('--previous-batch', default=PREVIOUS_BATCH)
+    parser.add_argument('--previous-tag', default=PREVIOUS_TAG)
+    args = parser.parse_args()
+    print(freeze(args.root.resolve(), args.output.resolve(), previous_commit=args.previous_commit,
+                 previous_batch=args.previous_batch, previous_tag=args.previous_tag))

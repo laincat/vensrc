@@ -8,4 +8,4 @@
 | 扩展订阅 | [extended.json](https://github.com/laincat/vensrc/releases/latest/download/extended.json) |
 | MOD | [mods.json](https://github.com/laincat/vensrc/releases/latest/download/mods.json) |
 
-[订阅安装与收录规则](docs/订阅与版本规则.md) · [巡检、候选产物及发布](docs/巡检与自动化.md) · [当前批准快照](reports/batches/official-four-a04e055/release-notes.md)
+[订阅安装与收录规则](docs/订阅与版本规则.md) · [巡检、候选产物及发布](docs/巡检与自动化.md) · [已冻结的发布快照](reports/batches/)
