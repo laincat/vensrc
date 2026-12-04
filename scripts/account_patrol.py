@@ -152,7 +152,8 @@ def patrol(work):
         "schemaVersion": 1, "checkedAt": datetime.now(timezone.utc).isoformat(),
         "cli": metadata, "catalogSha256": audit.sha((ROOT / "monitor/catalog.json").read_bytes()),
         "accountPlanSha256": audit.sha((ROOT / "monitor/accounts.json").read_bytes()),
-        "runUrl": os.environ.get("AUDIT_RUN_URL", ""), "sites": [],
+        "runUrl": os.environ.get("AUDIT_RUN_URL", ""), "runAttempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+        "sites": [],
     }
     for site in plan["sites"]:
         entry = {"site": site["site"], "key": site["key"], "note": site.get("note", ""), "records": []}

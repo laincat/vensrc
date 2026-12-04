@@ -12,6 +12,7 @@ from urllib.request import Request, urlopen
 
 import account_patrol as accounts
 import cloud_audit as audit
+import picacg_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = (
@@ -76,6 +77,7 @@ def validate(root, check_latest=False):
     assert len(by_key) == len(locks) == len(main) + len(extended) > 0
     assert len({row["key"] for row in main + extended}) == len(locks)
     assert state["main"] == len(main) and state["extended"] == len(extended)
+    account = audit.load(root / "data/account-results.json")
     for channel, entries in (("main", main), ("extended", extended)):
         for entry in entries:
             assert set(entry) == {
@@ -89,7 +91,7 @@ def validate(root, check_latest=False):
                 "官方原版标记与审阅来源不匹配"
             if item["key"] in exclusions["versions"]:
                 assert locked["officialVersion"] == exclusions["versions"][item["key"]]
-            assert entry["description"] == audit.source_annotation(item, note_config["notes"])
+            description = audit.source_annotation(item, note_config["notes"])
             record = records[(item["id"], "venerax")]
             if item["key"] in exclusions["versions"]:
                 assert record["source"]["version"] == item["version"], "CLI 实际版本与社区升级版不符"
@@ -97,7 +99,16 @@ def validate(root, check_latest=False):
             assert locked["sha256"] == item["sha256"] == record["source"]["sourceSha256"]
             assert locked["checkedAt"] == state["checkedAt"]
             assert locked["cliCommit"] == state["cli"]["commit"]
-            assert locked["status"] == record["source"]["status"] and audit.core(record["source"])
+            assert locked["status"] == record["source"]["status"]
+            if "readingProof" in locked:
+                assert channel == "extended" and not audit.core(record["source"])
+                assert clients.get("checkedAt") == state["checkedAt"] and clients.get("runAttempt") == state.get("runAttempt")
+                proof = picacg_evidence.proof(root, catalog, state, account, item, record)
+                assert proof and locked["readingProof"] == proof
+                description += "；需登录"
+            else:
+                assert audit.core(record["source"])
+            assert entry["description"] == description
             assert (locked["status"] == "passed") == (channel == "main")
             for key, value in entry.items():
                 assert locked[key] == value
@@ -105,7 +116,6 @@ def validate(root, check_latest=False):
                 assert entry[key] == item[key]
             for key, value in item["sample"].items():
                 assert locked["sample"][key] == value
-    account = audit.load(root / "data/account-results.json")
     plan = accounts.validate_plan(audit.load(root / "monitor/accounts.json"), catalog)
     assert account["catalogSha256"] == state["catalogSha256"]
     assert account["accountPlanSha256"] == audit.sha((root / "monitor/accounts.json").read_bytes())
@@ -143,8 +153,9 @@ def subscription_table(title, entries, sources):
             "订阅显示的来源仓库与固定源码地址不一致"
         assert (entry["name"], entry["version"], entry["url"]) == (
             item["name"], item["version"], item["url"])
+        label = entry["name"] + ("（需登录）" if entry.get("description", "").endswith("；需登录") else "")
         lines.append("| " + " | ".join(audit.text(value) for value in (
-            entry["name"], entry["version"], item["repository"])) + " |")
+            label, entry["version"], item["repository"])) + " |")
     if not entries:
         lines.append("| 暂无符合条件的源 | — | — |")
     return "\n".join(lines)

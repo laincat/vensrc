@@ -19,6 +19,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote, unquote, urlparse
 from urllib.request import Request, urlopen
 from prepare_client import prepare
+import picacg_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 OFFICIAL_REPOSITORY = "venera-app/venera-configs"
@@ -735,6 +736,8 @@ def patrol(work):
         candidate_records = []
     payload = {"schemaVersion": 1, "catalogSha256": sha((ROOT / "monitor/catalog.json").read_bytes()),
                "checkedAt": datetime.now(timezone.utc).isoformat(), "cli": metadata,
+               "runUrl": os.environ.get("AUDIT_RUN_URL", ""),
+               "runAttempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
                "policy": POLICY, "records": records, "clientRecords": client_records,
                "candidateRecords": candidate_records,
                "officialExclusions": official_policy(
@@ -795,7 +798,7 @@ def validate_client_record(record, item, payload):
         assert loaded and loaded["status"] == "passed"
 
 
-def publish(payload, destination):
+def publish(payload, destination, account=None):
     (destination / "reports").mkdir(parents=True, exist_ok=True)
     catalog = validate_catalog(load(ROOT / "monitor/catalog.json"))
     note_config = load(ROOT / "monitor/source-notes.json")
@@ -845,13 +848,21 @@ def publish(payload, destination):
             selected[item["key"]] = (score, item, source, record.get("sample", item["sample"]))
     current_core = sum(core(source) for _, item, source, _ in selected.values()
                        if not excluded(item))
+    auth_proof = None
+    if account and "picacg" in selected:
+        _, item, source, _ = selected["picacg"]
+        if (not excluded(item) and not core(source) and payload.get("runUrl") == os.getenv("AUDIT_RUN_URL")
+                and payload.get("runAttempt") == os.getenv("GITHUB_RUN_ATTEMPT")):
+            anonymous = next(r for r in payload["records"] if r["id"] == item["id"])
+            auth_proof = picacg_evidence.proof(ROOT, catalog, payload, account, item, anonymous)
     previous = load(ROOT / "data/sources.lock.json")
     if previous and current_core == 0:
         raise ValueError("全批核心链路失败；保留上次订阅，本次运行不得发布为成功")
     main, extended, locks = [], [], []
     checked = payload["checkedAt"]
     for _, item, source, sample in selected.values():
-        if excluded(item) or not core(source):
+        authenticated = item["id"] == picacg_evidence.DIGEST and auth_proof
+        if excluded(item) or not (core(source) or authenticated):
             continue
         assert pinned(item["url"])
         status = source["status"]
@@ -859,7 +870,7 @@ def publish(payload, destination):
             "name": item["name"], "key": item["key"], "version": item["version"],
             "fileName": item["fileName"], "url": item["url"],
             "minAppVersion": item["minAppVersion"],
-            "description": source_annotation(item, annotations),
+            "description": source_annotation(item, annotations) + ("；需登录" if authenticated else ""),
         }
         channel = "main" if status == "passed" else "extended"
         (main if channel == "main" else extended).append(entry)
@@ -869,6 +880,7 @@ def publish(payload, destination):
                if item["key"] in exclusions["versions"] else {}),
             "officialKey": item.get("officialKey", False),
             "officialOriginal": is_official_item(item),
+            **({"readingProof": auth_proof} if authenticated else {}),
             "status": status, "channel": channel,
             "sample": sample, "checkedAt": checked, "buildId": item["id"],
             "trackedBy": item.get("trackedBy", []), "cliCommit": payload["cli"]["commit"],
@@ -906,8 +918,10 @@ def publish(payload, destination):
         f"原始索引 SHA-256：`{exclusions['indexSha256']}`。"
         "按三段数字比较版本；后续检测追加 key 并提高官方版本基线，不降低历史基线，"
         "清单见 ../data/official-exclusions.json。", "",
-        "固定漫画及章节、源码字节哈希和 CLI 提交均保留。主索引必须同次通过入口、详情、章节、图片下载与解码，且整次报告为 passed；"
+        "保留各构建的固定输入、源码字节哈希和 CLI 提交。主索引必须同次通过入口、详情、章节、图片下载与解码，且整次报告为 passed；"
         "扩展索引要求相同核心链路通过，其他能力可有失败或跳过。旧成功结果不代替新失败。", "",
+        *(["Picacg（需登录）：匿名搜索要求登录。扩展收录依据同轮 VeneraX 脱敏账号记录；"
+           "固定输入为关键词，账号记录未保存漫画或章节 ID。", ""] if auth_proof else []),
         "订阅快照滚动发布到 Releases，仅有主订阅和扩展订阅两个附件；中文报告与完整证据保存在仓库 reports/、data/。"
         "最终只保留最新一版；附件校验不完整时保留上一版。", "",
         "GitHub 托管 runner 的网络与用户设备不同；未在用户设备验证导入或阅读。"
@@ -958,7 +972,9 @@ def publish(payload, destination):
             disposition = ("排除官方原版（同一 key 已有社区构建）" if is_official_item(item)
                            else "排除：未高于官方版本基线")
         elif is_official_item(item):
-            disposition = "官方原版补充（无社区构建）；按原收录标准审核"
+            disposition = ("需登录；匿名搜索失败，同轮账号登录、搜索、详情、章节、图片下载及解码通过；扩展索引"
+                           if auth_proof and item["id"] == picacg_evidence.DIGEST
+                           else "官方原版补充（无社区构建）；按原收录标准审核")
         elif item["key"] in exclusions["versions"]:
             disposition = f"高于官方 {exclusions['versions'][item['key']]}；按原收录标准审核"
         else:
@@ -984,6 +1000,7 @@ def publish(payload, destination):
             writer.writerow([csv_cell(value) for value in row])
     save(destination / "data/audit-status.json", {
         "checkedAt": checked, "cli": payload["cli"], "catalogSha256": payload["catalogSha256"],
+        **({"runAttempt": payload["runAttempt"]} if payload.get("runAttempt") else {}),
         "builds": len(rows), "main": len(main), "extended": len(extended),
         "runUrl": os.environ.get("AUDIT_RUN_URL", ""),
         "clientExecutions": len(payload["records"]) + len(payload.get("clientRecords", [])),
@@ -1012,7 +1029,7 @@ def publish_clients(payload, catalog, destination):
              "官方原版排除；社区同 key 版本必须严格高于官方，并独立满足本次核心阅读与主／扩展门槛。",
              "结果为 Node 宿主上的真实客户端 JS 接口巡检，不代表 Flutter UI 或用户设备实测。",
              "两边分时执行，差异也可能来自网络、限流或源站变化，不能全部归因于 Fork 接口。",
-             "账号巡检另见 ACCOUNT_RESULTS.md，不以账号通过替代匿名订阅收录标准。",
+             "本表记录匿名巡检；隔离账号结果见 ACCOUNT_RESULTS.md，订阅依据见 RESULTS.md。",
              "完整阶段、输入和哈希保存在 ../data/client-results.json 与 ../data/sources.zh.csv。", ""]
     clean_records = []
     grouped = {}
@@ -1121,6 +1138,7 @@ def publish_clients(payload, catalog, destination):
     lines.append("")
     save(destination / "data/client-results.json", {
         "schemaVersion": 1, "checkedAt": payload["checkedAt"], "cli": payload["cli"],
+        **({"runAttempt": payload["runAttempt"]} if payload.get("runAttempt") else {}),
         "records": clean_records, "runUrl": os.environ.get("AUDIT_RUN_URL", "")})
     write_report(destination / "reports/CLIENT_RESULTS.md", lines)
     with (destination / "data/client-compatibility.zh.csv").open("w", encoding="utf-8-sig", newline="") as stream:
@@ -2257,6 +2275,7 @@ def main():
                                             "classify", "self-test"])
     parser.add_argument("--work", type=Path, default=Path(".work"))
     parser.add_argument("--input", type=Path)
+    parser.add_argument("--account-input", type=Path, help="本轮脱敏账号巡检产物（仅用于 publish）")
     args = parser.parse_args()
     if args.command == "setup-cli":
         setup_cli(args.work.resolve())
@@ -2266,7 +2285,7 @@ def main():
         discover(args.work.resolve())
     elif args.command == "publish":
         payload = load(args.input)
-        publish(payload, ROOT)
+        publish(payload, ROOT, load(args.account_input) if args.account_input else None)
         discovery = publish_discovery(load(args.input.with_name("discovery.json")), ROOT)
         try:
             publish_candidates(payload, discovery, ROOT)
