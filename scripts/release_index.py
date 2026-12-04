@@ -1,14 +1,10 @@
-"""完整快照先上传草稿并回读校验，再发布和清理旧版；最终只保留一个 Release。"""
+"""校验指定巡检产物目录，写入只读审核用的本地候选。"""
 
 import argparse
-import json
 from pathlib import Path
 import re
 import shutil
-import subprocess
-import tempfile
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
 
 import account_evidence
 import account_patrol as accounts
@@ -22,16 +18,6 @@ EVIDENCE = (
     "official-exclusions.json",
 )
 ASSETS = ("index.json", "extended.json")
-
-
-def gh(*args):
-    result = subprocess.run(["gh", *args], capture_output=True, text=True, check=True)
-    return result.stdout
-
-
-def releases(repository):
-    pages = json.loads(gh("api", "--paginate", "--slurp", f"repos/{repository}/releases"))
-    return [release for page in pages for release in page]
 
 
 def validate(root, check_latest=False):
@@ -230,15 +216,11 @@ def stage(root, destination, repository, check_latest=False):
         "\n"
         f"{subscription_table('主订阅', main, sources)}\n\n"
         f"{subscription_table('扩展订阅', extended, sources)}\n\n"
-        "稳定订阅地址不随快照标签变化。先上传草稿并回读核验全部附件，发布后才清理旧版，"
-        "最终只保留一个 Release。\n\n"
-        "附件严格只有主订阅和扩展订阅两个 JSON；中文报告与锁定清单保存在仓库 reports/、data/。"
+        "本地匿名巡检候选仅包含主索引和扩展索引。对外发布另须批准完整三附件冻结快照。\n\n"
+        "中文报告和锁定清单随巡检产物保存。"
         "JS 地址仍固定到已审阅的上游提交。"
         "不打包账号凭据、Cookie、Token、原始追踪、认证状态或漫画内容。\n\n"
         f"CLI：`{state['cli']['commit']}`（本轮巡检开始前获取的最新版本）。\n\n"
-        f"[重点复测](https://github.com/{repository}/blob/main/reports/FOCUS_RESULTS.md) · "
-        f"[VeneraX 客户端清单](https://github.com/{repository}/blob/main/reports/CLIENT_RESULTS.md) · "
-        f"[账号登录结果](https://github.com/{repository}/blob/main/reports/ACCOUNT_RESULTS.md)\n\n"
         f"附件 SHA-256：\n\n```text\n{checksums}```\n\n"
         f"巡检 Actions：{state['runUrl']}\n\n诊断 Actions：{access['diagnosticRunUrl']}\n"
     )
@@ -246,57 +228,10 @@ def stage(root, destination, repository, check_latest=False):
     return tag
 
 
-def verify(repository, tag, destination):
-    with tempfile.TemporaryDirectory(prefix="vensrc-release-check-") as directory:
-        gh("release", "download", tag, "--repo", repository, "--dir", directory)
-        downloaded = Path(directory)
-        assert {p.name for p in downloaded.iterdir()} == set(ASSETS), "远端附件缺失或多出未审阅文件"
-        for name in ASSETS:
-            assert audit.sha((downloaded / name).read_bytes()) == audit.sha(
-                (destination / name).read_bytes()), f"远端附件哈希不匹配：{name}"
-
-
-def verify_public(repository, destination):
-    for name in ("index.json", "extended.json"):
-        request = Request(
-            f"https://github.com/{repository}/releases/latest/download/{name}",
-            headers={"User-Agent": "vensrc-release-check"})
-        with urlopen(request, timeout=35) as response:
-            assert response.status == 200
-            assert audit.sha(response.read()) == audit.sha((destination / name).read_bytes())
-
-
-def publish(repository, destination, tag):
-    if (destination / "mods.json").exists() or (destination / "stage-report.json").exists():
-        raise ValueError("三索引订阅必须通过已批准的发布入口")
-    existing = releases(repository)
-    current = next((r for r in existing if r["tag_name"] == tag), None)
-    if current is None:
-        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-        gh("release", "create", tag, "--repo", repository, "--draft", "--target", commit,
-           "--title", "Vensrc 最新订阅", "--notes-file", str(destination / "release-notes.md"))
-    if current is None or current["draft"]:
-        gh("release", "upload", tag, "--repo", repository, "--clobber",
-           *[str(destination / name) for name in ASSETS])
-    verify(repository, tag, destination)
-    # 按标签校验附件后切换 Latest，再核对公开下载并清理旧版。切换后的失败不会自动回滚。
-    gh("release", "edit", tag, "--repo", repository, "--draft=false", "--latest",
-       "--notes-file", str(destination / "release-notes.md"))
-    latest = json.loads(gh("api", f"repos/{repository}/releases/latest"))
-    assert latest["tag_name"] == tag
-    verify_public(repository, destination)
-    for release in releases(repository):
-        if release["tag_name"] != tag:
-            gh("release", "delete", release["tag_name"], "--repo", repository,
-               "--yes", "--cleanup-tag")
-    remaining = releases(repository)
-    assert len(remaining) == 1 and remaining[0]["tag_name"] == tag
-    print(f"滚动 Release 发布完成：{tag}；{len(ASSETS)} 个附件，最终仅保留 1 个 Release。")
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", required=True)
+    parser.add_argument("--root", type=Path, default=ROOT, help="巡检产物与当轮配置的根目录")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--publish", action="store_true")
     args = parser.parse_args()
@@ -304,5 +239,5 @@ if __name__ == "__main__":
         raise ValueError("仓库名称不合法")
     if args.publish:
         parser.error("旧双索引发布入口已停用，请从 main 手动发布已批准的三附件快照")
-    release_tag = stage(ROOT, args.output.resolve(), args.repository)
+    release_tag = stage(args.root.resolve(), args.output.resolve(), args.repository)
     print(f"订阅快照已校验：{release_tag}。")

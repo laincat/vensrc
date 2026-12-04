@@ -1,11 +1,15 @@
 import copy
-import json
 import os
 from pathlib import Path
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
+import access_report as access
+import account_patrol as accounts
 import cloud_audit as audit
 import release_index as release
 
@@ -80,6 +84,35 @@ def fixture(root, repository="example/source", official_version=None):
 
 
 class ReleaseIndexTests(unittest.TestCase):
+    def test_candidate_and_stage_without_previous_generated_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            root = workspace / 'checkout'
+            data = fixture(root)
+            for path in ('data', 'reports', 'subscriptions'):
+                shutil.rmtree(root / path)
+            candidate = workspace / 'candidate'
+            state = data['audit-status.json']
+            cli = {**state['cli'], 'version': 'fixture', 'packageLockSha256': 'd' * 64}
+            payload = {'schemaVersion': 1, 'catalogSha256': state['catalogSha256'],
+                       'checkedAt': state['checkedAt'], 'cli': cli, 'records': data['client-results.json']['records'],
+                       'officialExclusions': data['official-exclusions.json']}
+            audit.save(root / 'monitor/access-targets.json', {'targets': []})
+            with patch.object(audit, 'ROOT', root), patch.object(access, 'ROOT', root), \
+                 patch.dict(os.environ, {'AUDIT_RUN_URL': state['runUrl'], 'PATROL_RUN_URL': state['runUrl']}):
+                accounts.render({**data['account-results.json'], 'checkedAt': state['checkedAt'], 'cli': cli}, candidate)
+                audit.publish(payload, candidate)
+                access.publish(access.collect(payload), candidate)
+            for path in ('monitor', 'scripts'):
+                shutil.copytree(root / path, candidate / path)
+            self.assertFalse((root / 'subscriptions').exists())
+            self.assertFalse((root / 'data').exists())
+            output = workspace / 'stage'
+            tag = release.stage(candidate, output, 'example/source')
+            self.assertTrue(tag.startswith('rolling-'))
+            self.assertEqual(audit.load(output / 'index.json')[0]['key'], 'fixture')
+            self.assertEqual(audit.load(output / 'extended.json'), [])
+
     def test_patrol_official_fallback_roundtrip_releases_main_and_extended(self):
         for status in ("passed", "partial"):
             with self.subTest(status=status), tempfile.TemporaryDirectory() as directory:
@@ -216,7 +249,7 @@ class ReleaseIndexTests(unittest.TestCase):
             self.assertIn("| 测试源 | 1.0.0 | example/source |", notes)
             self.assertIn("## 主订阅（1 项）", notes)
             self.assertIn("## 扩展订阅（0 项）", notes)
-            self.assertIn("VeneraX 客户端清单", notes)
+            self.assertIn("中文报告和锁定清单随巡检产物保存。", notes)
 
     def test_mixed_scope_blocks_staging(self):
         for path in ("client-results.json", "account-results.json", "access-results.json"):
@@ -348,65 +381,16 @@ class ReleaseIndexTests(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError, "白名单以外字段"):
                 release.validate(root)
 
-    def test_failed_readback_never_publishes_or_deletes_old_release(self):
-        old = {"tag_name": "old", "draft": False}
-        with tempfile.TemporaryDirectory() as directory, \
-                patch.object(release, "releases", return_value=[old]), \
-                patch.object(release, "gh") as command, \
-                patch.object(release, "verify", side_effect=AssertionError("hash mismatch")):
-            with self.assertRaises(AssertionError):
-                release.publish("example/source", Path(directory), "rolling-fixture")
-            verbs = [call.args[:2] for call in command.call_args_list]
-            self.assertIn(("release", "create"), verbs)
-            self.assertNotIn(("release", "edit"), verbs)
-            self.assertNotIn(("release", "delete"), verbs)
-
-    def test_existing_snapshot_is_verified_without_upload_or_new_tag(self):
-        current = {"tag_name": "rolling-fixture", "draft": False}
-        with tempfile.TemporaryDirectory() as directory, \
-                patch.object(release, "releases", return_value=[current]), \
-                patch.object(release, "verify") as verified, \
-                patch.object(release, "verify_public"), \
-                patch.object(release, "gh", return_value=json.dumps(current)) as command:
-            release.publish("example/source", Path(directory), current["tag_name"])
-            verified.assert_called_once()
-            verbs = [call.args[:2] for call in command.call_args_list]
-            self.assertNotIn(("release", "create"), verbs)
-            self.assertNotIn(("release", "upload"), verbs)
-            self.assertNotIn(("release", "delete"), verbs)
-            edit = next(call.args for call in command.call_args_list
-                        if call.args[:2] == ("release", "edit"))
-            self.assertIn("--notes-file", edit)
-
-    def test_old_release_is_deleted_only_after_successful_verification_and_promotion(self):
-        current = {"tag_name": "rolling-fixture", "draft": True}
-        old = {"tag_name": "old", "draft": False}
-        events = []
-        def command(*args):
-            events.append(args[:2])
-            return json.dumps(current) if args[0] == "api" else ""
-        with tempfile.TemporaryDirectory() as directory, \
-                patch.object(release, "releases", side_effect=[[old, current], [old, current], [current]]), \
-                patch.object(release, "verify", side_effect=lambda *args: events.append(("verified",))), \
-                patch.object(release, "verify_public", side_effect=lambda *args: events.append(("public",))), \
-                patch.object(release, "gh", side_effect=command):
-            release.publish("example/source", Path(directory), current["tag_name"])
-        self.assertLess(events.index(("verified",)), events.index(("release", "edit")))
-        self.assertLess(events.index(("release", "edit")), events.index(("release", "delete")))
-        self.assertLess(events.index(("public",)), events.index(("release", "delete")))
-
-    def test_failed_public_download_preserves_previous_release(self):
-        current = {"tag_name": "rolling-fixture", "draft": True}
-        old = {"tag_name": "old", "draft": False}
-        with tempfile.TemporaryDirectory() as directory, \
-                patch.object(release, "releases", return_value=[old, current]), \
-                patch.object(release, "verify"), \
-                patch.object(release, "verify_public", side_effect=AssertionError("public hash")), \
-                patch.object(release, "gh", return_value=json.dumps(current)) as command:
-            with self.assertRaisesRegex(AssertionError, "public hash"):
-                release.publish("example/source", Path(directory), current["tag_name"])
-            self.assertNotIn(("release", "delete"),
-                             [call.args[:2] for call in command.call_args_list])
+    def test_cli_rejects_publish_before_staging(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "stage"
+            result = subprocess.run(
+                [sys.executable, release.__file__, "--repository", "example/source",
+                 "--output", str(output), "--publish"], capture_output=True,
+                encoding="utf-8", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("旧双索引发布入口已停用", result.stderr)
+            self.assertFalse(output.exists())
 
 
 if __name__ == "__main__":

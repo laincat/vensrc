@@ -65,6 +65,16 @@ def load(path):
     return json.loads(Path(path).read_text(encoding="utf-8-sig"))
 
 
+def patrol_state():
+    path = ROOT / "data/patrol-state.json"
+    return load(path) if path.is_file() else {}
+
+
+def retry_history():
+    state = patrol_state()
+    return state.get("trialCheckedAt", {}) if current_trial_policy(state) else {}
+
+
 def generated_path(root, name):
     if name in ("index.json", "extended.json", "mods.json"):
         folder = "subscriptions"
@@ -631,8 +641,7 @@ def discover(work):
             candidate["state"] = (
                 "发现阶段只读取文本，未加载、未执行；通道：" + LANE_LABELS.get(candidate["lane"], "不执行")
                 + "（" + candidate["detail"] + "）")
-        results = candidate_cache().get("results", {})
-        chosen = set(select_trials(pending, results, datetime.now(timezone.utc)))
+        chosen = set(select_trials(pending, retry_history(), datetime.now(timezone.utc)))
     except Exception as error:
         # 候选归类出错不能拦住已审阅构建的巡检：本轮全部按待人工审阅处理，不试跑。
         print(f"::warning::候选通道归类失败，本轮不试跑：{text(error)}", flush=True)
@@ -642,9 +651,7 @@ def discover(work):
                              baseline=None, newHosts=[])
     for candidate in pending:
         candidate["trial"] = candidate["id"] in chosen
-    previous_path = ROOT / "data/pending-updates.json"
-    checks = {entry["repository"].casefold(): entry for entry in (
-        load(previous_path).get("repositoryChecks", []) if previous_path.is_file() else [])}
+    checks = {entry["repository"].casefold(): entry for entry in patrol_state().get("repositoryChecks", [])}
     budget, repository_checks, filtered = REPOSITORY_CHECKS, [], []
     new_repositories, seen_repositories, search_errors = [], set(), []
     for query in SEARCH_QUERIES:
@@ -727,7 +734,7 @@ def patrol(work):
     output = work / "container"
     output.mkdir()
     items = catalog["sources"]
-    old_samples = {i["sha256"]: i["sample"] for i in load(ROOT / "data/sources.lock.json")}
+    old_samples = patrol_state().get("samples", {})
     for item in items:
         # 清单中的显式样本优先；新通过构建也沿用上次同字节源码的已记录样本。
         item["effectiveSample"] = {**old_samples.get(item["sha256"], {}), **item["sample"]}
@@ -953,8 +960,8 @@ def publish(payload, destination, account=None):
             selected[item["key"]] = (score, item, source, record.get("sample", item["sample"]))
     current_core = sum(core(source) or item["id"] in proofs for _, item, source, _ in selected.values()
                        if eligible(item))
-    previous = load(ROOT / "data/sources.lock.json")
-    if previous and current_core == 0:
+    previous = patrol_state()
+    if previous.get("hadSelections") and current_core == 0:
         raise ValueError("全批核心链路失败；保留上次订阅，本次运行不得发布为成功")
     main, extended, mods, locks = [], [], [], []
     checked = payload["checkedAt"]
@@ -1005,6 +1012,14 @@ def publish(payload, destination, account=None):
         save(mods_path, sorted(mods, key=lambda item: item["key"]))
     for name, data in (("index.json", main), ("extended.json", extended), ("sources.lock.json", locks)):
         save(generated_path(destination, name), data)
+    samples = {}
+    for row in locks:
+        catalog_sample = selected[row["key"]][1]["sample"]
+        extra = {k: v for k, v in row["sample"].items() if k not in catalog_sample or catalog_sample[k] != v}
+        if extra:
+            samples[row["sha256"]] = extra
+    save(destination / "data/patrol-state.json", {**previous, "hadSelections": bool(locks),
+         "samples": samples})
     if jm_evidence:
         save(destination / "data/jm-author-notes.json", jm_evidence)
     save(destination / "data/official-exclusions.json", exclusions)
@@ -1023,7 +1038,7 @@ def publish(payload, destination, account=None):
         "同版、低版或版本无法比较均排除。",
         "绅士漫画只保留 `laincat/vensrc` 独立维护版；其他来源不再巡检或收录。"
         "账号改为本人完成滑块后导入浏览器 Cookie，并以会员页的真实登录标志验证；"
-        "缺少会话不计登录通过，详见 WNACG_LOGIN.md。",
+        "缺少会话不计登录通过，详见 ACCOUNT_RESULTS.md。",
         f"版本基线依据官方索引提交 `{exclusions['indexCommit']}`，"
         f"原始索引 SHA-256：`{exclusions['indexSha256']}`。"
         "按三段数字比较版本；后续检测追加 key 并提高官方版本基线，不降低历史基线，"
@@ -1031,10 +1046,10 @@ def publish(payload, destination, account=None):
         "固定漫画及章节、源码字节哈希和 CLI 提交均保留。主索引必须同次通过入口、详情、章节、图片下载与解码，且整次报告为 passed；"
         "扩展索引要求相同核心链路通过，其他能力可有失败或跳过。旧成功结果不代替新失败。", "",
         *(["标注「需登录」的构建通过同轮授权账号阅读验证。匿名结果保留在下表和客户端报告中。", ""] if proofs else []),
-        "正式发布须以批准的主订阅、扩展订阅和 MOD 订阅三件套为基线；中文报告与完整证据保存在仓库 reports/、data/。", "",
+        "正式发布须以批准的主订阅、扩展订阅和 MOD 订阅三件套为基线；中文报告与完整证据保存在巡检产物的 reports/、data/。", "",
         "GitHub 托管 runner 的网络与用户设备不同；未在用户设备验证导入或阅读。"
         "全部已审阅构建使用已核验的 VeneraX 原始 bootstrap，按固定样本巡检。"
-        "适配范围见 CLIENT_COMPATIBILITY.md，客户端巡检见 CLIENT_RESULTS.md。", "",
+        "客户端巡检见 CLIENT_RESULTS.md。", "",
         "## 三个自用仓库", "",
     ]
     for repo in catalog["priorityRepositories"]:
@@ -1199,7 +1214,7 @@ def publish_clients(payload, catalog, destination):
 def publish_discovery(discovery, destination):
     (destination / "reports").mkdir(parents=True, exist_ok=True)
     assert discovery["schemaVersion"] == 1
-    exclusions = official_policy()
+    exclusions = official_policy(snapshot=load(destination / "data/official-exclusions.json"))
     discovery = {**discovery,
                  "updates": [i for i in discovery["updates"]
                              if not excluded_wnacg(i) and not excluded_official(i, exclusions)],
@@ -1517,13 +1532,11 @@ def select_trials(updates, results, now, limit=TRIAL_LIMIT):
         if item.get("lane") not in ("auto", "trial"):
             continue
         previous = results.get(item["id"])
-        if previous and not current_trial_result(previous):
-            previous = None
         if previous:
-            checked = datetime.fromisoformat(previous["checkedAt"])
+            checked = datetime.fromisoformat(previous)
             if now - checked < timedelta(days=RETRY_DAYS[item["lane"]]):
                 continue
-            stage = (1, order.get(item.get("reason"), 3), previous["checkedAt"])
+            stage = (1, order.get(item.get("reason"), 3), previous)
         else:
             stage = (0, order.get(item.get("reason"), 3), "")
         try:
@@ -1901,32 +1914,18 @@ def current_trial_policy(metadata):
     return all(metadata.get(key) == value for key, value in TRIAL_POLICY.items())
 
 
-def current_trial_result(result):
-    return (result.get("reviewVersion") == REVIEW_VERSION
-            and set(result.get("profiles", {})) == set(TRIAL_PROFILES))
-
-
-def candidate_cache():
-    path = ROOT / "data/candidate-results.json"
-    cache = load(path) if path.is_file() else {}
-    if cache and not current_trial_policy(cache):
-        return {"legacy": cache}
-    return cache
-
-
 def inclusion_state():
     path = ROOT / "data/auto-inclusion.json"
     state = load(path) if path.is_file() else {}
     assert state.get("schemaVersion", 1) == 1
-    # Archive earlier queues and counters so they cannot promote a candidate or prune a rollback.
+    # Only the current policy can authorize promotion or retirement.
     if state and not current_trial_policy(state.get("policy", {})):
-        state = {"legacy": state}
+        state = {}
     return {"schemaVersion": 1, "updatedAt": state.get("updatedAt", ""),
             "policy": {**TRIAL_POLICY, "trialLimit": TRIAL_LIMIT,
                        "stableDays": STABLE_DAYS, "stablePasses": STABLE_PASSES},
             "pending": list(state.get("pending", [])), "builds": dict(state.get("builds", {})),
-            "rejected": dict(state.get("rejected", {})),
-            **({"legacy": state["legacy"]} if "legacy" in state else {})}
+            "rejected": dict(state.get("rejected", {}))}
 
 
 def protected_builds():
@@ -1974,13 +1973,11 @@ def publish_candidates(payload, discovery, destination):
     checked = payload["checkedAt"]
     run_url = os.environ.get("AUDIT_RUN_URL", "")
     updates = {item["id"]: item for item in discovery["updates"]}
-    previous = candidate_cache()
     state = inclusion_state()
     fetch = verified_fetcher()
     pairs = {build_id: {"venerax": record} for build_id, record in candidate_trial_records(payload).items()
              if build_id in updates}
-    results = {build_id: result for build_id, result in previous.get("results", {}).items()
-               if build_id in updates and current_trial_result(result)}
+    results = {}
     verified = {}
     baseline_caps = {}
     catalog_sites = set()
@@ -2081,16 +2078,17 @@ def publish_candidates(payload, discovery, destination):
         watching[item["id"]] = build
     state["builds"] = watching
     state["updatedAt"] = checked
-    save(destination / "data/auto-inclusion.json", state)
     lanes = {}
     for item in updates.values():
         lanes[item.get("lane")] = lanes.get(item.get("lane"), 0) + 1
+    checked_at = {digest: date for digest, date in retry_history().items() if digest in updates}
+    checked_at.update({digest: result["checkedAt"] for digest, result in results.items()})
+    compact = destination / "data/patrol-state.json"
     untested = sum(1 for item in updates.values()
-                   if item.get("lane") in ("auto", "trial") and item["id"] not in results)
+                   if item.get("lane") in ("auto", "trial") and item["id"] not in checked_at)
     save(destination / "data/candidate-results.json", {
         "schemaVersion": 1, **TRIAL_POLICY, "checkedAt": checked, "runUrl": run_url, "trialLimit": TRIAL_LIMIT,
-        "testedThisRound": len(pairs), "untested": untested, "results": results,
-        **({"legacy": previous["legacy"]} if "legacy" in previous else {})})
+        "testedThisRound": len(pairs), "untested": untested, "results": results})
 
     def cells(*values):
         return "| " + " | ".join(text(value) for value in values) + " |"
@@ -2145,6 +2143,8 @@ def publish_candidates(payload, discovery, destination):
                     "、".join(row["newHosts"]) or "无",
                     *(outcome(row["profiles"][profile]) for profile in TRIAL_PROFILES)))
     write_report(destination / "reports/CANDIDATES.md", lines + [""])
+    save(destination / "data/auto-inclusion.json", state)
+    save(compact, {**load(compact), **TRIAL_POLICY, "trialCheckedAt": checked_at})
     print(f"候选试跑：本轮 {len(pairs)} 个，排入自动收录 {len(state['pending'])} 个，"
           f"观察期 {len(watching)} 个。", flush=True)
 
@@ -2346,7 +2346,7 @@ def self_test():
             save(ROOT / "monitor/catalog.json", {
                 "schemaVersion": 1, "priorityRepositories": catalog["priorityRepositories"],
                 "sources": [item]})
-            save(ROOT / "data/sources.lock.json", [{"key": "sample"}])
+            assert not (ROOT / "data/sources.lock.json").exists()
             source = {"key": "sample", "sourceSha256": item["sha256"],
                       "status": "passed", "stages": stages}
             payload = {
@@ -2378,6 +2378,7 @@ def self_test():
                 pass
             source["sourceSha256"] = item["sha256"]
             source["stages"] = stages[:-1]
+            save(ROOT / "data/patrol-state.json", load(ROOT / "out/data/patrol-state.json"))
             try:
                 publish(payload, ROOT / "out")
                 raise RuntimeError("缺少图片解码仍被收录")
@@ -2394,6 +2395,7 @@ def main():
                                             "classify", "self-test"])
     parser.add_argument("--work", type=Path, default=Path(".work"))
     parser.add_argument("--input", type=Path)
+    parser.add_argument("--output", type=Path, default=Path(".work/candidate"))
     parser.add_argument("--account-input", type=Path, help="同轮脱敏账号巡检产物")
     args = parser.parse_args()
     if args.command == "setup-cli":
@@ -2404,10 +2406,14 @@ def main():
         discover(args.work.resolve())
     elif args.command == "publish":
         payload = load(args.input)
-        publish(payload, ROOT, load(args.account_input) if args.account_input else None)
-        discovery = publish_discovery(load(args.input.with_name("discovery.json")), ROOT)
+        publish(payload, args.output, load(args.account_input) if args.account_input else None)
+        discovery = publish_discovery(load(args.input.with_name("discovery.json")), args.output)
+        compact = args.output / "data/patrol-state.json"
+        checks = [{k: row[k] for k in ("repository", "pushedAt", "relevant", "reason")}
+                  for row in discovery.get("repositoryChecks", [])]
+        save(compact, {**load(compact), "repositoryChecks": checks})
         try:
-            publish_candidates(payload, discovery, ROOT)
+            publish_candidates(payload, discovery, args.output)
         except Exception as error:
             # 候选汇总出错不能拦住已审阅构建的发布；本轮不排队、不计数，下一轮重来。
             print(f"::warning::候选试跑结果未能汇总，本轮只发布已审阅构建：{text(error)}", flush=True)
