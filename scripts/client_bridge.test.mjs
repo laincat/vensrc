@@ -1,4 +1,4 @@
-import test from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -9,9 +9,10 @@ const { default: runtime } = await import("venera-runtime");
 const { runtimeImages } = await import("venera-runtime/platform");
 const { installClientProfile } = await import("./client_bridge.mjs");
 
-for (const [name, version] of [["venerax", "2.3.6"], ["venera-next", "1.18.0"]]) {
-  test(`${name}: 绅士漫画导入顺序及真实 bootstrap 的字节正文转换`, async () => {
-    process.env.VENERA_CLIENT_PROFILE = name;
+describe("venerax", () => {
+  process.env.VENERA_CLIENT_PROFILE = "venerax";
+
+  test("绅士漫画导入顺序及真实 bootstrap 的字节正文转换", async () => {
     const globals = runtime.createVeneraRuntime();
     const requests = [];
     let shelfBody = "<!doctype html><title>我的書架-紳士漫畫移動版</title><div>我的書架</div>";
@@ -49,8 +50,7 @@ for (const [name, version] of [["venerax", "2.3.6"], ["venera-next", "1.18.0"]])
     shelfBody += "<div>您沒有權限，需要登錄</div>";
     await assert.rejects(source._checkSession(source.baseUrl), /会员会话未验证/);
   });
-  test(`${name}: 绅士漫画移动版首页、搜索、详情、连载分页及收藏结构回归`, async () => {
-    process.env.VENERA_CLIENT_PROFILE = name;
+  test("绅士漫画移动版首页、搜索、详情、连载分页及收藏结构回归", async () => {
     const globals = runtime.createVeneraRuntime();
     // 匿名真实页面提取的 DOM，标题和地址置换；收藏仅为结构用例，不代表会员实测。
     const entry = `<li><a class="ImgA" href="/photos-index-aid-397513.html">
@@ -129,8 +129,7 @@ for (const [name, version] of [["venerax", "2.3.6"], ["venera-next", "1.18.0"]])
     assert.ok(requests.filter(request => request.url.includes("users-"))
       .every(request => request.headers["cache-time"] === "no"));
   });
-  test(`${name}: 发布页解析、备用发布页、每日同步及失败保留缓存`, async () => {
-    process.env.VENERA_CLIENT_PROFILE = name;
+  test("发布页解析、备用发布页、每日同步及失败保留缓存", async () => {
     const globals = runtime.createVeneraRuntime();
     const requests = [];
     let unavailable = false;
@@ -179,8 +178,7 @@ for (const [name, version] of [["venerax", "2.3.6"], ["venera-next", "1.18.0"]])
     assert.ok(source._domains().includes("www.wn003.cfd"));
     for (const key of ["mirrorCache", "activeDomain", "mirrorError"]) await source.deleteData(key);
   });
-  test(`${name}: 真实 bootstrap、HTML、加密、版本检查与逐像素重排`, async () => {
-    process.env.VENERA_CLIENT_PROFILE = name;
+  test("真实 bootstrap、HTML、加密、版本检查与逐像素重排", async () => {
     const globals = runtime.createVeneraRuntime();
     const requests = [];
     globals.Network = { ...globals.Network, sendRequest: async (...args) => {
@@ -192,7 +190,7 @@ for (const [name, version] of [["venerax", "2.3.6"], ["venera-next", "1.18.0"]])
       return { status: 200, headers: {}, body: "response" };
     }};
     await installClientProfile(globals, runtime, runtimeImages);
-    assert.equal(globals.APP.version, version);
+    assert.equal(globals.APP.version, "2.3.6");
     assert.equal(runtime.APP.version, "1.6.3");
     const sourceCode = `class Fixture extends ComicSource {
       name="fixture"; key="fixture"; version="1.0.0"; minAppVersion="1.16.0";
@@ -201,20 +199,14 @@ for (const [name, version] of [["venerax", "2.3.6"], ["venera-next", "1.18.0"]])
     }`;
     const source = runtime.loadVeneraConfigBySourceCode(sourceCode, globals, false);
     globals.__clientSourceLoaded?.(source);
-    assert.equal(source.isAppVersionAfter("1.16.0"), name === "venerax");
-    if (name === "venerax") assert.equal(source.isAppVersionAfter("99.0.0"), false);
+    assert.equal(source.isAppVersionAfter("1.16.0"), true);
+    assert.equal(source.isAppVersionAfter("99.0.0"), false);
     const numericKey = runtime.loadVeneraConfigBySourceCode(
       sourceCode.replace('key="fixture"', 'key="18fixture"'), globals, false);
-    assert.throws(() => globals.__clientSourceLoaded(numericKey),
-      name === "venera-next" ? /key 18fixture is invalid/ : SyntaxError);
+    assert.throws(() => globals.__clientSourceLoaded(numericKey), SyntaxError);
     assert.equal(source.loadSetting("dailyCheckInTask"), false);
     source.saveData("fixture", "value");
     assert.equal(source.loadData("fixture"), "value");
-    if (name === "venera-next") {
-      globals.ComicSource.sources.fixture = new globals.ComicSource();
-      assert.throws(() => source.loadData("fixture"), /replaced/);
-      globals.ComicSource.sources.fixture = source;
-    }
     assert.throws(() => runtime.loadVeneraConfigBySourceCode(
       sourceCode.replace('minAppVersion="1.16.0"', 'minAppVersion="99.0.0"'),
       globals, false), /minAppVersion 99.0.0/);
@@ -266,4 +258,4 @@ for (const [name, version] of [["venerax", "2.3.6"], ["venera-next", "1.18.0"]])
     assert.deepEqual([...pixels], [0, 0, 255, 0, 255, 0, 255, 0, 0]);
     assert.throws(() => new globals.Comic({ id: "1" }).noSuchMethod(), TypeError);
   });
-}
+});

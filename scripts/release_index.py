@@ -54,12 +54,13 @@ def validate(root, check_latest=False):
     assert state["builds"] == len(items)
     clients = audit.load(root / "data/client-results.json")
     assert state["runUrl"] == clients["runUrl"] and state["cli"] == clients["cli"]
-    records = {(r["id"], r["runtimeProfile"]): r for r in clients["records"]}
-    expected = {(i["id"], p) for i in items.values()
-                for p in (i["runtimeProfile"], *i["verifyProfiles"])}
-    assert len(records) == len(clients["records"]) == len(expected) and set(records) == expected
+    assert set(state["cli"]["clientProfiles"]) == {"venerax"}
+    assert clients.get("clientRecords", []) == []
+    assert all(r["runtimeProfile"] == "venerax" for r in clients["records"])
+    records = {r["id"]: r for r in clients["records"]}
+    assert len(records) == len(clients["records"]) and records.keys() == items.keys()
     for record in records.values():
-        audit.validate_client_record(record, items[record["id"]], {"cli": state["cli"]})
+        audit.validate_client_record(record, items[record["id"]], {"cli": state["cli"]}, root=root)
     main, extended = audit.load(root / "subscriptions/index.json"), audit.load(root / "subscriptions/extended.json")
     mods_path = audit.generated_path(root, "mods.json")
     mods = audit.load(mods_path) if mods_path.is_file() else []
@@ -67,6 +68,7 @@ def validate(root, check_latest=False):
     all_entries = main + extended + mods
     locks = audit.load(root / "data/sources.lock.json")
     account = audit.load(root / "data/account-results.json")
+    assert accounts.has_venerax_scope(account), "账号产物必须仅包含 VeneraX 证据"
     note_config = audit.load(root / "monitor/source-notes.json")
     assert note_config["schemaVersion"] == 1 and isinstance(note_config["notes"], dict)
     assert set(note_config["notes"]) <= set(items)
@@ -103,7 +105,7 @@ def validate(root, check_latest=False):
                 assert locked["repository"] == audit.JM_REPO
                 assert locked["authorNotesSha256"] == {
                     file: jm_evidence[item["id"]][file]["sha256"] for file in audit.JM_DOCUMENTS}
-            record = records[(item["id"], "venerax")]
+            record = records[item["id"]]
             if author_jm or item["key"] in exclusions["versions"]:
                 assert record["source"]["version"] == item["version"], "CLI 实际版本与社区升级版不符"
             assert locked["runtimeProfile"] == "venerax" and locked["channel"] == channel
@@ -123,7 +125,7 @@ def validate(root, check_latest=False):
                     if (candidate["key"] != item["key"] or candidate["id"] == item["id"]
                             or audit.excluded_jm(candidate)):
                         continue
-                    other = records[(candidate["id"], "venerax")]["source"]
+                    other = records[candidate["id"]]["source"]
                     assert (audit.subscription_score(candidate, other, audit.excluded_official(
                         candidate, latest_exclusions, community), False)
                         <= audit.subscription_score(item, record["source"], False, True)), "已有更优的匿名构建"
@@ -144,7 +146,7 @@ def validate(root, check_latest=False):
     assert [(s["site"], s["key"]) for s in account["sites"]] == [
         (s["site"], s["key"]) for s in plan["sites"]]
     for site, expected_site in zip(account["sites"], plan["sites"], strict=True):
-        assert len(site["records"]) in (0, 2)
+        assert "anonymousRecords" not in site
         for record in site["records"]:
             assert record == accounts.sanitized(record), "账号结果含非公开字段"
             assert record["id"] == expected_site["buildId"]
@@ -153,6 +155,8 @@ def validate(root, check_latest=False):
     assert access["catalogSha256"] == state["catalogSha256"]
     assert access["patrolRunUrl"] == state["runUrl"], "诊断与订阅不是同轮结果，暂不发布"
     assert access["diagnosticRunUrl"]
+    assert set(access["cli"]["clientProfiles"]) == {"venerax"}
+    assert all(row["runtimeProfile"] == "venerax" for row in access["rows"])
     assert access["cli"]["commit"] == state["cli"]["commit"]
     assert account["cli"]["commit"] == state["cli"]["commit"]
     return state, access
@@ -192,7 +196,7 @@ def stage(root, destination, repository, check_latest=False):
         baseline = {name: (root / frozen.BATCH / name).read_bytes() for name in frozen.ASSETS}
         account = audit.load(root / "data/account-results.json")
         clients = audit.load(root / "data/client-results.json")
-        patrol = {**state, "records": [record for record in clients["records"] if record["runtimeProfile"] == "venerax"]}
+        patrol = {**state, "records": clients["records"]}
         files, report = overlay.stage(root, baseline, account, patrol)
         expected = {lock["key"]: overlay.CHANNELS[lock["channel"]] for lock in locks
                     if "readingProof" in lock and not audit.reserved_jm(lock)}
@@ -233,7 +237,7 @@ def stage(root, destination, repository, check_latest=False):
         "不打包账号凭据、Cookie、Token、原始追踪、认证状态或漫画内容。\n\n"
         f"CLI：`{state['cli']['commit']}`（本轮巡检开始前获取的最新版本）。\n\n"
         f"[重点复测](https://github.com/{repository}/blob/main/reports/FOCUS_RESULTS.md) · "
-        f"[双客户端清单](https://github.com/{repository}/blob/main/reports/CLIENT_RESULTS.md) · "
+        f"[VeneraX 客户端清单](https://github.com/{repository}/blob/main/reports/CLIENT_RESULTS.md) · "
         f"[账号登录结果](https://github.com/{repository}/blob/main/reports/ACCOUNT_RESULTS.md)\n\n"
         f"附件 SHA-256：\n\n```text\n{checksums}```\n\n"
         f"巡检 Actions：{state['runUrl']}\n\n诊断 Actions：{access['diagnosticRunUrl']}\n"

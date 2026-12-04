@@ -18,6 +18,7 @@ CATALOG = audit.validate_catalog(audit.load(ROOT / 'monitor/catalog.json'))
 ITEMS = {item['id']: item for item in CATALOG['sources']}
 PLAN = audit.load(ROOT / 'monitor/accounts.json')
 PICACG = next(site for site in PLAN['sites'] if site['key'] == 'picacg')
+PROFILES = audit.load(ROOT / 'monitor/clients.json')['profiles']
 
 
 def account_artifact(sites, **overrides):
@@ -27,7 +28,7 @@ def account_artifact(sites, **overrides):
         'runAttempt': '7', 'checkedAt': '2026-12-04T00:00:00+00:00',
         'catalogSha256': audit.sha((ROOT / 'monitor/catalog.json').read_bytes()),
         'accountPlanSha256': audit.sha((ROOT / 'monitor/accounts.json').read_bytes()),
-        'cli': {'commit': 'a' * 40}, 'sites': sites,
+        'cli': {'commit': 'a' * 40, 'clientProfiles': PROFILES}, 'sites': sites,
     }
     value.update(overrides)
     return value
@@ -43,7 +44,7 @@ def picacg_site(records, anonymous=None):
 def diagnostic_account(records, anonymous):
     return account_artifact([picacg_site(records, anonymous)],
                             anonymousCheckedAt='2026-12-04T00:00:00+00:00',
-                            cli={'commit': accounts.DIAGNOSTIC_CLI})
+                            cli={'commit': accounts.DIAGNOSTIC_CLI, 'clientProfiles': PROFILES})
 
 
 def anonymous_record(build):
@@ -77,7 +78,7 @@ class StageTest(unittest.TestCase):
             {'id': build, 'runtimeProfile': 'venerax', 'inputs': ITEMS[build]['sample'],
              'source': {'key': 'jm', 'sourceSha256': build, 'version': ITEMS[build]['version'],
                         'status': 'passed', 'stages': []}}]}])
-        staged, report = stage.stage(ROOT, FILES, account, {'records': []})
+        staged, report = stage.stage(ROOT, FILES, account, {'records': [], 'cli': account['cli']})
         self.assertEqual(staged, FILES)
         self.assertEqual(report['changes'], {})
 
@@ -89,7 +90,7 @@ class StageTest(unittest.TestCase):
                              'version': ITEMS[build]['version'], 'status': 'passed', 'stages': []}}
         account = account_artifact([{'site': site['site'], 'key': site['key'], 'note': '', 'records': [forged]}])
         with mock.patch.object(stage.account_evidence, 'proof', wraps=account_evidence.proof) as proof:
-            staged, report = stage.stage(ROOT, FILES, account, {'records': [forged]})
+            staged, report = stage.stage(ROOT, FILES, account, {'records': [forged], 'cli': account['cli']})
         self.assertEqual(staged, FILES)
         self.assertEqual(report['changes'], {})
         self.assertEqual(report['eligibility'][site['key']], {'status': 'unproven'})
@@ -99,7 +100,7 @@ class StageTest(unittest.TestCase):
     def test_unknown_account_site_is_rejected(self):
         account = account_artifact([{'site': '伪造', 'key': 'fake_site', 'note': '', 'records': []}])
         with self.assertRaisesRegex(ValueError, 'Unexpected or duplicate account site'):
-            stage.stage(ROOT, FILES, account, {'records': []})
+            stage.stage(ROOT, FILES, account, {'records': [], 'cli': account['cli']})
 
     def test_full_run_without_patrol_is_rejected(self):
         account = account_artifact([picacg_site([], None)])
@@ -110,6 +111,19 @@ class StageTest(unittest.TestCase):
         account = diagnostic_account([], [])
         with self.assertRaisesRegex(ValueError, 'Diagnostic evidence'):
             stage.stage(ROOT, FILES, account, {'records': []})
+
+    def test_full_run_stage_rejects_mixed_client_evidence(self):
+        principal = anonymous_record(PICACG['buildId'])
+        comparison = {**principal, 'runtimeProfile': 'venera-next'}
+        account = account_artifact([picacg_site([principal, comparison])])
+        patrol = {'cli': account['cli'], 'records': [principal]}
+        with self.assertRaisesRegex(ValueError, 'VeneraX-only account evidence'):
+            stage.stage(ROOT, FILES, account, patrol)
+        account['sites'][0]['records'] = [principal]
+        for malformed in ({'records': [comparison]}, {'clientRecords': [comparison]}):
+            with self.subTest(malformed=malformed.keys()), \
+                    self.assertRaisesRegex(ValueError, 'VeneraX-only patrol evidence'):
+                stage.stage(ROOT, FILES, account, {**patrol, **malformed})
 
     def test_accepted_picacg_is_single_round_scope_and_keeps_every_other_row(self):
         from datetime import datetime, timezone

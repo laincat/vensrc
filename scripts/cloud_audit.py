@@ -310,9 +310,8 @@ def validate_catalog(catalog):
         assert not item.get("allowMutations")
         assert isinstance(item.get("settings", {}), dict)
         execution_policy(item)
-        if item.get("runtimeProfile"):
-            assert item["runtimeProfile"] == "venerax"
-            assert item.get("verifyProfiles") == ["venera-next"]
+        assert item.get("runtimeProfile") == "venerax"
+        assert item.get("verifyProfiles") == []
         if item["key"] == "jm" and item["version"] == "1.9.2":
             assert item["settings"].get("dailyCheckInTask") is False
             assert item["sample"].get("comicId") and item["sample"].get("epId")
@@ -451,6 +450,7 @@ def setup_cli(work):
     metadata["patches"] = apply_cli_patches(directory)
     metadata["adapterSha256"] = prepare(directory)
     profiles = load(ROOT / "monitor/clients.json")
+    assert set(profiles["profiles"]) == {"venerax"}
     for name, profile in profiles["profiles"].items():
         for file, digest in profile["files"].items():
             data = request(f"https://raw.githubusercontent.com/{profile['repository']}/"
@@ -631,8 +631,7 @@ def discover(work):
             candidate["state"] = (
                 "发现阶段只读取文本，未加载、未执行；通道：" + LANE_LABELS.get(candidate["lane"], "不执行")
                 + "（" + candidate["detail"] + "）")
-        results_path = ROOT / "data/candidate-results.json"
-        results = load(results_path).get("results", {}) if results_path.is_file() else {}
+        results = candidate_cache().get("results", {})
         chosen = set(select_trials(pending, results, datetime.now(timezone.utc)))
     except Exception as error:
         # 候选归类出错不能拦住已审阅构建的巡检：本轮全部按待人工审阅处理，不试跑。
@@ -755,18 +754,13 @@ def patrol(work):
                 available.append(item)
     if len(failures) > max(3, len(items) // 10):
         raise ValueError("批量源码获取异常，停止本次发布，避免误删订阅")
-    executions = available + [
-        {**item, "runtimeProfile": profile, "verificationOnly": True}
-        for item in available for profile in item.get("verifyProfiles", [])]
     priority = set(catalog["priorityRepositories"])
-    executions.sort(key=lambda i: (
-        not bool(priority.intersection(i.get("trackedBy", []))),
-        i.get("runtimeProfile", ""), i["key"], i["version"]))
+    available.sort(key=lambda i: (
+        not bool(priority.intersection(i.get("trackedBy", []))), i["key"], i["version"]))
     batches = []
-    for item in executions:
+    for item in available:
         for batch in batches:
-            if (batch[0].get("runtimeProfile") == item.get("runtimeProfile") and
-                    execution_policy(batch[0]) == execution_policy(item) and
+            if (execution_policy(batch[0]) == execution_policy(item) and
                     bool(priority.intersection(batch[0].get("trackedBy", []))) ==
                     bool(priority.intersection(item.get("trackedBy", []))) and
                     all(other["key"] != item["key"] for other in batch)):
@@ -774,11 +768,8 @@ def patrol(work):
                 break
         else:
             batches.append([item])
-    records = [{"id": item["id"], "source": failure, "runtimeProfile": item.get("runtimeProfile"),
+    records = [{"id": item["id"], "source": failure, "runtimeProfile": item["runtimeProfile"],
                 "inputs": item["effectiveSample"]} for item, failure in failures]
-    client_records = [
-        {"id": item["id"], "source": failure, "runtimeProfile": profile, "inputs": item["effectiveSample"]}
-        for item, failure in failures for profile in item.get("verifyProfiles", [])]
     for number, batch in enumerate(batches):
         latest = run("git", "ls-remote", "https://github.com/Gandum2077/venera-patrol-cli.git",
                      "HEAD", capture_output=True, text=True).stdout.split()[0]
@@ -794,8 +785,7 @@ def patrol(work):
         save(output / f"{number}.index.json", [
             {"key": i["key"], "fileName": f"/sources/{i['id']}.js"} for i in batch])
         save(output / f"{number}.config.json", config)
-        command = container_command(metadata, sources_dir, output, number,
-                                    batch[0].get("runtimeProfile"))
+        command = container_command(metadata, sources_dir, output, number)
         print(f"第 {number + 1}/{len(batches)} 批：巡检 {len(batch)} 个已审阅构建。", flush=True)
         result = subprocess.run(command, timeout=max(
             300, len(batch) * (policy["sourceTimeoutMs"] // 1000 + 5)), check=False)
@@ -818,12 +808,12 @@ def patrol(work):
                 "accountCapabilities": account_capabilities(source),
                 "readingSites": sorted(reading_sites),
                 "sample": {**selected, **item["effectiveSample"]},
-                "runtimeProfile": item.get("runtimeProfile"),
+                "runtimeProfile": item["runtimeProfile"],
                 "policy": policy,
                 "source": {key: source.get(key) for key in (
                     "key", "name", "version", "sourceSha256", "status", "startedAt", "stages")},
             }
-            (client_records if item.get("verificationOnly") else records).append(record)
+            records.append(record)
     try:
         candidate_records = trial_candidates(work, catalog, metadata, sources_dir)
     except Exception as error:
@@ -834,7 +824,7 @@ def patrol(work):
                "runUrl": os.environ.get("AUDIT_RUN_URL", ""), "runAttempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
                "ref": os.environ.get("GITHUB_REF", ""),
                "checkedAt": datetime.now(timezone.utc).isoformat(), "cli": metadata,
-               "policy": POLICY, "records": records, "clientRecords": client_records,
+               "policy": POLICY, "records": records, "clientRecords": [],
                "candidateRecords": candidate_records,
                "officialExclusions": official_policy(
                    snapshot=load(work / "artifact/official-exclusions.json"))}
@@ -872,21 +862,18 @@ def write_report(path, lines):
 
 def validate_client_metadata(root, cli):
     profiles = load(root / "monitor/clients.json")["profiles"]
-    return cli["clientProfiles"] == profiles and all(
+    return set(profiles) == {"venerax"} and cli["clientProfiles"] == profiles and all(
         cli["adapterSha256"][name] == sha((root / name).read_bytes())
         for name in ("scripts/client_bridge.mjs", "scripts/prepare_client.py", "monitor/clients.json"))
 
 
 def validate_client_record(record, item, payload, root=None):
     profile = record.get("runtimeProfile")
-    if profile is None:
-        assert not item.get("runtimeProfile"), "不能用旧运行时替代指定客户端"
-        return
+    assert profile == item["runtimeProfile"] == "venerax", "巡检证据必须对应 VeneraX"
     assert validate_client_metadata(root or ROOT, payload["cli"])
     profiles = payload["cli"]["clientProfiles"]
-    assert profile in profiles
     for name, value in item["sample"].items():
-        assert record["inputs"].get(name) == value, "客户端对照必须使用同一固定样本"
+        assert record["inputs"].get(name) == value, "VeneraX 巡检必须使用指定固定样本"
     stages = record["source"]["stages"]
     loaded = next((s for s in stages if s["path"] == "runtime.load"), None)
     if loaded and loaded["status"] == "passed":
@@ -926,6 +913,8 @@ def publish(payload, destination, account=None):
         return not (excluded(item) or excluded_jm(item))
 
     assert payload["schemaVersion"] == 1
+    assert payload.get("clientRecords", []) == [], "巡检产物不能包含对照运行时记录"
+    candidate_trial_records(payload)
     assert payload["catalogSha256"] == sha((ROOT / "monitor/catalog.json").read_bytes())
     items = {i["id"]: i for i in catalog["sources"]}
     assert len(payload["records"]) == len(items)
@@ -939,7 +928,6 @@ def publish(payload, destination, account=None):
         assert record["id"] not in seen
         seen.add(record["id"])
         source = record["source"]
-        assert record.get("runtimeProfile") == item.get("runtimeProfile")
         validate_client_record(record, item, payload)
         assert source["key"] == item["key"]
         assert source["status"] in ("passed", "partial", "failed", "skipped")
@@ -1000,7 +988,7 @@ def publish(payload, destination, account=None):
             "status": status, "channel": channel,
             "sample": item["sample"] if proof else sample, "checkedAt": checked, "buildId": item["id"],
             "trackedBy": item.get("trackedBy", []), "cliCommit": payload["cli"]["commit"],
-            "runtimeProfile": item.get("runtimeProfile", "venera-original-1.6.3"),
+            "runtimeProfile": item["runtimeProfile"],
             "limitations": [
                 {"stage": s["path"], "status": LABELS.get(s["status"], s["status"]),
                  "category": CATEGORIES.get(s.get("category"), s.get("category", "")),
@@ -1045,10 +1033,8 @@ def publish(payload, destination, account=None):
         *(["标注「需登录」的构建通过同轮授权账号阅读验证。匿名结果保留在下表和客户端报告中。", ""] if proofs else []),
         "正式发布须以批准的主订阅、扩展订阅和 MOD 订阅三件套为基线；中文报告与完整证据保存在仓库 reports/、data/。", "",
         "GitHub 托管 runner 的网络与用户设备不同；未在用户设备验证导入或阅读。"
-        "全部已审阅构建使用已核验的 VeneraX 原始 bootstrap，"
-        "逐个以相同样本对照 Venera-Next。订阅仅按 VeneraX 本次结果选择；"
-        "Next 成功不替代 X 失败。适配范围见 CLIENT_COMPATIBILITY.md，"
-        "客户端对照复测见 CLIENT_RESULTS.md。", "",
+        "全部已审阅构建使用已核验的 VeneraX 原始 bootstrap，按固定样本巡检。"
+        "适配范围见 CLIENT_COMPATIBILITY.md，客户端巡检见 CLIENT_RESULTS.md。", "",
         "## 三个自用仓库", "",
     ]
     for repo in catalog["priorityRepositories"]:
@@ -1103,14 +1089,14 @@ def publish(payload, destination, account=None):
             disposition = "按原有收录标准审核"
         lines.append("| " + " | ".join(text(v) for v in (
             item["name"], item["key"], item["repository"], item["version"],
-            item.get("runtimeProfile", "原版 1.6.3 Runtime"),
+            item["runtimeProfile"],
             "通过" if success else "未完整通过", LABELS[source["status"]], problem, disposition)) + " |")
         sample = item["sample"]
         csv_rows.append([item["name"], item["key"], item["repository"], item["version"],
                          "通过" if success else "未完整通过", LABELS[source["status"]],
                         sample.get("comicId", ""), sample.get("epId", ""), sample.get("keyword", ""),
                         first.get("path", ""), category, reason_zh(first.get("reason", "")),
-                        item["sha256"], item["url"], item.get("runtimeProfile", "原版 1.6.3 Runtime"),
+                        item["sha256"], item["url"], item["runtimeProfile"],
                         disposition, source_annotation(item, annotations, jm_evidence)])
     lines += ["", "## 主索引", "", "、".join(i["name"] for i in main) or "本次没有符合主索引标准的源。",
               "", "## 扩展索引", "", "、".join(i["name"] for i in extended) or "本次没有扩展源。", ""]
@@ -1127,7 +1113,7 @@ def publish(payload, destination, account=None):
         **({"mods": len(mods)} if mods else {}),
         "builds": len(rows), "main": len(main), "extended": len(extended),
         "runUrl": os.environ.get("AUDIT_RUN_URL", ""),
-        "clientExecutions": len(payload["records"]) + len(payload.get("clientRecords", [])),
+        "clientExecutions": len(payload["records"]),
         "officialExclusionsSha256": sha((destination / "data/official-exclusions.json").read_bytes()),
         "officialBaselineKeys": len(exclusions["keys"]),
         "officialExcludedBuilds": sum(excluded(i) for i, _, _ in rows),
@@ -1141,21 +1127,15 @@ def publish_clients(payload, catalog, destination):
     (destination / "reports").mkdir(parents=True, exist_ok=True)
     (destination / "data").mkdir(parents=True, exist_ok=True)
     items = {i["id"]: i for i in catalog["sources"]}
-    expected = {(i["id"], profile) for i in items.values() for profile in i.get("verifyProfiles", [])}
-    actual = [(r["id"], r.get("runtimeProfile")) for r in payload.get("clientRecords", [])]
-    assert len(actual) == len(expected) and set(actual) == expected, "客户端对照证据缺失或重复"
-    records = [r for r in payload["records"] if r.get("runtimeProfile")]
-    records += payload.get("clientRecords", [])
-    lines = ["# VeneraX／Venera-Next 固定样本兼容清单", "",
+    records = payload["records"]
+    assert payload.get("clientRecords", []) == []
+    assert len(records) == len(items) and {record["id"] for record in records} == set(items)
+    lines = ["# VeneraX 固定样本巡检清单", "",
              f"核验时间：{payload['checkedAt']}（UTC）。",
-             f"最新上游 CLI 提交：`{payload['cli']['commit']}`；同时加载本仓库记录哈希的接口适配层。",
-             "全部已审阅源码逐个使用相同固定输入；VeneraX 为订阅选择依据，Next 为独立对照。",
-             "官方原版排除；社区同 key 版本必须严格高于官方，并独立满足本次核心阅读与主／扩展门槛。",
-             "结果为 Node 宿主上的真实客户端 JS 接口巡检，不代表 Flutter UI 或用户设备实测。",
-             "两边分时执行，差异也可能来自网络、限流或源站变化，不能全部归因于 Fork 接口。",
-             "本表记录匿名巡检。账号巡检见 ACCOUNT_RESULTS.md，订阅收录依据见 RESULTS.md。",
+             f"最新上游 CLI 提交：`{payload['cli']['commit']}`。",
+             "本表记录 Node 宿主上的 VeneraX JS 接口匿名巡检。"
+             "账号巡检见 ACCOUNT_RESULTS.md，订阅收录依据见 RESULTS.md。",
              "完整阶段、输入和哈希保存在 ../data/client-results.json 与 ../data/sources.zh.csv。", ""]
-    clean_records = []
     grouped = {}
     csv_rows = [["源名称", "源标识", "版本", "仓库", "客户端环境", "核心阅读链路", "整次状态",
                  "最低应用版本", "固定漫画ID", "固定章节ID", "关键词", "源码SHA256", "失败阶段", "失败类别"]]
@@ -1169,8 +1149,7 @@ def publish_clients(payload, catalog, destination):
         elif source.get("sourceSha256"):
             assert source["sourceSha256"] == item["sha256"]
         profile = record["runtimeProfile"]
-        grouped.setdefault(item["id"], {})[profile] = record
-        clean_records.append(record)
+        grouped[item["id"]] = source
         sample = record.get("sample", record["inputs"])
         first = next((s for s in source["stages"] if s["status"] == "failed"), {})
         csv_rows.append([
@@ -1180,90 +1159,36 @@ def publish_clients(payload, catalog, destination):
             item["sha256"], first.get("path", ""),
             CATEGORIES.get(first.get("category"), first.get("category", "")),
         ])
-    for pair in grouped.values():
-        if "venerax" in pair and "venera-next" in pair:
-            assert pair["venerax"]["inputs"] == pair["venera-next"]["inputs"], "两个客户端必须使用完全相同的固定输入"
-    lines += ["## 全量统计", "",
-              "| 环境 | 报告构建数 | 核心阅读通过 | 整次通过 | 部分通过 | 失败 | 整源跳过 | 跳过阶段 |",
-              "| --- | --- | --- | --- | --- | --- | --- | --- |"]
-    for profile in ("venerax", "venera-next"):
-        sources = [r["source"] for r in records if r["runtimeProfile"] == profile]
-        counts = [sum(s["status"] == status for s in sources) for status in ("passed", "partial", "failed", "skipped")]
-        lines.append("| " + " | ".join(map(str, (
-            profile, len(sources), sum(core(s) for s in sources), *counts,
-            sum(stage["status"] == "skipped" for s in sources for stage in s["stages"])))) + " |")
-    lines += ["", "跳过阶段、缺少凭据及未触发回调均不计入通过；核心通过只要求已说明的阅读链路。",
+    counts = [sum(source["status"] == status for source in grouped.values())
+              for status in ("passed", "partial", "failed", "skipped")]
+    lines += ["## 全量统计", "", "| 环境 | 构建数 | 核心阅读通过 | 整次通过 | 部分通过 | 失败 | 整源跳过 | 跳过阶段 |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- |",
+              "| " + " | ".join(map(str, ("VeneraX", len(records), sum(map(core, grouped.values())), *counts,
+                    sum(s["status"] == "skipped" for src in grouped.values() for s in src["stages"])))) + " |",
               "", "## 三个自用仓库", ""]
     for repo in catalog["priorityRepositories"]:
         builds = [i for i in items.values() if repo in i.get("trackedBy", [])]
-        counts = []
-        for profile in ("venerax", "venera-next"):
-            passed = sum(core(grouped[i["id"]][profile]["source"]) for i in builds)
-            counts.append(f"{profile} 核心通过 {passed}/{len(builds)}")
-        lines.append(f"- `{repo}`：" + "；".join(counts) + "。")
-    differences = [
-        item for item in items.values()
-        if "venerax" in grouped.get(item["id"], {}) and "venera-next" in grouped.get(item["id"], {})
-        and core(grouped[item["id"]]["venerax"]["source"]) != core(grouped[item["id"]]["venera-next"]["source"])
-    ]
-    lines += ["", "## 核心阅读结果不同的构建", "",
-              f"共 {len(differences)} 个构建。两边分时执行；以下是结果差异，不自动归因为客户端代码。", "",
-              "| key | 版本 | 仓库 | VeneraX | Venera-Next |",
-              "| --- | --- | --- | --- | --- |"]
-    for item in differences:
-        pair = grouped[item["id"]]
-        lines.append("| " + " | ".join(text(v) for v in (
-            item["key"], item["version"], item["repository"],
-            *("通过" if core(pair[p]["source"]) else "未通过" for p in ("venerax", "venera-next")))) + " |")
-    lines += ["", "## 其他阶段结果差异", "",
-              "按阶段状态和类别对照，不比较耗时、返回正文和异常原文。“未出现”表示该环境报告没有此阶段，不能算通过。", "",
-              "| key | 版本 | 构建哈希（前12位） | 阶段 | VeneraX | Venera-Next |",
-              "| --- | --- | --- | --- | --- | --- |"]
-    for item in items.values():
-        pair = grouped.get(item["id"], {})
-        if not all(profile in pair for profile in ("venerax", "venera-next")):
-            continue
-        by_profile = {}
-        for profile in ("venerax", "venera-next"):
-            paths = {}
-            for stage in pair[profile]["source"]["stages"]:
-                paths.setdefault(stage["path"], []).append((stage["status"], stage.get("category", "")))
-            by_profile[profile] = paths
-        for path in sorted(set(by_profile["venerax"]) | set(by_profile["venera-next"])):
-            values = [by_profile[profile].get(path, []) for profile in ("venerax", "venera-next")]
-            if values[0] == values[1]:
-                continue
-            labels = ["；".join(
-                LABELS.get(status, status) + ("／" + CATEGORIES.get(category, category) if category else "")
-                for status, category in value) or "未出现" for value in values]
-            lines.append("| " + " | ".join(text(v) for v in (
-                item["key"], item["version"], item["sha256"][:12], path, *labels)) + " |")
-    lines += ["", "## 逐构建对照", "",
-              "| 名称 | key | 版本 | 仓库 | 源码哈希（前12位） | VeneraX 核心／整次 | Next 核心／整次 | 首个失败（X；Next） |",
-              "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+        passed = sum(core(grouped[i["id"]]) for i in builds)
+        lines.append(f"- `{repo}`：VeneraX 核心通过 {passed}/{len(builds)}。")
+    lines += ["", "## 逐构建结果", "",
+              "| 名称 | key | 版本 | 仓库 | 源码哈希（前12位） | VeneraX 核心／整次 | 首个失败 |",
+              "| --- | --- | --- | --- | --- | --- | --- |"]
     priority = set(catalog["priorityRepositories"])
     for item in sorted(items.values(), key=lambda i: (
             not bool(priority.intersection(i.get("trackedBy", []))), i["key"], i["version"])):
-        pair = grouped.get(item["id"], {})
-        cells, problems = [], []
-        for profile in ("venerax", "venera-next"):
-            record = pair.get(profile)
-            if not record:
-                cells.append("未测试")
-                problems.append("缺少环境")
-                continue
-            source = record["source"]
-            cells.append(("通过" if core(source) else "未通过") + "／" + LABELS[source["status"]])
-            failed = next((s for s in source["stages"] if s["status"] == "failed"), {})
-            problems.append(f"{failed.get('path', '')} {CATEGORIES.get(failed.get('category'), failed.get('category', ''))}".strip() or "无失败")
+        source = grouped[item["id"]]
+        status = ("通过" if core(source) else "未通过") + "／" + LABELS[source["status"]]
+        failed = next((s for s in source["stages"] if s["status"] == "failed"), {})
+        category = failed.get("category", "")
+        problem = f"{failed.get('path', '')} {CATEGORIES.get(category, category)}".strip() or "无失败"
         lines.append("| " + " | ".join(text(v) for v in (
             item["name"], item["key"], item["version"], item["repository"],
-            item["sha256"][:12], *cells, "；".join(problems))) + " |")
+            item["sha256"][:12], status, problem)) + " |")
     lines.append("")
     save(destination / "data/client-results.json", {
         "schemaVersion": 1, "checkedAt": payload["checkedAt"], "cli": payload["cli"],
         **({"runAttempt": payload["runAttempt"]} if payload.get("runAttempt") else {}),
-        "records": clean_records, "runUrl": os.environ.get("AUDIT_RUN_URL", "")})
+        "records": records, "runUrl": os.environ.get("AUDIT_RUN_URL", "")})
     write_report(destination / "reports/CLIENT_RESULTS.md", lines)
     with (destination / "data/client-compatibility.zh.csv").open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
@@ -1297,7 +1222,7 @@ def publish_discovery(discovery, destination):
         f"发现 {len(discovery['updates'])} 个未审阅源码构建。", "",
         "发现阶段只下载计算哈希、读取声明字段和主机名，不通过 list、init 或巡检执行。待审构建分三条通道：", "",
         f"- **自动收录**（{lanes.count('auto')} 个）：已登记仓库的新 key 或已有 key 的严格升级；"
-        "复核来源、排除规则、重复源和两端同轮匿名阅读后写入清单。",
+        "复核来源、排除规则、重复源和 VeneraX 匿名阅读后写入清单。",
         f"- **试跑但不收录**（{lanes.count('trial')} 个）：新增目的地、凭据能力或重复来源等情况照常隔离试跑，"
         "结果见 [候选试跑短名单](CANDIDATES.md)，收录仍需人工审阅。",
         f"- **不执行**（{len(discovery['unregistered'])} 个文件）：未登记仓库只列出，不下载、不执行。", "",
@@ -1338,7 +1263,9 @@ def publish_discovery(discovery, destination):
 # —— 上游更新分三条通道：自动收录、试跑但不收录、不执行 ——
 TRIAL_LIMIT = 40
 TRIAL_BUDGET_SECONDS = 45 * 60
-TRIAL_PROFILES = ("venerax", "venera-next")
+TRIAL_PROFILES = ("venerax",)
+REVIEW_VERSION = 4
+TRIAL_POLICY = {"trialProfiles": list(TRIAL_PROFILES), "reviewVersion": REVIEW_VERSION}
 # 试跑过的候选隔多久可以重试：自动通道 3 天，仅试跑通道 14 天。
 RETRY_DAYS = {"auto": 3, "trial": 14}
 # 自动收录的新构建连续通过满 7 天且不少于 24 轮才算稳定；此前必须保留被替换的旧构建。
@@ -1357,7 +1284,7 @@ REASON_LABELS = {
     "ambiguous": "同 key 同版本有多个不同构建", "unregistered": "仓库未登记",
     "excluded": "命中官方排除或绅士漫画规则",
 }
-OUTCOME_LABELS = {"queued": "两端通过，已排入下一轮写入清单", "passed": "两端通过",
+OUTCOME_LABELS = {"queued": "VeneraX 通过，已排入下一轮写入清单", "passed": "VeneraX 通过",
                   "failed": "未通过", "error": "试跑未完成", "rejected": "写入前复核未通过"}
 HOST_LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 HOSTNAME = re.compile(rf"{HOST_LABEL}(?:\.{HOST_LABEL})+")
@@ -1590,8 +1517,7 @@ def select_trials(updates, results, now, limit=TRIAL_LIMIT):
         if item.get("lane") not in ("auto", "trial"):
             continue
         previous = results.get(item["id"])
-        if (previous and previous.get("outcome") == "rejected" and previous.get("reviewVersion", 1) < 3
-                and previous.get("detail") in ("源码声明的 key 与候选不一致", "源码声明的版本与候选不一致", "试跑状态不满足主／扩展标准")):
+        if previous and not current_trial_result(previous):
             previous = None
         if previous:
             checked = datetime.fromisoformat(previous["checkedAt"])
@@ -1634,7 +1560,7 @@ def trial_plan(candidate, catalog):
     return baseline["sample"], baseline.get("settings", {}), execution_policy(baseline)
 
 
-def container_command(metadata, sources_dir, output, number, profile=None, name=None):
+def container_command(metadata, sources_dir, output, number, profile="venerax", name=None):
     """已审阅构建和候选共用同一套隔离参数：只读根、去能力、无 GitHub 凭据。"""
     command = [
         "docker", "run", "--rm", "--read-only", "--cap-drop=ALL",
@@ -1646,8 +1572,8 @@ def container_command(metadata, sources_dir, output, number, profile=None, name=
     ]
     if name:
         command += ["--name", name]
-    if profile:
-        command += ["--env", f"VENERA_CLIENT_PROFILE={profile}"]
+    assert profile == "venerax"
+    command += ["--env", "VENERA_CLIENT_PROFILE=venerax"]
     return command + [metadata["image"], "check-all", "--config", f"/work/{number}.config.json", "--no-env"]
 
 
@@ -1731,7 +1657,7 @@ def trial_candidates(work, catalog, metadata, sources_dir, budget=TRIAL_BUDGET_S
                         "key", "name", "version", "sourceSha256", "status", "startedAt", "stages")}})
                 done.add(profile)
         except TimeoutError as error:
-            # 没跑到的候选不留记录，下一轮照常排队；已跑完的那一端单独不构成结论，同样重排。
+            # 没跑到的候选不留记录，下一轮照常排队。
             print(f"候选试跑停止：{text(error)}", flush=True)
             records = [record for record in records
                        if record.get("id") != item["id"]]
@@ -1895,7 +1821,7 @@ def catalog_entry(candidate, fields, baseline, catalog, registered):
         # 优先级不能低于被替换的构建，否则新版本永远选不上。
         "priority": max(baseline.get("priority", 0), own), "trackedBy": tracked,
         "id": candidate["sha256"], "sha256": candidate["sha256"],
-        "runtimeProfile": "venerax", "verifyProfiles": ["venera-next"],
+        "runtimeProfile": "venerax", "verifyProfiles": [],
         "settings": json.loads(json.dumps(baseline.get("settings", {}))),
     }
     for name in ("patrolPolicy", "clientFamily"):
@@ -1905,7 +1831,7 @@ def catalog_entry(candidate, fields, baseline, catalog, registered):
 
 
 def verify_auto_inclusion(candidate, pair, cli, catalog, registered, exclusions, fetch, baseline_caps):
-    """写入清单前的完整复核：固定提交地址、SHA-256、通道条件和两端记录；任何一项不符即抛错。
+    """写入清单前的完整复核：固定提交地址、SHA-256、通道条件和 VeneraX 记录；任何一项不符即抛错。
 
     fetch(url, sha256) 返回已核对哈希的源码字节。只读文本，不执行。
     """
@@ -1939,47 +1865,68 @@ def verify_auto_inclusion(candidate, pair, cli, catalog, registered, exclusions,
     entry = catalog_entry(candidate, fields, baseline, catalog, registered)
     guard = "scripts/patrol-worker.c"
     assert cli["adapterSha256"].get(guard) == sha((ROOT / guard).read_bytes()), "试跑文件隔离器哈希不符"
-    assert isinstance(pair, dict) and set(pair) == set(TRIAL_PROFILES), "两端试跑记录不完整"
-    assert pair["venerax"].get("trialRun") and pair["venerax"]["trialRun"] == pair["venera-next"].get("trialRun"), "两端证据必须来自同轮隔离试跑"
-    for profile in TRIAL_PROFILES:
-        record = pair[profile]
-        assert not {"readingProof", "readingReceipt"}.intersection(record), "候选只接受匿名试跑证据"
-        source = record["source"]
-        assert record["id"] == build_id and record["runtimeProfile"] == profile, "试跑记录与候选不对应"
-        assert source["key"] == entry["key"], "实际 runtime key 与候选不一致"
-        assert source.get("sourceSha256") == build_id, "试跑执行的源码哈希与候选不一致"
-        assert source.get("version") == entry["version"], "CLI 实际加载的版本与候选不一致"
-        assert record.get("inputs") == entry["sample"], "试跑样本不一致"
-        observed = record.get("networkHosts")
-        capabilities = record["accountCapabilities"]
-        assert isinstance(capabilities, list)
-        if capabilities:
-            assert baseline and set(capabilities) <= set(baseline_caps.get(baseline["id"], {}).get(profile, [])), "试跑发现新增账号能力"
-        assert isinstance(observed, list) and observed and all(isinstance(host, str) and host for host in observed), "缺少实际网络请求证据"
-        if baseline:
-            added = new_hosts(observed, hosts_of(baseline)[0])
-            assert not added, "试跑访问新增主机名：" + "、".join(added)
-        assert source["status"] in ("passed", "partial", "failed"), "试跑状态不满足主／扩展标准"
-        validate_client_record(record, entry, {"cli": cli})
-        assert core(source), f"{profile} 核心阅读链路未通过"
+    assert isinstance(pair, dict) and set(pair) == set(TRIAL_PROFILES), "缺少唯一的 VeneraX 试跑记录"
+    record = pair["venerax"]
+    assert record.get("trialRun"), "缺少隔离试跑轮次"
+    assert not {"readingProof", "readingReceipt"}.intersection(record), "候选只接受匿名试跑证据"
+    source = record["source"]
+    assert record["id"] == build_id and record["runtimeProfile"] == "venerax", "试跑记录与候选不对应"
+    assert source["key"] == entry["key"], "实际 runtime key 与候选不一致"
+    assert source.get("sourceSha256") == build_id, "试跑执行的源码哈希与候选不一致"
+    assert source.get("version") == entry["version"], "CLI 实际加载的版本与候选不一致"
+    assert record.get("inputs") == entry["sample"], "试跑样本不一致"
+    observed = record.get("networkHosts")
+    assert isinstance(observed, list) and observed and all(isinstance(host, str) and host for host in observed), "缺少实际网络请求证据"
+    capabilities = record["accountCapabilities"]
+    assert isinstance(capabilities, list)
+    if capabilities:
+        assert baseline and set(capabilities) <= set(baseline_caps.get(baseline["id"], {}).get("venerax", [])), "试跑发现新增账号能力"
+    if baseline:
+        added = new_hosts(observed, hosts_of(baseline)[0])
+        assert not added, "试跑访问新增主机名：" + "、".join(added)
+    assert source["status"] in ("passed", "partial", "failed"), "试跑状态不满足主／扩展标准"
+    validate_client_record(record, entry, {"cli": cli})
+    assert core(source), "VeneraX 核心阅读链路未通过"
     if not baseline:
-        actual = pair["venerax"]["readSample"]
-        assert actual.get("comicId") and actual == pair["venera-next"]["readSample"], "两端实际阅读样本不一致"
+        actual = record["readSample"]
+        assert actual.get("comicId"), "缺少实际阅读样本"
         entry["sample"].update(actual)
-        sites = set().union(*(record["readingSites"] for record in pair.values()))
+        sites = set(record["readingSites"])
         assert not any(sites.intersection(item.get("readingSites", [])) for item in catalog["sources"]), "与已收录构建详情站点重复"
         entry["readingSites"] = sorted(sites)
     return entry, baseline
+
+
+def current_trial_policy(metadata):
+    return all(metadata.get(key) == value for key, value in TRIAL_POLICY.items())
+
+
+def current_trial_result(result):
+    return (result.get("reviewVersion") == REVIEW_VERSION
+            and set(result.get("profiles", {})) == set(TRIAL_PROFILES))
+
+
+def candidate_cache():
+    path = ROOT / "data/candidate-results.json"
+    cache = load(path) if path.is_file() else {}
+    if cache and not current_trial_policy(cache):
+        return {"legacy": cache}
+    return cache
 
 
 def inclusion_state():
     path = ROOT / "data/auto-inclusion.json"
     state = load(path) if path.is_file() else {}
     assert state.get("schemaVersion", 1) == 1
+    # Archive earlier queues and counters so they cannot promote a candidate or prune a rollback.
+    if state and not current_trial_policy(state.get("policy", {})):
+        state = {"legacy": state}
     return {"schemaVersion": 1, "updatedAt": state.get("updatedAt", ""),
-            "policy": {"trialLimit": TRIAL_LIMIT, "stableDays": STABLE_DAYS, "stablePasses": STABLE_PASSES},
+            "policy": {**TRIAL_POLICY, "trialLimit": TRIAL_LIMIT,
+                       "stableDays": STABLE_DAYS, "stablePasses": STABLE_PASSES},
             "pending": list(state.get("pending", [])), "builds": dict(state.get("builds", {})),
-            "rejected": dict(state.get("rejected", {}))}
+            "rejected": dict(state.get("rejected", {})),
+            **({"legacy": state["legacy"]} if "legacy" in state else {})}
 
 
 def protected_builds():
@@ -2005,6 +1952,16 @@ def verified_fetcher():
     return fetch
 
 
+def candidate_trial_records(payload):
+    records = {}
+    for record in payload.get("candidateRecords", []):
+        assert record.get("runtimeProfile") == "venerax", "候选试跑仅接受 VeneraX 证据"
+        build_id = record["id"]
+        assert build_id not in records, "候选客户端证据重复"
+        records[build_id] = record
+    return records
+
+
 def publish_candidates(payload, discovery, destination):
     """发布阶段：汇总候选试跑结果，复核自动通道并排队，更新自动收录构建的稳定计数。
 
@@ -2017,21 +1974,19 @@ def publish_candidates(payload, discovery, destination):
     checked = payload["checkedAt"]
     run_url = os.environ.get("AUDIT_RUN_URL", "")
     updates = {item["id"]: item for item in discovery["updates"]}
-    previous_path = ROOT / "data/candidate-results.json"
-    previous = load(previous_path).get("results", {}) if previous_path.is_file() else {}
+    previous = candidate_cache()
     state = inclusion_state()
     fetch = verified_fetcher()
-    pairs = {}
-    for record in payload.get("candidateRecords", []):
-        if record.get("id") in updates and record.get("runtimeProfile") in TRIAL_PROFILES:
-            pair = pairs.setdefault(record["id"], {})
-            assert record["runtimeProfile"] not in pair, "候选客户端证据重复"
-            pair[record["runtimeProfile"]] = record
-    results = {build_id: result for build_id, result in previous.items() if build_id in updates}
+    pairs = {build_id: {"venerax": record} for build_id, record in candidate_trial_records(payload).items()
+             if build_id in updates}
+    results = {build_id: result for build_id, result in previous.get("results", {}).items()
+               if build_id in updates and current_trial_result(result)}
     verified = {}
     baseline_caps = {}
     catalog_sites = set()
-    for record in payload["records"] + payload.get("clientRecords", []):
+    assert payload.get("clientRecords", []) == []
+    for record in payload["records"]:
+        assert record["runtimeProfile"] == "venerax"
         catalog_sites.update(record.get("readingSites", []))
         if record.get("accountCapabilities") and record["source"].get("sourceSha256") == record["id"]:
             baseline_caps.setdefault(record["id"], {})[record["runtimeProfile"]] = record["accountCapabilities"]
@@ -2045,7 +2000,7 @@ def publish_candidates(payload, discovery, destination):
             "reason": text(candidate.get("reason", "")), "detail": text(candidate.get("detail", "")),
             "newHosts": [text(host) for host in candidate.get("newHosts", [])][:50],
             "baselineVersion": text((candidate.get("baseline") or {}).get("version", "")),
-            "reviewVersion": 3,
+            "reviewVersion": REVIEW_VERSION,
             "checkedAt": checked, "runUrl": run_url,
         }
         try:
@@ -2100,8 +2055,9 @@ def publish_candidates(payload, discovery, destination):
             results[build_id].update(outcome="rejected", detail=text(value.get("reason", "")))
     # 稳定计数仅使用被订阅选中的匿名构建，中断即清零。
     locks = {row["buildId"] for row in load(generated_path(destination, "sources.lock.json"))
-             if "readingProof" not in row}
-    tested = {record["id"] for record in payload["records"]}
+             if "readingProof" not in row and row.get("runtimeProfile") == "venerax"
+             and row.get("checkedAt") == checked and row.get("cliCommit") == payload["cli"]["commit"]}
+    tested = {record["id"]: record for record in payload["records"]}
     moment = datetime.fromisoformat(checked)
     watching = {}
     for item in catalog["sources"]:
@@ -2113,7 +2069,9 @@ def publish_candidates(payload, discovery, destination):
                  "runUrl": auto["runUrl"], "passes": 0, "since": None,
                  **state["builds"].get(item["id"], {})}
         if item["id"] in tested and build.get("lastCheckedAt") != checked:
-            selected = item["id"] in locks
+            source = tested[item["id"]]["source"]
+            selected = (item["id"] in locks and source.get("sourceSha256") == item["sha256"]
+                        and core(source))
             build["passes"] = build["passes"] + 1 if selected else 0
             build["since"] = (build["since"] or checked) if selected else None
             build.update(selected=selected, lastCheckedAt=checked)
@@ -2130,8 +2088,9 @@ def publish_candidates(payload, discovery, destination):
     untested = sum(1 for item in updates.values()
                    if item.get("lane") in ("auto", "trial") and item["id"] not in results)
     save(destination / "data/candidate-results.json", {
-        "schemaVersion": 1, "checkedAt": checked, "runUrl": run_url, "trialLimit": TRIAL_LIMIT,
-        "testedThisRound": len(pairs), "untested": untested, "results": results})
+        "schemaVersion": 1, **TRIAL_POLICY, "checkedAt": checked, "runUrl": run_url, "trialLimit": TRIAL_LIMIT,
+        "testedThisRound": len(pairs), "untested": untested, "results": results,
+        **({"legacy": previous["legacy"]} if "legacy" in previous else {})})
 
     def cells(*values):
         return "| " + " | ".join(text(value) for value in values) + " |"
@@ -2150,7 +2109,7 @@ def publish_candidates(payload, discovery, destination):
         f"待审构建 {len(updates)} 个：自动收录通道 {lanes.get('auto', 0)} 个，"
         f"试跑但不收录 {lanes.get('trial', 0)} 个；未登记仓库的 "
         f"{len(discovery.get('unregistered', []))} 个文件只列出、不下载执行（见 UPDATES.md）。",
-        "试跑与已审阅构建使用同一隔离容器，VeneraX 与 Venera-Next 各跑一次；"
+        "试跑与已审阅构建使用同一隔离容器，使用 VeneraX 试跑；"
         "「通过」指核心阅读链路通过，不代表其他能力可用。", "",
         "## 已排入自动收录（下一轮开始时再次复核并写入清单）", "",
         "| key | 名称 | 现有版本 → 新版本 | 仓库 |", "| --- | --- | --- | --- |"]
@@ -2175,14 +2134,14 @@ def publish_candidates(payload, discovery, destination):
     )
     for title, wanted in sections:
         lines += ["", f"## {title}", "",
-                  "| key | 名称 | 版本 | 仓库 | 未自动收录的原因 | 新增主机名 | VeneraX | Venera-Next |",
-                  "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+                  "| key | 名称 | 版本 | 仓库 | 未自动收录的原因 | 新增主机名 | VeneraX |",
+                  "| --- | --- | --- | --- | --- | --- | --- |"]
         for _, row in rows:
             if wanted(row):
                 held = row["lane"] == "auto" and row["outcome"] in ("failed", "error")
                 lines.append(cells(
                     row["key"], row["name"], row["version"], row["repository"],
-                    "自动收录通道，两端试跑未全部通过" if held else row["detail"],
+                    "自动收录通道，VeneraX 试跑未通过" if held else row["detail"],
                     "、".join(row["newHosts"]) or "无",
                     *(outcome(row["profiles"][profile]) for profile in TRIAL_PROFILES)))
     write_report(destination / "reports/CANDIDATES.md", lines + [""])
@@ -2193,7 +2152,7 @@ def publish_candidates(payload, discovery, destination):
 def promote(now=None):
     """有写权限、不执行源码的写入步骤。
 
-    把上一轮发布阶段排队的新构建重新核对（固定提交地址、SHA-256、通道条件、两端记录）后写进清单，
+    把上一轮发布阶段排队的新构建重新核对（固定提交地址、SHA-256、通道条件、VeneraX 记录）后写进清单，
     并在新构建稳定后移除它替换掉的旧构建。返回本次改动摘要。
     """
     summary = {"added": [], "retired": [], "rejected": {}}
@@ -2306,6 +2265,23 @@ def classify(source, output=None):
     return rows
 
 
+def client_test_fixture(destination, source_root):
+    """Copy pinned client inputs for offline publication tests."""
+    hashes = {}
+    for name in ("scripts/client_bridge.mjs", "scripts/prepare_client.py", "monitor/clients.json"):
+        data = (source_root / name).read_bytes()
+        target = destination / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        hashes[name] = sha(data)
+    profiles = load(destination / "monitor/clients.json")["profiles"]
+    profile = profiles["venerax"]
+    identity = {name: profile[name] for name in ("repository", "commit", "version", "scope")}
+    identity.update(name="venerax", bootstrapSha256=profile["files"]["assets/init.js"])
+    stage = {"path": "runtime.load", "status": "passed", "output": {"value": json.dumps(identity)}}
+    return stage, {"clientProfiles": profiles, "adapterSha256": hashes}
+
+
 def self_test():
     global ROOT
     stage_names = ["source.load", "search.load", "comic.loadInfo", "comic.loadEp",
@@ -2356,9 +2332,12 @@ def self_test():
     with tempfile.TemporaryDirectory() as directory:
         ROOT = Path(directory)
         try:
+            stage, client_cli = client_test_fixture(ROOT, original_root)
+            stages = [stage, *stages]
             save(ROOT / "monitor/official-keys.json", exclusions)
             item = {
                 "id": "a" * 64, "sha256": "a" * 64, "key": "sample", "name": "测试漫画源",
+                "runtimeProfile": "venerax", "verifyProfiles": [],
                 "url": "https://raw.githubusercontent.com/a/b/" + "c" * 40 + "/a.js",
                 "version": "1.0.0", "fileName": "a.js", "repository": "a/b",
                 "minAppVersion": "1.0.0", "sample": {"comicId": "1", "epId": "2", "keyword": "漫画"},
@@ -2373,8 +2352,8 @@ def self_test():
             payload = {
                 "schemaVersion": 1, "catalogSha256": sha((ROOT / "monitor/catalog.json").read_bytes()),
                 "checkedAt": "2026-10-24T00:00:00+00:00",
-                "cli": {"commit": "c" * 40, "version": "测试工具", "packageLockSha256": "d" * 64},
-                "records": [{"id": item["id"], "source": source,
+                "cli": {**client_cli, "commit": "c" * 40, "version": "测试工具", "packageLockSha256": "d" * 64},
+                "records": [{"id": item["id"], "source": source, "runtimeProfile": "venerax",
                              "inputs": item["sample"], "sample": item["sample"]}],
             }
             with contextlib.redirect_stdout(io.StringIO()):

@@ -83,17 +83,20 @@ class PicacgLoginDiagnosticTests(unittest.TestCase):
         # No actual subprocess, network, GitHub token or Secret is used. Execute the production producer
         # and consumer against a fake runner and a disposable config with the approved site tuple.
         item = next(i for i in audit.load(accounts.ROOT / 'monitor/catalog.json')['sources'] if i['key'] == 'picacg')
+        client_profiles = audit.load(accounts.ROOT / 'monitor/clients.json')['profiles']
         site = {'key': 'picacg', 'site': 'Picacg', 'buildId': diagnostic.DIGEST,
                 'secret': 'PATROL_AUTH_PICACG', 'loginReviewed': True}
         env = {'GITHUB_REF': 'refs/heads/main', 'AUDIT_RUN_URL': 'https://github.com/laincat/vensrc/actions/runs/1',
                'GITHUB_RUN_ATTEMPT': '1', site['secret']: json.dumps({'picacg': {'credentials': {'username': 'fixture', 'password': PRIVATE}}})}
+        env.update(PATROL_AUTH_OTHER=PRIVATE, GH_TOKEN=PRIVATE, GITHUB_TOKEN=PRIVATE)
         fake_observer = '        const body = Buffer.concat(chunks);\n      } catch (error) {\n        const category = controller.signal.aborted'
         fake_engine = SimpleNamespace(stdout='c' * 40)
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
             audit.save(root / 'monitor/catalog.json', {'schemaVersion': 1, 'sources': [item]})
             audit.save(root / 'monitor/accounts.json', {'schemaVersion': 1, 'sites': [site]})
-            audit.save(root / 'cli.json', {'commit': 'c' * 40, 'image': 'fixture-only'})
+            cli = {'commit': 'c' * 40, 'image': 'fixture-only', 'clientProfiles': client_profiles}
+            audit.save(root / 'cli.json', cli)
             (root / 'latest-cli/src').mkdir(parents=True)
             (root / 'latest-cli/src/engine.js').write_text('fixture', encoding='utf-8')
             (root / 'latest-cli/src/observer.js').write_text(fake_observer, encoding='utf-8')
@@ -105,10 +108,15 @@ class PicacgLoginDiagnosticTests(unittest.TestCase):
                 mount = next(x for x in command if x.endswith(',target=/private'))
                 private = Path(mount.split('source=', 1)[1].split(',target=', 1)[0])
                 hook_mounted = any('target=/opt/patrol/src/observer.js,readonly' in x for x in command)
-                self.assertEqual(hook_mounted, profile == 'venerax')
-                if hook_mounted:
-                    self.assertIn('observePicacgLogin', (private / 'account-observer.js').read_text(encoding='utf-8'))
+                runner_env = kwargs['env']
+                self.assertFalse(set(runner_env) & {site['secret'], 'PATROL_AUTH_OTHER', 'GH_TOKEN', 'GITHUB_TOKEN'})
+                self.assertEqual(hook_mounted, 'PATROL_AUTH' in runner_env)
                 record = login_record()
+                if hook_mounted:
+                    self.assertEqual(runner_env['PATROL_AUTH'], env[site['secret']])
+                    self.assertIn('observePicacgLogin', (private / 'account-observer.js').read_text(encoding='utf-8'))
+                else:
+                    record['source']['stages'][0].update(status='skipped', category='credentials_missing')
                 report = private / 'reports/run/report.json'
                 audit.save(report, {'schemaVersion': 1, 'sources': [record['source']]})
                 report.with_name('0-picacg.trace.jsonl').write_text('\n'.join(map(json.dumps, stage_trace(record, event()))), encoding='utf-8')
@@ -125,9 +133,20 @@ class PicacgLoginDiagnosticTests(unittest.TestCase):
                 accounts.patrol(root)
                 output = root / 'account-artifact/data/account-results.json'
                 records = audit.load(output)['sites'][0]['records']
-                self.assertEqual(profiles, ['venerax', 'venera-next'])
-                self.assertEqual(records[0]['loginDiagnostic'], {'httpStatus': 401, 'tokenPresent': False, 'errorCategory': 'http_denied'})
-                self.assertNotIn('loginDiagnostic', records[1])
+                self.assertEqual(profiles, ['venerax'])
+                diagnostic_receipt = {'httpStatus': 401, 'tokenPresent': False, 'errorCategory': 'http_denied'}
+                self.assertEqual(records[0]['loginDiagnostic'], diagnostic_receipt)
                 self.assertNotIn(PRIVATE, output.read_text(encoding='utf-8'))
                 accounts.publish(output)
                 self.assertEqual(audit.load(root / 'data/account-results.json')['sites'][0]['records'], records)
+
+                audit.save(root / 'cli.json', {**cli, 'commit': accounts.DIAGNOSTIC_CLI})
+                accounts.patrol(root, 'anonymous')
+                with patch.dict(os.environ, GITHUB_RUN_ATTEMPT='2'), self.assertRaises(AssertionError):
+                    accounts.patrol(root, 'authenticated')
+                accounts.patrol(root, 'authenticated')
+                self.assertEqual(profiles, ['venerax'] * 3)
+                scoped, = audit.load(output)['sites']
+                self.assertEqual(scoped['records'][0]['loginDiagnostic'], diagnostic_receipt)
+                self.assertNotIn('loginDiagnostic', scoped['anonymousRecords'][0])
+                self.assertNotIn(PRIVATE, output.read_text(encoding='utf-8'))

@@ -92,7 +92,9 @@ def proof(root, catalog, patrol, account, item, anonymous):
         return None
     # Optional evidence is untrusted. Reject malformed records before selecting the rollback build.
     try:
-        if audit.core(anonymous['source']):
+        if (not accounts.has_venerax_scope(account) or patrol.get('clientRecords', []) != []
+                or any(r['runtimeProfile'] != 'venerax' for r in patrol.get('records', []))
+                or audit.core(anonymous['source'])):
             return None
         policy = audit.official_policy(root, patrol.get('officialExclusions'))
         community = audit.community_keys(catalog['sources'])
@@ -146,7 +148,7 @@ def proof(root, catalog, patrol, account, item, anonymous):
                 return None
         else:
             audit.validate_client_record(anonymous, item, patrol, root=root)
-        record, = (r for r in site['records'] if r['runtimeProfile'] == 'venerax')
+        record, = site['records']
         source = record['source']
         if (site['site'] != approved['site'] or record != accounts.sanitized(record)
                 or record['id'] != build or record['inputs'] != item['sample'] or source['key'] != item['key']
