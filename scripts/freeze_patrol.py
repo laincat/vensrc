@@ -268,10 +268,39 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
             'SHA256SUMS': sums, 'content-tag.txt': (tag + '\n').encode('ascii')}
 
 
-def freeze(root, output, **options):
+def account_addition(files, previous, key):
+    """Apply a reviewed single account addition to the last approved public snapshot."""
+    manifest = json.loads(files['manifest.json'])
+    evidence = json.loads(files['evidence.json'])
+    require(identity(previous)[0] == manifest['previousAssets'], 'Previous snapshot mismatch')
+    require(not any(row['key'] == key for data in previous.values() for row in json.loads(data)),
+            'Account addition already present')
+    chosen = evidence['keys'][key]
+    proof = chosen.get('readingProof', {})
+    require(chosen['eligibility'] == 'authenticated' and chosen['asset'] == 'extended.json'
+            and proof.get('channel') == 'extended' and proof.get('runUrl') == manifest['runUrl']
+            and proof.get('runAttempt') == manifest['runAttempt'], 'Missing authenticated extended approval')
+    entry, = [row for row in json.loads(files['extended.json']) if row['key'] == key]
+    require(entry['description'].endswith('需登录'), 'Missing login label')
+    updated = dict(previous)
+    updated['extended.json'] = encoded(json.loads(previous['extended.json']) + [entry])
+    assets, sums, tag = identity(updated)
+    change, = [change for change in manifest['changes'] if change['key'] == key]
+    manifest.update(assets=assets, changes=[change], scope={'accountAddition': key})
+    evidence.update(keys={key: chosen}, scope=manifest['scope'])
+    return {**updated, 'manifest.json': encoded(manifest), 'evidence.json': encoded(evidence),
+            'SHA256SUMS': sums, 'content-tag.txt': (tag + '\n').encode('ascii')}
+
+
+def freeze(root, output, *, add_account_key=None, **options):
     if output.exists() and (not output.is_dir() or any(output.iterdir())):
         raise ValueError('Expected empty output directory')
     files = generate(root, **options)
+    if add_account_key:
+        manifest = json.loads(files['manifest.json'])
+        previous = {name: blob(root, manifest['previousCommit'], f"{manifest['previousBatch']}/{name}")
+                    for name in ASSETS}
+        files = account_addition(files, previous, add_account_key)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:
         stage = Path(temp) / 'batch'
@@ -288,9 +317,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--add-account-key', help='Only append this newly verified login-required key')
     parser.add_argument('--previous-commit', default=PREVIOUS_COMMIT)
     parser.add_argument('--previous-batch', default=PREVIOUS_BATCH)
     parser.add_argument('--previous-tag', default=PREVIOUS_TAG)
     args = parser.parse_args()
     print(freeze(args.root.resolve(), args.output.resolve(), previous_commit=args.previous_commit,
-                 previous_batch=args.previous_batch, previous_tag=args.previous_tag))
+                 previous_batch=args.previous_batch, previous_tag=args.previous_tag, add_account_key=args.add_account_key))
