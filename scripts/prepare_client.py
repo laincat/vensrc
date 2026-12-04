@@ -15,6 +15,12 @@ def prepare(directory):
     hook = "child = fork(workerFile, [], {"
     if runner_code.count(hook) != 1:
         raise ValueError("上游 worker 启动接口发生变化")
+    # The patrol uses site-isolated accounts for one run. Keep the upstream private-data
+    # redactor and atomic state writes inside the worker's disposable writable directory.
+    state_hook = '        authStateFile,\n        authStateSync:'
+    if runner_code.count(state_hook) != 1:
+        raise ValueError('上游私有会话状态目录接口发生变化')
+    runner_code = runner_code.replace(state_hook, '        authStateFile: authStateFile && path.join(dataDir, "auth-state.json"),\n        authStateSync:')
     runner.write_text(runner_code.replace(hook, hook + '\n        execPath: process.env.PATROL_WORKER || process.execPath,'),
                       encoding="utf-8", newline="\n")
     shutil.copyfile(ROOT / "scripts/patrol-worker.c", directory / "patrol-worker.c")
