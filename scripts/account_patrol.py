@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 
 import cloud_audit as audit
 import account_relationship as evidence
+import picacg_login_diagnostic as login_diagnostic
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,6 +52,8 @@ def sanitized(record):
         "inputs": record["inputs"],
         **({'readingReceipt': evidence.clean_receipt(record['readingReceipt'])}
            if 'readingReceipt' in record else {}),
+        **({'loginDiagnostic': login_diagnostic.clean(record['loginDiagnostic'])}
+           if isinstance(record.get('loginDiagnostic'), dict) and login_diagnostic.login_stage(record) else {}),
         "source": {
             "key": record["source"]["key"],
             "sourceSha256": record["source"].get("sourceSha256"),
@@ -262,6 +265,17 @@ def patrol(work, phase=None):
                         'allowMutations': False,
                     }},
                 })
+                mounts = []
+                if secret and login_diagnostic.eligible(item, site, profile):
+                    observer = private / 'account-observer.js'
+                    try:
+                        original = (work / 'latest-cli/src/observer.js').read_text(encoding='utf-8')
+                        observer.write_text(login_diagnostic.instrument(original), encoding='utf-8', newline='\n')
+                    except (OSError, ValueError):
+                        # An unknown CLI layout affects only this optional diagnostic.
+                        pass
+                    else:
+                        mounts = ['--mount', f'type=bind,source={observer},target=/opt/patrol/src/observer.js,readonly']
                 environment = {k: v for k, v in os.environ.items()
                                if not k.startswith("PATROL_AUTH") and k not in ("GH_TOKEN", "GITHUB_TOKEN")}
                 if secret:
@@ -274,6 +288,7 @@ def patrol(work, phase=None):
                     "--env", f"VENERA_CLIENT_PROFILE={profile}",
                     '--env', 'PATROL_WORKER=/usr/local/bin/patrol-worker',
                     '--mount', f'type=bind,source={engine},target=/opt/patrol/src/engine.js,readonly',
+                    *mounts,
                     "--tmpfs", "/tmp:rw,noexec,nosuid,size=1024m",
                     "--mount", f"type=bind,source={private},target=/private",
                     "--mount", f"type=bind,source={private / 'source.js'},target=/private/source.js,readonly",
@@ -300,6 +315,8 @@ def patrol(work, phase=None):
                 audit.validate_client_record(record, item, {"cli": metadata})
                 trace = reports[0].parent / ("0-" + item['key'] + '.trace.jsonl')
                 record['readingReceipt'] = evidence.relationship(source, trace, bool(secret))
+                if mounts and (diagnostic := login_diagnostic.from_trace(record, trace)) is not None:
+                    record['loginDiagnostic'] = diagnostic
                 entry["records"].append(sanitized(record))
             print(f"账号巡检完成：{site['site']}／{profile}；私有运行目录已清理。", flush=True)
     payload["checkedAt"] = datetime.now(timezone.utc).isoformat()
