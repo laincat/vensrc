@@ -1,6 +1,6 @@
 # Vensrc
 
-为 VeneraX 整理并巡检漫画源。公开订阅使用人工批准的冻结快照。
+为 VeneraX 整理并巡检漫画源。公开订阅使用人工批准的冻结快照。[当前 Release](https://github.com/laincat/vensrc/releases/latest) 提供本期订阅更新日志和三个附件的 SHA-256。发布完成后只保留当前 Release，历史快照按 Git 标签追溯。
 
 | 订阅 | 固定下载 |
 | --- | --- |
