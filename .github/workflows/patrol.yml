@@ -1,5 +1,5 @@
 name: Vensrc 巡检与订阅
-run-name: ${{ inputs.mode == 'picacg-diagnostic' && 'Picacg VeneraX read-only diagnostic' || 'Vensrc 巡检与订阅' }}
+run-name: ${{ inputs.mode == 'picacg-diagnostic' && 'Picacg VeneraX read-only diagnostic' || 'Vensrc VeneraX 巡检与订阅' }}
 
 on:
   schedule:
@@ -58,7 +58,7 @@ jobs:
           python3 scripts/cloud_audit.py self-test
           python3 -m unittest discover -s scripts -p '*_test.py'
           git rev-parse HEAD | awk '{print "sha=" $0}' >> "$GITHUB_OUTPUT"
-      - name: 重新核对固定提交地址、SHA-256、收录条件和两端记录后写入清单
+      - name: 重新核对固定提交、SHA-256、收录条件和 VeneraX 证据后写入清单
         run: python3 scripts/cloud_audit.py promote
       - name: 提交清单改动
         id: write
@@ -134,7 +134,7 @@ jobs:
           retention-days: 30
 
   account_patrol:
-    name: 按站点隔离账号并对照两个客户端
+    name: 按站点隔离账号并执行 VeneraX 阅读验证
     needs: promote
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.mode != 'picacg-diagnostic' }}
     runs-on: ubuntu-26.04
@@ -145,6 +145,13 @@ jobs:
         with:
           ref: ${{ needs.promote.outputs.sha || github.sha }}
           persist-credentials: false
+      - name: 注入账号前校验实际巡检清单
+        run: python3 scripts/cloud_audit.py self-test
+      - name: 补跑未获验证的 Python 测试
+        if: >-
+          needs.promote.outputs.validation != 'success' ||
+          (needs.promote.outputs.sha == '' && needs.promote.outputs.validated_sha != github.sha)
+        run: python3 -m unittest discover -s scripts -p '*_test.py'
       - name: 独立获取最新 CLI、校验客户端并安装依赖
         run: python3 scripts/cloud_audit.py setup-cli --work "$RUNNER_TEMP/venera-accounts"
       - name: 每个容器只接收本站 Secret，禁用写操作

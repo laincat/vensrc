@@ -114,14 +114,11 @@ class JmAuthorTests(unittest.TestCase):
         space = Workspace(self)
         space.catalog(items)
         audit.save(space.root / 'data/jm-author-notes.json', evidence)
-        comparison = [record(item, 'venera-next') for item in items]
-        for row, item in zip(comparison, items, strict=True):
-            row['inputs'] = item['sample']
         for count in (3, 2, 1):
             records = [record(item, 'venerax', ok=n < count) for n, item in enumerate(items)]
             for row, item in zip(records, items, strict=True):
                 row['inputs'] = item['sample']
-            audit.publish({**space.payload(records=records), 'clientRecords': comparison}, space.root)
+            audit.publish(space.payload(records=records), space.root)
             selected, = audit.load(space.root / 'subscriptions/index.json')
             locked, = audit.load(space.root / 'data/sources.lock.json')
             item = items[count - 1]
@@ -138,7 +135,7 @@ class JmAuthorTests(unittest.TestCase):
         old, old_files, _ = upstream("1.9.4", "a")
         item, files, note = upstream()
         space.catalog([{**old, "settings": {}, "sample": SAMPLE, "runtimeProfile": "venerax",
-                        "verifyProfiles": ["venera-next"]}])
+                        "verifyProfiles": []}])
         space.files.update(old_files | files)
         audit.save(space.root / 'monitor/upstreams.json', {"repositories": [audit.JM_REPO], "priorityRepositories": []})
         def request(url, api=False):
@@ -174,19 +171,18 @@ class JmAuthorTests(unittest.TestCase):
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes((audit.ROOT / name).read_bytes())
             catalog = audit.load(root / 'monitor/catalog.json')
-            catalog['sources'][0].update(item)
+            catalog['sources'][0].update(item, verifyProfiles=[])
             audit.save(root / 'monitor/catalog.json', catalog)
             digest = audit.sha((root / 'monitor/catalog.json').read_bytes())
             state = data['audit-status.json']
-            main, comparison = data['client-results.json']['records']
-            for row in (main, comparison):
-                row['id'] = item['id']
-                row['source'].update(key='jm', sourceSha256=item['id'], version=item['version'], name=item['name'])
+            main, = data['client-results.json']['records']
+            main['id'] = item['id']
+            main['source'].update(key='jm', sourceSha256=item['id'], version=item['version'], name=item['name'])
             cli = {**state['cli'], 'version': 'fixture', 'packageLockSha256': 'd' * 64}
             for name in ('account-results.json', 'access-results.json'):
                 audit.save(root / 'data' / name, {**data[name], 'cli': cli, 'catalogSha256': digest})
             payload = {'schemaVersion': 1, 'checkedAt': state['checkedAt'], 'cli': cli,
-                       'catalogSha256': digest, 'records': [main], 'clientRecords': [comparison]}
+                       'catalogSha256': digest, 'records': [main]}
             with patch.object(audit, 'ROOT', root), patch.dict(audit.os.environ, AUDIT_RUN_URL=state['runUrl']), patch.object(audit, 'request', side_effect=files.__getitem__):
                 main['source']['version'] = '99.0.0'
                 with self.assertRaisesRegex(AssertionError, 'CLI 实际加载版本'):

@@ -37,6 +37,7 @@ class WnacgPolicyTests(unittest.TestCase):
             self.assertTrue(row["ok"] or row.get("expectedRejection"))
             if row.get("expectedRejection"):
                 self.assertEqual(row["stage"], "匿名收藏拒绝")
+        # 历史双客户端线上取证，此处只校验归档记录。
         self.assertEqual({row["client"] for row in evidence["online"]},
                          {"venerax", "venera-next"})
         for row in evidence["online"]:

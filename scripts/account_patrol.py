@@ -107,7 +107,15 @@ def login_stage(source):
                      stages[0] if stages else {}))
 
 
+def has_venerax_scope(payload):
+    return set(payload['cli']['clientProfiles']) == {'venerax'} and all(
+        [record['runtimeProfile'] for record in site.get(field, [])] in ([], ['venerax'])
+        for site in payload['sites'] for field in ('records', 'anonymousRecords')
+    )
+
+
 def render(payload, destination):
+    assert has_venerax_scope(payload), '账号产物必须仅包含 VeneraX 证据'
     (destination / "reports").mkdir(parents=True, exist_ok=True)
     destination.mkdir(parents=True, exist_ok=True)
     audit.save(destination / "data/account-results.json", payload)
@@ -115,7 +123,7 @@ def render(payload, destination):
         "# 隔离账号巡检结果", "",
         f"核验时间：{payload['checkedAt']}（UTC）。",
         f"最新 CLI 提交：`{payload['cli']['commit']}`。",
-        "每个源只接收本站凭据；同一固定源码及样本分别在 VeneraX、Venera-Next 执行。",
+        "每个源只接收本站凭据；在 VeneraX 中使用已审阅的固定源码及样本。",
         "不发布用户名、密码、Cookie、Token、收藏内容、异常原文或原始追踪。",
         "登录通过表示源登录接口满足本次契约；阅读链路独立判断，不代替匿名订阅的收录结果。",
         "没有接入账号 Secret 的源、无登录接口的源及未登记站点均如实标记。",
@@ -190,6 +198,7 @@ def patrol(work, phase=None):
     metadata = audit.load(work / "cli.json")
     if os.environ.get('GITHUB_REF') != 'refs/heads/main':
         raise ValueError('账号巡检仅限 main')
+    assert set(metadata['clientProfiles']) == {'venerax'}
     if phase:
         profile = metadata['clientProfiles']['venerax']
         assert metadata['commit'] == DIAGNOSTIC_CLI and profile['version'] == '2.3.6'
@@ -248,77 +257,76 @@ def patrol(work, phase=None):
         data = audit.request(item["url"])
         if audit.sha(data) != item["sha256"]:
             raise ValueError("账号源源码哈希不匹配，停止执行")
-        for profile in (('venerax',) if phase else ('venerax', 'venera-next')):
-            if not phase and audit.run('git', 'ls-remote', CLI_URL, 'HEAD', capture_output=True,
-                                       text=True).stdout.split()[0] != metadata['commit']:
-                raise ValueError("本站巡检前 CLI 已更新，停止并重新获取最新版本")
-            with tempfile.TemporaryDirectory(prefix="account-", dir=work) as private:
-                private = Path(private)
-                (private / "source.js").write_bytes(data)
-                audit.save(private / "index.json", [{"key": item["key"], "fileName": "/private/source.js"}])
-                audit.save(private / "config.json", {
-                    "version": 1, "configPaths": ["/private/index.json"], "output": "/private/reports",
-                    "defaults": {**audit.POLICY, "concurrency": 1, "sourceTimeoutMs": 120000},
-                    "sources": {item["key"]: {
-                        **({"auth": site["key"]} if secret else {}),
-                        "inputs": item["sample"], "settings": item.get("settings", {}),
-                        'allowMutations': False,
-                    }},
-                })
-                mounts = []
-                if secret and login_diagnostic.eligible(item, site, profile):
-                    observer = private / 'account-observer.js'
-                    try:
-                        original = (work / 'latest-cli/src/observer.js').read_text(encoding='utf-8')
-                        observer.write_text(login_diagnostic.instrument(original), encoding='utf-8', newline='\n')
-                    except (OSError, ValueError):
-                        # An unknown CLI layout affects only this optional diagnostic.
-                        pass
-                    else:
-                        mounts = ['--mount', f'type=bind,source={observer},target=/opt/patrol/src/observer.js,readonly']
-                environment = {k: v for k, v in os.environ.items()
-                               if not k.startswith("PATROL_AUTH") and k not in ("GH_TOKEN", "GITHUB_TOKEN")}
-                if secret:
-                    environment["PATROL_AUTH"] = secret
-                command = [
-                    "docker", "run", "--rm", "--read-only", "--cap-drop=ALL",
-                    "--security-opt=no-new-privileges", "--pids-limit=256", "--memory=3g", "--cpus=2",
-                    "--user", f"{os.getuid()}:{os.getgid()}", "--env", "HOME=/tmp",
-                    *(["--env", "PATROL_AUTH"] if secret else []),
-                    "--env", f"VENERA_CLIENT_PROFILE={profile}",
-                    '--env', 'PATROL_WORKER=/usr/local/bin/patrol-worker',
-                    '--mount', f'type=bind,source={engine},target=/opt/patrol/src/engine.js,readonly',
-                    *mounts,
-                    "--tmpfs", "/tmp:rw,noexec,nosuid,size=1024m",
-                    "--mount", f"type=bind,source={private},target=/private",
-                    "--mount", f"type=bind,source={private / 'source.js'},target=/private/source.js,readonly",
-                    metadata["image"], "check-all", "--config", "/private/config.json", "--no-env",
-                ]
-                # 社区代码的 stdout/stderr 可能包含私密数据，绝不转发给 Actions 日志。
-                result = subprocess.run(command, env=environment, stdout=subprocess.PIPE,
-                                        stderr=subprocess.PIPE, timeout=200, check=False)
-                if result.returncode not in (0, 1):
-                    raise ValueError("隔离账号巡检进程异常；原始输出已隐藏")
-                reports = list((private / "reports").glob("*/report.json"))
-                if len(reports) != 1:
-                    raise ValueError("隔离账号巡检未生成唯一报告；原始输出已隐藏")
-                report = audit.load(reports[0])
-                assert report["schemaVersion"] == 1 and len(report["sources"]) == 1
-                source = report["sources"][0]
-                assert source["key"] == item["key"]
-                if source.get('sourceSha256') or audit.core(source):
-                    assert source['sourceSha256'] == item['sha256'] and source['version'] == item['version']
+        if not phase and audit.run('git', 'ls-remote', CLI_URL, 'HEAD', capture_output=True,
+                                   text=True).stdout.split()[0] != metadata['commit']:
+            raise ValueError("本站巡检前 CLI 已更新，停止并重新获取最新版本")
+        with tempfile.TemporaryDirectory(prefix="account-", dir=work) as private:
+            private = Path(private)
+            (private / "source.js").write_bytes(data)
+            audit.save(private / "index.json", [{"key": item["key"], "fileName": "/private/source.js"}])
+            audit.save(private / "config.json", {
+                "version": 1, "configPaths": ["/private/index.json"], "output": "/private/reports",
+                "defaults": {**audit.POLICY, "concurrency": 1, "sourceTimeoutMs": 120000},
+                "sources": {item["key"]: {
+                    **({"auth": site["key"]} if secret else {}),
+                    "inputs": item["sample"], "settings": item.get("settings", {}),
+                    'allowMutations': False,
+                }},
+            })
+            mounts = []
+            if secret and login_diagnostic.eligible(item, site, 'venerax'):
+                observer = private / 'account-observer.js'
+                try:
+                    original = (work / 'latest-cli/src/observer.js').read_text(encoding='utf-8')
+                    observer.write_text(login_diagnostic.instrument(original), encoding='utf-8', newline='\n')
+                except (OSError, ValueError):
+                    # An unknown CLI layout affects only this optional diagnostic.
+                    pass
                 else:
-                    assert 'version' not in source
-                record = {"id": item["id"], "runtimeProfile": profile,
-                          "inputs": item["sample"], "source": source}
-                audit.validate_client_record(record, item, {"cli": metadata})
-                trace = reports[0].parent / ("0-" + item['key'] + '.trace.jsonl')
-                record['readingReceipt'] = evidence.relationship(source, trace, bool(secret))
-                if mounts and (diagnostic := login_diagnostic.from_trace(record, trace)) is not None:
-                    record['loginDiagnostic'] = diagnostic
-                entry["records"].append(sanitized(record))
-            print(f"账号巡检完成：{site['site']}／{profile}；私有运行目录已清理。", flush=True)
+                    mounts = ['--mount', f'type=bind,source={observer},target=/opt/patrol/src/observer.js,readonly']
+            environment = {k: v for k, v in os.environ.items()
+                           if not k.startswith("PATROL_AUTH") and k not in ("GH_TOKEN", "GITHUB_TOKEN")}
+            if secret:
+                environment["PATROL_AUTH"] = secret
+            command = [
+                "docker", "run", "--rm", "--read-only", "--cap-drop=ALL",
+                "--security-opt=no-new-privileges", "--pids-limit=256", "--memory=3g", "--cpus=2",
+                "--user", f"{os.getuid()}:{os.getgid()}", "--env", "HOME=/tmp",
+                *(["--env", "PATROL_AUTH"] if secret else []),
+                "--env", "VENERA_CLIENT_PROFILE=venerax",
+                '--env', 'PATROL_WORKER=/usr/local/bin/patrol-worker',
+                '--mount', f'type=bind,source={engine},target=/opt/patrol/src/engine.js,readonly',
+                *mounts,
+                "--tmpfs", "/tmp:rw,noexec,nosuid,size=1024m",
+                "--mount", f"type=bind,source={private},target=/private",
+                "--mount", f"type=bind,source={private / 'source.js'},target=/private/source.js,readonly",
+                metadata["image"], "check-all", "--config", "/private/config.json", "--no-env",
+            ]
+            # 社区代码的 stdout/stderr 可能包含私密数据，绝不转发给 Actions 日志。
+            result = subprocess.run(command, env=environment, stdout=subprocess.PIPE,
+                                    stderr=subprocess.PIPE, timeout=200, check=False)
+            if result.returncode not in (0, 1):
+                raise ValueError("隔离账号巡检进程异常；原始输出已隐藏")
+            reports = list((private / "reports").glob("*/report.json"))
+            if len(reports) != 1:
+                raise ValueError("隔离账号巡检未生成唯一报告；原始输出已隐藏")
+            report = audit.load(reports[0])
+            assert report["schemaVersion"] == 1 and len(report["sources"]) == 1
+            source = report["sources"][0]
+            assert source["key"] == item["key"]
+            if source.get('sourceSha256') or audit.core(source):
+                assert source['sourceSha256'] == item['sha256'] and source['version'] == item['version']
+            else:
+                assert 'version' not in source
+            record = {"id": item["id"], "runtimeProfile": "venerax",
+                      "inputs": item["sample"], "source": source}
+            audit.validate_client_record(record, item, {"cli": metadata})
+            trace = reports[0].parent / ("0-" + item['key'] + '.trace.jsonl')
+            record['readingReceipt'] = evidence.relationship(source, trace, bool(secret))
+            if mounts and (diagnostic := login_diagnostic.from_trace(record, trace)) is not None:
+                record['loginDiagnostic'] = diagnostic
+            entry["records"].append(sanitized(record))
+        print(f"账号巡检完成：{site['site']}／venerax；私有运行目录已清理。", flush=True)
     payload["checkedAt"] = datetime.now(timezone.utc).isoformat()
     if phase:
         assert len(payload['sites']) == len(payload['sites'][0]['records']) == 1
@@ -348,8 +356,6 @@ def publish(path):
     for site, expected in zip(payload["sites"], plan["sites"], strict=True):
         assert set(site) == {'site', 'key', 'note', 'records'}
         assert site['note'] in (expected.get('note', ''), '未配置本站 Secret')
-        if site['records']:
-            assert [r['runtimeProfile'] for r in site['records']] == ['venerax', 'venera-next']
         for record in site['records']:
             item = items[expected['buildId']]
             assert record['id'] == item['id'] and record['inputs'] == item['sample']
