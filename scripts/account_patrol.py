@@ -340,7 +340,7 @@ def patrol(work, phase=None):
     render(payload, work / "account-artifact")
 
 
-def publish(path):
+def publish(path, destination=None):
     payload = audit.load(path)
     catalog = audit.validate_catalog(audit.load(ROOT / "monitor/catalog.json"))
     plan = validate_plan(audit.load(ROOT / "monitor/accounts.json"), catalog)
@@ -363,7 +363,7 @@ def publish(path):
             assert record['source']['sourceSha256'] in (None, item['sha256'])
             assert record['source'].get('version') in (None, item['version'])
             assert record == sanitized(record), '账号产物包含未允许字段'
-    render(payload, ROOT)
+    render(payload, ROOT if destination is None else destination)
 
 
 if __name__ == "__main__":
@@ -371,6 +371,7 @@ if __name__ == "__main__":
     parser.add_argument("command", choices=['patrol', 'publish', 'setup-diagnostic', 'anonymous', 'authenticated'])
     parser.add_argument("--work", type=Path)
     parser.add_argument("--input", type=Path)
+    parser.add_argument("--output", type=Path, default=Path(".work/candidate"))
     args = parser.parse_args()
     if args.command == "patrol":
         patrol(args.work.resolve())
@@ -379,4 +380,4 @@ if __name__ == "__main__":
     elif args.command in ('anonymous', 'authenticated'):
         patrol(args.work.resolve(), args.command)
     else:
-        publish(args.input)
+        publish(args.input, args.output)

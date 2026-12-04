@@ -25,7 +25,7 @@ on:
 permissions:
   contents: read
 
-# 巡检与反爬诊断都会把生成文件写回 main，共用同一个并发组，避免同时推送。
+# 串行更新巡检状态与审阅清单。
 concurrency:
   group: ${{ inputs.mode == 'picacg-diagnostic' && 'vensrc-picacg-diagnostic' || 'vensrc-main' }}
   cancel-in-progress: false
@@ -206,6 +206,8 @@ jobs:
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.mode != 'picacg-diagnostic' && needs.patrol.result == 'success' && needs.account_patrol.result == 'success' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 15
+    env:
+      CANDIDATE: venera-candidate
     permissions:
       contents: write
     steps:
@@ -227,14 +229,23 @@ jobs:
       - name: 复核账号白名单并生成中文报告
         env:
           AUDIT_RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: python3 scripts/account_patrol.py publish --input .account-results/data/account-results.json
+        run: python3 scripts/account_patrol.py publish --input .account-results/data/account-results.json --output "$CANDIDATE"
       - name: 核对清单哈希、固定样本和收录标准，复核候选试跑结果
         env:
           AUDIT_RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: python3 scripts/cloud_audit.py publish --input .audit-results/patrol.json --account-input .account-results/data/account-results.json
-      - name: 单列七个社区替代构建与三个自用仓库的双客户端和登录结果
-        run: python3 scripts/focus_report.py
-      - name: 提交中文报告与订阅
+        run: python3 scripts/cloud_audit.py publish --input .audit-results/patrol.json --account-input .account-results/data/account-results.json --output "$CANDIDATE"
+      - name: 单列七个社区替代构建与三个自用仓库的 VeneraX 阅读和登录结果
+        run: |
+          python3 scripts/focus_report.py --output "$CANDIDATE"
+          git rev-parse HEAD > "$CANDIDATE/config-commit.txt"
+      - name: 保存本轮完整候选及中文报告
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: venera-patrol-candidate
+          path: ${{ env.CANDIDATE }}/
+          if-no-files-found: error
+          retention-days: 30
+      - name: 提交下一轮所需状态
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -242,11 +253,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- subscriptions/ data/ reports/
-          git -c credential.helper='!gh auth git-credential' fetch origin main
-          # 本轮之后受信任的清单或脚本被改过时，不能用旧证据发布。
-          if ! git diff --quiet HEAD origin/main -- monitor/ scripts/ sources/ .github/workflows/patrol.yml .github/scripts/; then
-            echo "main 上的受信任清单或脚本在本轮巡检之后有更新，放弃本次发布；重跑巡检即可。" >&2
-            exit 1
-          fi
-          bash .github/scripts/push_generated.sh "定时巡检：更新主／扩展订阅及中文报告"
+          for file in official-exclusions.json patrol-state.json auto-inclusion.json; do
+            if test -f "$CANDIDATE/data/$file"; then
+              cp "$CANDIDATE/data/$file" "data/$file"
+              git add -- "data/$file"
+            fi
+          done
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "定时巡检：更新下一轮所需状态"
+          # 仅快进写入；main 已更新时保留产物，下一轮从新状态开始。
+          git -c credential.helper='!gh auth git-credential' push origin HEAD:main

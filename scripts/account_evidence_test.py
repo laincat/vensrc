@@ -105,8 +105,6 @@ class AccountEvidenceTests(unittest.TestCase):
         self.assertEqual(extended[:-1], audit.load(self.root / frozen.BATCH / 'extended.json'))
         self.assertEqual(extended[-1]['key'], self.item['key'])
         self.assertTrue(extended[-1]['description'].endswith('需登录'))
-        with self.assertRaises(ValueError):
-            release.publish(frozen.REPO, stage, 'ignored')
         locks[-1]['readingProof']['readingReceipt']['imageWidth'] += 1
         audit.save(self.root / 'data/sources.lock.json', locks)
         with self.assertRaises(AssertionError):

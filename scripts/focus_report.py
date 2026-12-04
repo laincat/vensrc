@@ -1,5 +1,6 @@
 """汇总固定的社区升级构建和三个自用仓库；账号结果必须匹配同轮、同构建。"""
 
+import argparse
 from pathlib import Path
 
 import cloud_audit as audit
@@ -23,16 +24,17 @@ def login_label(records, build_id):
                      if s.get("category") else "") for s in stages)
 
 
-def publish(root):
+def publish(root, destination=None):
+    destination = root if destination is None else destination
     catalog = audit.validate_catalog(audit.load(root / "monitor/catalog.json"))
     config = audit.load(root / "monitor/focus.json")
     assert config["schemaVersion"] == 1
     items = {item["id"]: item for item in catalog["sources"]}
     assert len(set(config["buildIds"])) == len(config["buildIds"])
     assert set(config["buildIds"]) <= items.keys()
-    clients = audit.load(root / "data/client-results.json")
-    accounts = audit.load(root / "data/account-results.json")
-    state = audit.load(root / "data/audit-status.json")
+    clients = audit.load(destination / "data/client-results.json")
+    accounts = audit.load(destination / "data/account-results.json")
+    state = audit.load(destination / "data/audit-status.json")
     assert clients["runUrl"] == accounts["runUrl"] == state["runUrl"]
     assert clients["cli"]["commit"] == accounts["cli"]["commit"] == state["cli"]["commit"]
     assert accounts["catalogSha256"] == state["catalogSha256"] == audit.sha(
@@ -46,9 +48,9 @@ def publish(root):
     account_records = [r for site in accounts["sites"] for r in site["records"]]
     auth = {r["id"]: r for r in account_records}
     assert len(auth) == len(account_records) and auth.keys() <= items.keys()
-    locks = {r["buildId"]: r for r in audit.load(root / "data/sources.lock.json")}
+    locks = {r["buildId"]: r for r in audit.load(destination / "data/sources.lock.json")}
     assert all(r["runtimeProfile"] == "venerax" for r in locks.values())
-    policy = audit.official_policy(root)
+    policy = audit.official_policy(root, snapshot=audit.load(destination / "data/official-exclusions.json"))
     lines = [
         "# 社区替代源与自用仓库重点复测", "",
         f"核验时间：{state['checkedAt']}（UTC）；CLI：`{state['cli']['commit']}`。",
@@ -88,9 +90,11 @@ def publish(root):
         "- [全部已审阅构建](../monitor/catalog.json)", "",
         f"巡检 Actions：{state['runUrl']}", "",
     ]
-    (root / "reports").mkdir(parents=True, exist_ok=True)
-    (root / "reports/FOCUS_RESULTS.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    (destination / "reports").mkdir(parents=True, exist_ok=True)
+    (destination / "reports/FOCUS_RESULTS.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
-    publish(ROOT)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=Path(".work/candidate"))
+    publish(ROOT, parser.parse_args().output)

@@ -69,7 +69,6 @@ class Workspace:
         for name in ("scripts/client_bridge.mjs", "scripts/prepare_client.py", "scripts/patrol-worker.c"):
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             (self.root / name).write_text("fixture", encoding="utf-8")
-        audit.save(self.root / "data/sources.lock.json", [])
         self.catalog([self.old])
         self.cli = {"commit": "c" * 40, "version": "fixture", "packageLockSha256": "d" * 64,
                     "clientProfiles": PROFILES,
@@ -115,6 +114,11 @@ class Workspace:
                                      for candidate in candidates for profile in audit.TRIAL_PROFILES]}
 
     def publish(self, payload, updates):
+        # Model the current publish output for isolated candidate-queue tests.
+        lock = self.root / "data/sources.lock.json"
+        if not lock.exists():
+            audit.save(lock, [])
+            audit.save(self.root / "data/patrol-state.json", {})
         with contextlib.redirect_stdout(io.StringIO()):
             audit.publish_candidates(payload, {"updates": [
                 {"lane": "auto", **item} for item in updates]}, self.root)
@@ -266,9 +270,7 @@ class LaneTests(unittest.TestCase):
         self.assertEqual(len(audit.select_trials(many, {}, now)), audit.TRIAL_LIMIT)
         recent = (now - timedelta(days=1)).isoformat()
         old = (now - timedelta(days=4)).isoformat()
-        results = {build_id: {"checkedAt": stamp, "reviewVersion": audit.REVIEW_VERSION,
-                              "profiles": {"venerax": {}}}
-                   for build_id, stamp in ((ids[3], recent), (ids[5], old), (ids[1], old))}
+        results = {ids[3]: recent, ids[5]: old, ids[1]: old}
         # 试过的要等重试期：自动通道 3 天，仅试跑通道 14 天；没试过的排在重试之前。
         self.assertEqual(audit.select_trials(updates, results, now), [ids[5], ids[2], ids[0]])
 
@@ -326,15 +328,13 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual([item["repository"] for item in result["filteredRepositories"]], ["noise/app"])
         self.assertEqual(audit.load(space.root / "monitor/catalog.json"), space.catalog())
         # 没有新提交的仓库沿用上一轮的判断，不再读文件列表；试过且未到重试期的候选不重复安排。
-        audit.save(space.root / "data/pending-updates.json", result)
-        cache_path = space.root / "data/candidate-results.json"
-        recent = datetime.now(timezone.utc).isoformat()
-        audit.save(cache_path, {"results": {auto["id"]: {
-            "reviewVersion": 3, "checkedAt": recent, "profiles": {"venerax": {}, "venera-next": {}}}}})
+        cache_path = space.root / "data/patrol-state.json"
+        cache = {"repositoryChecks": result["repositoryChecks"],
+                 "trialCheckedAt": {auto["id"]: datetime.now(timezone.utc).isoformat()}}
+        audit.save(cache_path, cache)
         self.assertEqual({item["key"]: item["trial"] for item in discover()["updates"]},
                          {"fixture": True, "brand_new": True})
-        audit.save(cache_path, {**audit.TRIAL_POLICY, "results": {auto["id"]: {
-            "reviewVersion": audit.REVIEW_VERSION, "checkedAt": recent, "profiles": {"venerax": {}}}}})
+        audit.save(cache_path, {**cache, **audit.TRIAL_POLICY})
         urls.clear()
         del trees["noise/app"], trees["real/sources"]
         result = discover()
@@ -413,6 +413,32 @@ class TrialTests(unittest.TestCase):
         self.assertEqual(records[new["id"]]["source"]["stages"][0]["path"], "source.download")
         selected, = audit.load(work / "artifact/preview/data/sources.lock.json")
         self.assertEqual(selected["buildId"], self.space.old["id"])
+
+    def test_publish_cli_generates_candidate_without_worktree_outputs(self):
+        root = self.space.root
+        payload = self.space.payload(records=[record(self.space.old, "venerax")])
+        audit.save(self.work / "patrol.json", payload)
+        audit.save(self.work / "discovery.json", {"schemaVersion": 1, "checkedAt": CHECKED,
+                   "updates": [], "repositories": [], "newRepositories": [], "searchError": ""})
+        output = self.work / "candidate"
+        with patch("sys.argv", ["audit", "publish", "--input", str(self.work / "patrol.json"),
+                                "--output", str(output)]), contextlib.redirect_stdout(io.StringIO()):
+            audit.main()
+        for folder in ("subscriptions", "data", "reports"):
+            self.assertFalse((root / folder).exists())
+        selected, = audit.load(output / "data/sources.lock.json")
+        self.assertEqual(selected["buildId"], self.space.old["id"])
+        self.assertEqual(audit.load(output / "data/patrol-state.json"), {
+            **audit.TRIAL_POLICY, "hadSelections": True, "samples": {}, "repositoryChecks": [], "trialCheckedAt": {}})
+        self.assertTrue((output / "reports/CANDIDATES.md").is_file())
+        audit.save(root / "data/patrol-state.json", audit.load(output / "data/patrol-state.json"))
+        payload["records"] = [record(self.space.old, "venerax", ok=False)]
+        audit.save(self.work / "patrol.json", payload)
+        next_output = self.work / "next-candidate"
+        with patch("sys.argv", ["audit", "publish", "--input", str(self.work / "patrol.json"),
+                                "--output", str(next_output)]), self.assertRaisesRegex(ValueError, "全批核心链路失败"):
+            audit.main()
+        self.assertFalse((next_output / "subscriptions/index.json").exists())
 
     def test_candidates_run_in_the_same_locked_down_container_with_the_existing_sample(self):
         known = {**self.space.candidate(), "trial": True}
@@ -543,7 +569,7 @@ class InclusionTests(unittest.TestCase):
         report = (self.space.root / "reports/CANDIDATES.md").read_text(encoding="utf-8")
         self.assertIn("1.0.0 → 1.0.1", report)
 
-    def test_legacy_pending_and_cache_are_archived_and_require_fresh_trial(self):
+    def test_legacy_pending_and_cache_require_fresh_trial(self):
         state, results = self.queue()
         build_id = self.candidate["id"]
         del state["policy"]["reviewVersion"]
@@ -559,20 +585,17 @@ class InclusionTests(unittest.TestCase):
         audit.save(cache_path, cache)
 
         self.assertEqual(self.space.promote()["added"], [])
-        self.assertEqual(audit.load(state_path)["legacy"], state)
+        self.assertNotIn("legacy", audit.load(state_path))
         candidate = {**self.candidate, "lane": "auto"}
-        self.assertEqual(audit.select_trials([candidate], results, datetime.fromisoformat(CHECKED)), [build_id])
         active, results = self.space.publish(self.space.payload(), [candidate])
         self.assertEqual((active["pending"], results), ([], {}))
-        self.assertEqual(active["legacy"], state)
-        self.assertEqual(audit.load(cache_path)["legacy"], cache)
+        self.assertNotIn("legacy", active)
 
         active, results = self.queue()
         self.assertEqual(set(active["pending"][0]["records"]), {"venerax"})
         self.assertEqual(set(results[build_id]["profiles"]), {"venerax"})
-        self.assertEqual(audit.load(cache_path)["legacy"], cache)
+        self.assertNotIn("legacy", audit.load(cache_path))
         self.assertEqual(self.space.promote()["added"][0]["id"], build_id)
-        self.assertEqual(audit.load(state_path)["legacy"], state)
 
     def test_publish_rejects_next_and_duplicate_active_records(self):
         old = record(self.space.old, "venerax")
@@ -737,7 +760,7 @@ class RollbackTests(unittest.TestCase):
         self.assertEqual(observed["passes"], 1)
         self.assertEqual(observed["since"], self.moment.isoformat())
         self.assertFalse(observed["stable"])
-        self.assertEqual(audit.load(path)["legacy"], state)
+        self.assertNotIn("legacy", audit.load(path))
         self.assertEqual(self.space.promote()["retired"], [])
         self.assertEqual({item["id"] for item in self.space.catalog()["sources"]}, {self.old["id"], self.new["id"]})
 

@@ -38,7 +38,7 @@
 
 ## 报告、隔离与限制
 
-结果见 [中文账号报告](ACCOUNT_RESULTS.md) 和 `account-results.json`。只保留站点、固定源码哈希、客户端、固定输入、阶段状态和失败类别；删除阶段返回值及原始异常文本。即使源把密码放进返回值或异常，也不会原样进入公开报告。
+结果在本轮巡检 artifact 的 `reports/ACCOUNT_RESULTS.md` 和 `data/account-results.json`。只保留站点、固定源码哈希、客户端、固定输入、阶段状态和失败类别；删除阶段返回值及原始异常文本。即使源把密码放进返回值或异常，也不会原样进入公开报告。
 
 不向 Actions 日志转发账号容器的 stdout/stderr；不上传网络 trace、Cookie、Token、`.patrol-state` 或源保存的数据。私有临时目录在每次容器结束后删除，源码单独只读挂载。不保存跨次会话，不需要管理仓库 Secrets 的写入令牌。
 

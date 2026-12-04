@@ -11,11 +11,6 @@ permissions:
   contents: read
   actions: read
 
-# 与巡检共用 vensrc-main 并发组，避免两个工作流同时往 main 写生成文件。
-concurrency:
-  group: vensrc-main
-  cancel-in-progress: false
-
 jobs:
   probe:
     if: >-
@@ -76,8 +71,6 @@ jobs:
     needs: probe
     runs-on: ubuntu-26.04
     timeout-minutes: 10
-    permissions:
-      contents: write
     steps:
       - name: 读取受信任的报告生成器
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -91,13 +84,11 @@ jobs:
       - name: 校验诊断产物并生成中文处理清单
         env:
           AUDIT_RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: python3 scripts/access_report.py publish --input .access-results/access.json --browser .access-results/browser.json
-      - name: 发布诊断，不改写源或订阅资格
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- reports/ACCESS_RESULTS.md data/access-results.json
-          bash .github/scripts/push_generated.sh "更新反爬与人工验证中文处理清单"
+        run: python3 scripts/access_report.py publish --input .access-results/access.json --browser .access-results/browser.json --output "$RUNNER_TEMP/access-report"
+      - name: 保存反爬诊断报告及关联巡检轮次
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: venera-access-report
+          path: ${{ runner.temp }}/access-report/
+          if-no-files-found: error
+          retention-days: 30
