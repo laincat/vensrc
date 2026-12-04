@@ -10,8 +10,38 @@ import tempfile
 from datetime import datetime, timezone
 
 import cloud_audit as audit
+import account_relationship as evidence
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+CLI_URL = 'https://github.com/Gandum2077/venera-patrol-cli.git'
+DIAGNOSTIC_CLI = 'dd6ded39844e56902d3880b1fc1c201a6d1d1fda'
+DIAGNOSTIC_SOURCE = 'a404719b7f3f338911dd0a8a77a73fc50c6aa22048cf6458413f7b5a5a9d152b'
+STAGE_PATHS = set('''runtime.load source.load worker.start authentication.state configuration.apply
+configuration.capabilities init settings category account.login account.logout account.reLogin
+account.loginWithCookies.validate account.loginWithWebview.checkStatus account.loginWithWebview.onLoginSuccess
+search.load search.loadNext categoryComics.load categoryComics.optionLoader categoryComics.ranking.load
+categoryComics.ranking.loadWithNext comic.idMatch comic.likeComic comic.likeComment comic.loadChapterComments
+comic.loadComments comic.loadEp comic.loadInfo comic.loadThumbnails comic.onClickTag comic.onImageLoad
+comic.onThumbnailLoad comic.sendChapterComment comic.sendComment comic.archive.getArchives comic.archive.getDownloadUrl
+comic.link.linkToId favorites.addFolder favorites.addOrDelFavorite favorites.deleteFolder favorites.loadComics
+favorites.loadFolders favorites.loadNext image.decode image.download thumbnail.decode thumbnail.download other'''.split())
+
+
+def public_stage(stage):
+    path = stage['path']
+    if path not in STAGE_PATHS and not re.fullmatch(r'explore\[[0-9]{1,2}\]\.load(?:Next)?', path):
+        path = 'other'
+    result = {'path': path, 'status': stage['status'] if stage['status'] in audit.LABELS else 'failed'}
+    if 'category' in stage:
+        result['category'] = stage['category'] if stage['category'] in audit.CATEGORIES else 'other'
+    if type(stage.get('durationMs')) is int and 0 <= stage['durationMs'] <= 200000:
+        result['durationMs'] = stage['durationMs']
+    if (result['status'] == 'failed' and result.get('category') in ('auth_required', 'config_error')
+            and (stage.get('reason') == 'Not logged in' or stage.get('loginRequired') is True)):
+        result['loginRequired'] = True
+    return result
 
 
 def sanitized(record):
@@ -19,15 +49,14 @@ def sanitized(record):
     return {
         "id": record["id"], "runtimeProfile": record["runtimeProfile"],
         "inputs": record["inputs"],
+        **({'readingReceipt': evidence.clean_receipt(record['readingReceipt'])}
+           if 'readingReceipt' in record else {}),
         "source": {
             "key": record["source"]["key"],
             "sourceSha256": record["source"].get("sourceSha256"),
-            "status": record["source"]["status"],
-            "stages": [
-                {key: stage[key] for key in ("path", "status", "category", "durationMs")
-                 if key in stage}
-                for stage in record["source"]["stages"]
-            ],
+            **({'version': record['source']['version']} if 'version' in record['source'] else {}),
+            "status": record["source"]["status"] if record['source']['status'] in audit.LABELS else 'failed',
+            "stages": [public_stage(stage) for stage in record['source']['stages']],
         },
     }
 
@@ -139,33 +168,71 @@ def render(payload, destination):
     (destination / "reports/ACCOUNT_RESULTS.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
-def patrol(work):
+def setup_diagnostic(work):
+    work.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=work) as directory:
+        audit.run('git', 'init', '--bare', directory)
+        audit.run('git', '-C', directory, 'fetch', '--depth=1', CLI_URL, DIAGNOSTIC_CLI)
+        audit.run('git', '-C', directory, 'update-ref', 'HEAD', DIAGNOSTIC_CLI)
+        # setup-cli checks HEAD on both sides of the clone. Resolve both to this verified object.
+        environment = dict(os.environ, GIT_CONFIG_COUNT='1', GIT_CONFIG_KEY_0=
+                           'url.' + Path(directory).as_uri() + '.insteadOf', GIT_CONFIG_VALUE_0=CLI_URL)
+        subprocess.run(['python3', str(ROOT / 'scripts/cloud_audit.py'), 'setup-cli', '--work', str(work)],
+                       check=True, env=environment)
+
+
+def patrol(work, phase=None):
     catalog = audit.validate_catalog(audit.load(ROOT / "monitor/catalog.json"))
     plan = validate_plan(audit.load(ROOT / "monitor/accounts.json"), catalog)
     metadata = audit.load(work / "cli.json")
-    latest = audit.run("git", "ls-remote", "https://github.com/Gandum2077/venera-patrol-cli.git",
-                       "HEAD", capture_output=True, text=True).stdout.split()[0]
-    if latest != metadata["commit"]:
-        raise ValueError("账号巡检前 CLI 已更新，停止并重新获取最新版本")
+    if os.environ.get('GITHUB_REF') != 'refs/heads/main':
+        raise ValueError('账号巡检仅限 main')
+    if phase:
+        profile = metadata['clientProfiles']['venerax']
+        assert metadata['commit'] == DIAGNOSTIC_CLI and profile['version'] == '2.3.6'
+        assert profile['commit'] == 'a4e20b9f14061fd333e89ca31c6458571e7a7e00'
+        assert profile['files']['assets/init.js'] == 'bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a'
+    engine = work / 'account-engine.js'
+    engine.write_text(evidence.instrument((work / 'latest-cli/src/engine.js').read_text(encoding='utf-8')),
+                      encoding='utf-8', newline='\n')
     items = {i["id"]: i for i in catalog["sources"]}
     payload = {
         "schemaVersion": 1, "checkedAt": datetime.now(timezone.utc).isoformat(),
         "cli": metadata, "catalogSha256": audit.sha((ROOT / "monitor/catalog.json").read_bytes()),
         "accountPlanSha256": audit.sha((ROOT / "monitor/accounts.json").read_bytes()),
-        "runUrl": os.environ.get("AUDIT_RUN_URL", ""), "sites": [],
+        "runUrl": os.environ['AUDIT_RUN_URL'], 'runAttempt': os.environ['GITHUB_RUN_ATTEMPT'],
+        'ref': os.environ['GITHUB_REF'], "sites": [],
     }
-    for site in plan["sites"]:
+    sites = plan['sites']
+    if phase:
+        site, = (entry for entry in sites if entry['key'] == 'picacg')
+        assert site['buildId'] == DIAGNOSTIC_SOURCE and site['secret'] == 'PATROL_AUTH_PICACG'
+        assert site.get('authMode', 'password') == 'password' and site.get('credentialKey', 'picacg') == 'picacg'
+        sites = [site]
+    baseline = work / 'anonymous.json'
+    if phase == 'authenticated':
+        previous = audit.load(baseline)
+        for key in ('ref', 'runUrl', 'runAttempt', 'cli', 'catalogSha256', 'accountPlanSha256'):
+            assert previous[key] == payload[key]
+        anonymous_site, = previous['sites']
+        anonymous_record, = anonymous_site['records']
+        assert anonymous_site['key'] == sites[0]['key'] and anonymous_record == sanitized(anonymous_record)
+        assert anonymous_record['id'] == DIAGNOSTIC_SOURCE and anonymous_record['runtimeProfile'] == 'venerax'
+    for site in sites:
         entry = {"site": site["site"], "key": site["key"], "note": site.get("note", ""), "records": []}
         payload["sites"].append(entry)
         if not site.get("buildId"):
             continue
         browser_cookie = site.get("authMode") == "browser_cookie"
-        secret = "" if browser_cookie else os.environ.get(site["secret"], "")
-        if not browser_cookie and not secret:
+        anonymous = phase == 'anonymous' or browser_cookie
+        secret = '' if anonymous else os.environ.get(site['secret'], '')
+        if phase == 'authenticated' and not secret:
+            raise ValueError('缺少本站 Secret')
+        if not anonymous and not secret:
             entry["note"] = "未配置本站 Secret"
             continue
         # 错误信息不能包含 Secret 本身或解析异常中的片段。
-        if not browser_cookie:
+        if not anonymous:
             try:
                 credentials = credentials_from_secret(secret, site)
             except Exception:
@@ -178,10 +245,9 @@ def patrol(work):
         data = audit.request(item["url"])
         if audit.sha(data) != item["sha256"]:
             raise ValueError("账号源源码哈希不匹配，停止执行")
-        for profile in ("venerax", "venera-next"):
-            latest = audit.run("git", "ls-remote", "https://github.com/Gandum2077/venera-patrol-cli.git",
-                               "HEAD", capture_output=True, text=True).stdout.split()[0]
-            if latest != metadata["commit"]:
+        for profile in (('venerax',) if phase else ('venerax', 'venera-next')):
+            if not phase and audit.run('git', 'ls-remote', CLI_URL, 'HEAD', capture_output=True,
+                                       text=True).stdout.split()[0] != metadata['commit']:
                 raise ValueError("本站巡检前 CLI 已更新，停止并重新获取最新版本")
             with tempfile.TemporaryDirectory(prefix="account-", dir=work) as private:
                 private = Path(private)
@@ -193,6 +259,7 @@ def patrol(work):
                     "sources": {item["key"]: {
                         **({"auth": site["key"]} if secret else {}),
                         "inputs": item["sample"], "settings": item.get("settings", {}),
+                        'allowMutations': False,
                     }},
                 })
                 environment = {k: v for k, v in os.environ.items()
@@ -205,6 +272,8 @@ def patrol(work):
                     "--user", f"{os.getuid()}:{os.getgid()}", "--env", "HOME=/tmp",
                     *(["--env", "PATROL_AUTH"] if secret else []),
                     "--env", f"VENERA_CLIENT_PROFILE={profile}",
+                    '--env', 'PATROL_WORKER=/usr/local/bin/patrol-worker',
+                    '--mount', f'type=bind,source={engine},target=/opt/patrol/src/engine.js,readonly',
                     "--tmpfs", "/tmp:rw,noexec,nosuid,size=1024m",
                     "--mount", f"type=bind,source={private},target=/private",
                     "--mount", f"type=bind,source={private / 'source.js'},target=/private/source.js,readonly",
@@ -222,14 +291,27 @@ def patrol(work):
                 assert report["schemaVersion"] == 1 and len(report["sources"]) == 1
                 source = report["sources"][0]
                 assert source["key"] == item["key"]
-                if source.get("sourceSha256"):
-                    assert source["sourceSha256"] == item["sha256"]
+                if source.get('sourceSha256') or audit.core(source):
+                    assert source['sourceSha256'] == item['sha256'] and source['version'] == item['version']
+                else:
+                    assert 'version' not in source
                 record = {"id": item["id"], "runtimeProfile": profile,
                           "inputs": item["sample"], "source": source}
                 audit.validate_client_record(record, item, {"cli": metadata})
+                trace = reports[0].parent / ("0-" + item['key'] + '.trace.jsonl')
+                record['readingReceipt'] = evidence.relationship(source, trace, bool(secret))
                 entry["records"].append(sanitized(record))
             print(f"账号巡检完成：{site['site']}／{profile}；私有运行目录已清理。", flush=True)
     payload["checkedAt"] = datetime.now(timezone.utc).isoformat()
+    if phase:
+        assert len(payload['sites']) == len(payload['sites'][0]['records']) == 1
+        if phase == 'anonymous':
+            audit.save(baseline, payload)
+            return
+        payload['anonymousCheckedAt'] = previous['checkedAt']
+        payload['sites'][0]['anonymousRecords'] = [anonymous_record]
+        audit.save(work / 'account-artifact/data/account-results.json', payload)
+        return
     render(payload, work / "account-artifact")
 
 
@@ -238,27 +320,40 @@ def publish(path):
     catalog = audit.validate_catalog(audit.load(ROOT / "monitor/catalog.json"))
     plan = validate_plan(audit.load(ROOT / "monitor/accounts.json"), catalog)
     assert payload["schemaVersion"] == 1
+    assert payload['ref'] == os.environ['GITHUB_REF'] == 'refs/heads/main'
+    assert payload['runAttempt'] == os.environ['GITHUB_RUN_ATTEMPT']
+    assert payload['runUrl'] == os.environ['AUDIT_RUN_URL']
     assert payload["catalogSha256"] == audit.sha((ROOT / "monitor/catalog.json").read_bytes())
     assert payload["accountPlanSha256"] == audit.sha((ROOT / "monitor/accounts.json").read_bytes())
     assert [(e["site"], e["key"]) for e in payload["sites"]] == [
         (s["site"], s["key"]) for s in plan["sites"]]
     items = {i["id"]: i for i in catalog["sources"]}
     for site, expected in zip(payload["sites"], plan["sites"], strict=True):
-        assert len(site["records"]) in (0, 2)
-        for record in site["records"]:
-            assert record["id"] == expected["buildId"]
-            assert record["inputs"] == items[record["id"]]["sample"]
-            assert record == sanitized(record), "账号产物包含未允许字段"
+        assert set(site) == {'site', 'key', 'note', 'records'}
+        assert site['note'] in (expected.get('note', ''), '未配置本站 Secret')
+        if site['records']:
+            assert [r['runtimeProfile'] for r in site['records']] == ['venerax', 'venera-next']
+        for record in site['records']:
+            item = items[expected['buildId']]
+            assert record['id'] == item['id'] and record['inputs'] == item['sample']
+            assert record['source']['key'] == item['key']
+            assert record['source']['sourceSha256'] in (None, item['sha256'])
+            assert record['source'].get('version') in (None, item['version'])
+            assert record == sanitized(record), '账号产物包含未允许字段'
     render(payload, ROOT)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["patrol", "publish"])
+    parser.add_argument("command", choices=['patrol', 'publish', 'setup-diagnostic', 'anonymous', 'authenticated'])
     parser.add_argument("--work", type=Path)
     parser.add_argument("--input", type=Path)
     args = parser.parse_args()
     if args.command == "patrol":
         patrol(args.work.resolve())
+    elif args.command == 'setup-diagnostic':
+        setup_diagnostic(args.work.resolve())
+    elif args.command in ('anonymous', 'authenticated'):
+        patrol(args.work.resolve(), args.command)
     else:
         publish(args.input)

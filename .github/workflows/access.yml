@@ -21,7 +21,8 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_repository.full_name == github.repository)
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.display_title != 'Picacg VeneraX read-only diagnostic')
     runs-on: ubuntu-26.04
     timeout-minutes: 25
     steps:
@@ -37,7 +38,7 @@ jobs:
         run: |
           run_id="$EVENT_RUN_ID"
           if test -z "$run_id"; then
-            run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow patrol.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+            run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow patrol.yml --branch main --status success --limit 20 --json databaseId,displayTitle --jq 'map(select(.displayTitle != "Picacg VeneraX read-only diagnostic")) | .[0].databaseId')"
           fi
           [[ "$run_id" =~ ^[0-9]+$ ]]
           gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name venera-patrol-results --dir "$RUNNER_TEMP/patrol-evidence"

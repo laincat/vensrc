@@ -4,6 +4,7 @@ import tempfile
 import unittest
 
 import account_patrol as accounts
+import account_relationship as evidence
 import cloud_audit as audit
 
 
@@ -25,6 +26,55 @@ class AccountIsolationTests(unittest.TestCase):
         self.assertNotIn(private, json.dumps(clean))
         self.assertEqual(clean, accounts.sanitized(clean))
         self.assertEqual(clean["source"]["stages"][0]["status"], "failed")
+
+    def test_receipt_matches_passed_runner_stages_and_omits_private_values(self):
+        private = 'private-comic-or-chapter-id'
+        steps = [
+            ('account.login', None),
+            ('search.load', {'event': 'reading.search', 'count': 3}),
+            ('comic.loadInfo', {'event': 'reading.detail', 'matches': True}),
+            ('comic.loadEp', {'event': 'reading.episode', 'matches': True, 'count': 2}),
+            ('image.download', {'event': 'reading.download', 'bytes': 100}),
+            ('image.decode', {'event': 'reading.decode', 'width': 32, 'height': 48}),
+        ]
+        stages = []
+        trace = []
+        for index, (path, observation) in enumerate(steps):
+            result = {'id': f'stage-{index + 1}', 'path': path, 'status': 'passed'}
+            if observation:
+                trace.append({'kind': 'trace', 'stage': path, **observation, 'private': private})
+            stages.append(result)
+            trace.append({'kind': 'stage.result', 'result': result.copy()})
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'trace.jsonl'
+            path.write_text('\n'.join(map(json.dumps, trace)), encoding='utf-8')
+            clean = evidence.relationship({'stages': stages}, path, True)
+            self.assertEqual(clean, {'searchCount': 3, 'detailFromSearch': True, 'episodeFromDetail': True,
+                                     'downloadBytes': 100, 'imageWidth': 32, 'imageHeight': 48})
+            self.assertNotIn(private, json.dumps(clean))
+            self.assertFalse(any(evidence.relationship({'stages': stages[1:]}, path, True).values()))
+            stages[3]['status'] = 'failed'
+            clean = evidence.relationship({'stages': stages}, path, True)
+            self.assertFalse(clean['episodeFromDetail'])
+            self.assertEqual(clean['downloadBytes'], 0)
+            self.assertEqual(clean['imageWidth'], 0)
+
+    def test_sanitizer_allows_only_known_stage_labels_and_receipt_fields(self):
+        private = 'fixture-private-value'
+        record = {
+            'id': 'a' * 64, 'runtimeProfile': 'venerax', 'inputs': {'keyword': '漫画'},
+            'readingReceipt': {'details': private, 'imageWidth': private, 'searchCount': True},
+            'source': {'key': 'fixture', 'version': '1.0.0', 'status': 'failed', 'stages': [
+                {'path': 'settings.' + private, 'status': 'failed', 'category': private},
+                {'path': 'search.load', 'status': 'failed', 'category': 'auth_required', 'reason': 'Not logged in'},
+            ]},
+        }
+        clean = accounts.sanitized(record)
+        self.assertNotIn(private, json.dumps(clean))
+        self.assertFalse(any(clean['readingReceipt'].values()))
+        self.assertEqual(clean['source']['stages'][1], {'path': 'search.load', 'status': 'failed',
+                                                        'category': 'auth_required', 'loginRequired': True})
+        self.assertEqual(clean, accounts.sanitized(clean))
 
     def test_account_whitelist_is_bound_to_reviewed_source_hash(self):
         catalog = audit.load(accounts.ROOT / "monitor/catalog.json")

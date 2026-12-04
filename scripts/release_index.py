@@ -10,6 +10,7 @@ import tempfile
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
+import account_evidence
 import account_patrol as accounts
 import cloud_audit as audit
 
@@ -60,23 +61,28 @@ def validate(root, check_latest=False):
     for record in records.values():
         audit.validate_client_record(record, items[record["id"]], {"cli": state["cli"]})
     main, extended = audit.load(root / "subscriptions/index.json"), audit.load(root / "subscriptions/extended.json")
+    mods_path = audit.generated_path(root, "mods.json")
+    mods = audit.load(mods_path) if mods_path.is_file() else []
+    entries_by_channel = {"main": main, "extended": extended, "mods": mods}
+    all_entries = main + extended + mods
     locks = audit.load(root / "data/sources.lock.json")
+    account = audit.load(root / "data/account-results.json")
     note_config = audit.load(root / "monitor/source-notes.json")
     assert note_config["schemaVersion"] == 1 and isinstance(note_config["notes"], dict)
     assert set(note_config["notes"]) <= set(items)
     assert all(items[build_id].get("repository") in ("BB-CHICKEN/venera-jm", "laincat/vensrc")
                for build_id in note_config["notes"])
-    assert not any(audit.excluded_wnacg(row) for row in main + extended + locks), "绅士漫画含其他来源"
+    assert not any(audit.excluded_wnacg(row) for row in all_entries + locks), "绅士漫画含其他来源"
     assert not any(audit.excluded_official(row, latest_exclusions, community)
-                   for row in main + extended + locks), "订阅含官方原版或未高于官方版本的同 key 源"
+                   for row in all_entries + locks), "订阅含官方原版或未高于官方版本的同 key 源"
     assert state["officialOverrides"] == sum(
         row["key"] in exclusions["versions"] and not audit.is_official_item(row)
         for row in locks), "社区升级源数量不匹配，官方原版不得计入"
     by_key = {row["key"]: row for row in locks}
-    assert len(by_key) == len(locks) == len(main) + len(extended) > 0
-    assert len({row["key"] for row in main + extended}) == len(locks)
-    assert state["main"] == len(main) and state["extended"] == len(extended)
-    for channel, entries in (("main", main), ("extended", extended)):
+    assert len(by_key) == len(locks) == len(all_entries) > 0
+    assert len({row["key"] for row in all_entries}) == len(locks)
+    assert all(state.get(channel, 0) == len(entries) for channel, entries in entries_by_channel.items())
+    for channel, entries in entries_by_channel.items():
         for entry in entries:
             assert set(entry) == {
                 "name", "key", "version", "fileName", "url", "minAppVersion", "description",
@@ -89,7 +95,7 @@ def validate(root, check_latest=False):
                 "官方原版标记与审阅来源不匹配"
             if item["key"] in exclusions["versions"]:
                 assert locked["officialVersion"] == exclusions["versions"][item["key"]]
-            assert entry["description"] == audit.source_annotation(item, note_config["notes"])
+            description = audit.source_annotation(item, note_config["notes"])
             record = records[(item["id"], "venerax")]
             if item["key"] in exclusions["versions"]:
                 assert record["source"]["version"] == item["version"], "CLI 实际版本与社区升级版不符"
@@ -97,15 +103,31 @@ def validate(root, check_latest=False):
             assert locked["sha256"] == item["sha256"] == record["source"]["sourceSha256"]
             assert locked["checkedAt"] == state["checkedAt"]
             assert locked["cliCommit"] == state["cli"]["commit"]
-            assert locked["status"] == record["source"]["status"] and audit.core(record["source"])
-            assert (locked["status"] == "passed") == (channel == "main")
+            assert locked["status"] == record["source"]["status"]
+            if "readingProof" in locked:
+                assert clients.get("checkedAt") == state["checkedAt"] and clients.get("runAttempt") == state.get("runAttempt")
+                proof = account_evidence.proof(root, catalog, state, account, item, record)
+                assert proof and locked["readingProof"] == proof and channel == proof["channel"]
+                assert not audit.core(record["source"])
+                assert locked["sample"] == item["sample"]
+                description = account_evidence.description(root, item, note_config["notes"], channel)
+                for candidate in items.values():
+                    if candidate["key"] != item["key"] or candidate["id"] == item["id"]:
+                        continue
+                    other = records[(candidate["id"], "venerax")]["source"]
+                    assert (audit.subscription_score(candidate, other, audit.excluded_official(
+                        candidate, latest_exclusions, community), False)
+                        <= audit.subscription_score(item, record["source"], False, True)), "已有更优的匿名构建"
+            else:
+                assert channel in ("main", "extended") and audit.core(record["source"])
+                assert (locked["status"] == "passed") == (channel == "main")
+            assert entry["description"] == description
             for key, value in entry.items():
                 assert locked[key] == value
             for key in ("key", "name", "version", "url", "minAppVersion", "fileName"):
                 assert entry[key] == item[key]
             for key, value in item["sample"].items():
                 assert locked["sample"][key] == value
-    account = audit.load(root / "data/account-results.json")
     plan = accounts.validate_plan(audit.load(root / "monitor/accounts.json"), catalog)
     assert account["catalogSha256"] == state["catalogSha256"]
     assert account["accountPlanSha256"] == audit.sha((root / "monitor/accounts.json").read_bytes())
@@ -144,7 +166,8 @@ def subscription_table(title, entries, sources):
         assert (entry["name"], entry["version"], entry["url"]) == (
             item["name"], item["version"], item["url"])
         lines.append("| " + " | ".join(audit.text(value) for value in (
-            entry["name"], entry["version"], item["repository"])) + " |")
+            entry["name"] + ("（需登录）" if entry.get("description", "").endswith("；需登录") else ""),
+            entry["version"], item["repository"])) + " |")
     if not entries:
         lines.append("| 暂无符合条件的源 | — | — |")
     return "\n".join(lines)
@@ -152,11 +175,24 @@ def subscription_table(title, entries, sources):
 
 def stage(root, destination, repository, check_latest=False):
     state, access = validate(root, check_latest)
+    locks = audit.load(root / "data/sources.lock.json")
+    if any("readingProof" in lock for lock in locks):
+        import publish_approved as frozen
+        import stage_account_delta as overlay
+
+        baseline = {name: (root / frozen.BATCH / name).read_bytes() for name in frozen.ASSETS}
+        account = audit.load(root / "data/account-results.json")
+        clients = audit.load(root / "data/client-results.json")
+        patrol = {**state, "records": [record for record in clients["records"] if record["runtimeProfile"] == "venerax"]}
+        files, report = overlay.stage(root, baseline, account, patrol)
+        expected = {lock["key"]: overlay.CHANNELS[lock["channel"]] for lock in locks if "readingProof" in lock}
+        assert {key: change["after"] for key, change in report["changes"].items()} == expected
+        overlay.write_stage(destination, files, report)
+        return report["tag"]
     destination.mkdir(parents=True)
     main = audit.load(root / "subscriptions/index.json")
     extended = audit.load(root / "subscriptions/extended.json")
     catalog = {item["id"]: item for item in audit.load(root / "monitor/catalog.json")["sources"]}
-    locks = audit.load(root / "data/sources.lock.json")
     sources = {lock["key"]: catalog[lock["buildId"]] for lock in locks}
     assert set(sources) == {entry["key"] for entry in main + extended}
     for name in ASSETS:
@@ -217,6 +253,8 @@ def verify_public(repository, destination):
 
 
 def publish(repository, destination, tag):
+    if (destination / "mods.json").exists() or (destination / "stage-report.json").exists():
+        raise ValueError("三索引订阅必须通过已批准的发布入口")
     existing = releases(repository)
     current = next((r for r in existing if r["tag_name"] == tag), None)
     if current is None:
@@ -253,4 +291,4 @@ if __name__ == "__main__":
     if args.publish:
         parser.error("旧双索引发布入口已停用，请从 main 手动发布已批准的三附件快照")
     release_tag = stage(ROOT, args.output.resolve(), args.repository)
-    print(f"两份订阅快照已校验：{release_tag}；主／扩展标准及固定样本未变。")
+    print(f"订阅快照已校验：{release_tag}。")

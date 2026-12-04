@@ -19,6 +19,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote, unquote, urlparse
 from urllib.request import Request, urlopen
 from prepare_client import prepare
+import account_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 OFFICIAL_REPOSITORY = "venera-app/venera-configs"
@@ -60,7 +61,7 @@ def load(path):
 
 
 def generated_path(root, name):
-    if name in ("index.json", "extended.json"):
+    if name in ("index.json", "extended.json", "mods.json"):
         folder = "subscriptions"
     elif name.endswith(".md"):
         folder = "reports"
@@ -734,6 +735,8 @@ def patrol(work):
         print(f"候选试跑整体跳过：{text(error)}", flush=True)
         candidate_records = []
     payload = {"schemaVersion": 1, "catalogSha256": sha((ROOT / "monitor/catalog.json").read_bytes()),
+               "runUrl": os.environ.get("AUDIT_RUN_URL", ""), "runAttempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+               "ref": os.environ.get("GITHUB_REF", ""),
                "checkedAt": datetime.now(timezone.utc).isoformat(), "cli": metadata,
                "policy": POLICY, "records": records, "clientRecords": client_records,
                "candidateRecords": candidate_records,
@@ -771,16 +774,21 @@ def write_report(path, lines):
     path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
-def validate_client_record(record, item, payload):
+def validate_client_metadata(root, cli):
+    profiles = load(root / "monitor/clients.json")["profiles"]
+    return cli["clientProfiles"] == profiles and all(
+        cli["adapterSha256"][name] == sha((root / name).read_bytes())
+        for name in ("scripts/client_bridge.mjs", "scripts/prepare_client.py", "monitor/clients.json"))
+
+
+def validate_client_record(record, item, payload, root=None):
     profile = record.get("runtimeProfile")
     if profile is None:
         assert not item.get("runtimeProfile"), "不能用旧运行时替代指定客户端"
         return
-    profiles = load(ROOT / "monitor/clients.json")["profiles"]
+    assert validate_client_metadata(root or ROOT, payload["cli"])
+    profiles = payload["cli"]["clientProfiles"]
     assert profile in profiles
-    assert payload["cli"]["clientProfiles"] == profiles
-    for name in ("scripts/client_bridge.mjs", "scripts/prepare_client.py", "monitor/clients.json"):
-        assert payload["cli"]["adapterSha256"][name] == sha((ROOT / name).read_bytes())
     for name, value in item["sample"].items():
         assert record["inputs"].get(name) == value, "客户端对照必须使用同一固定样本"
     stages = record["source"]["stages"]
@@ -795,7 +803,13 @@ def validate_client_record(record, item, payload):
         assert loaded and loaded["status"] == "passed"
 
 
-def publish(payload, destination):
+def subscription_score(item, source, excluded, authenticated):
+    anonymous = core(source)
+    return (not excluded, anonymous or authenticated, anonymous, source["status"] == "passed",
+            item.get("priority", 0), tuple(int(x) for x in re.findall(r"\d+", item["version"])[:3]))
+
+
+def publish(payload, destination, account=None):
     (destination / "reports").mkdir(parents=True, exist_ok=True)
     catalog = validate_catalog(load(ROOT / "monitor/catalog.json"))
     note_config = load(ROOT / "monitor/source-notes.json")
@@ -816,6 +830,10 @@ def publish(payload, destination):
     items = {i["id"]: i for i in catalog["sources"]}
     assert len(payload["records"]) == len(items)
     seen, selected, rows = set(), {}, []
+    proofs = {}
+    same_attempt = (account and payload.get("runUrl") == os.environ.get("AUDIT_RUN_URL")
+                    and payload.get("runAttempt") == os.environ.get("GITHUB_RUN_ATTEMPT")
+                    and payload.get("ref") == os.environ.get("GITHUB_REF"))
     for record in payload["records"]:
         item = items[record["id"]]
         assert record["id"] not in seen
@@ -838,20 +856,23 @@ def publish(payload, destination):
                 assert source["version"] == item["version"], "社区升级版必须使用 CLI 实际加载版本比较"
         display_item = {**item, "sample": record.get("sample", item["sample"])}
         rows.append((display_item, source, success))
-        score = (not excluded(item), success,
-                 source["status"] == "passed", item.get("priority", 0),
-                 tuple(int(x) for x in re.findall(r"\d+", item["version"])[:3]))
+        if same_attempt and not success and not excluded(item):
+            proof = account_evidence.proof(ROOT, catalog, payload, account, item, record)
+            if proof:
+                proofs[item["id"]] = proof
+        score = subscription_score(item, source, excluded(item), item["id"] in proofs)
         if item["key"] not in selected or score > selected[item["key"]][0]:
             selected[item["key"]] = (score, item, source, record.get("sample", item["sample"]))
-    current_core = sum(core(source) for _, item, source, _ in selected.values()
+    current_core = sum(core(source) or item["id"] in proofs for _, item, source, _ in selected.values()
                        if not excluded(item))
     previous = load(ROOT / "data/sources.lock.json")
     if previous and current_core == 0:
         raise ValueError("全批核心链路失败；保留上次订阅，本次运行不得发布为成功")
-    main, extended, locks = [], [], []
+    main, extended, mods, locks = [], [], [], []
     checked = payload["checkedAt"]
     for _, item, source, sample in selected.values():
-        if excluded(item) or not core(source):
+        proof = proofs.get(item["id"])
+        if excluded(item) or not (core(source) or proof):
             continue
         assert pinned(item["url"])
         status = source["status"]
@@ -859,18 +880,19 @@ def publish(payload, destination):
             "name": item["name"], "key": item["key"], "version": item["version"],
             "fileName": item["fileName"], "url": item["url"],
             "minAppVersion": item["minAppVersion"],
-            "description": source_annotation(item, annotations),
+            "description": account_evidence.description(ROOT, item, annotations, proof["channel"] if proof else None),
         }
-        channel = "main" if status == "passed" else "extended"
-        (main if channel == "main" else extended).append(entry)
+        channel = proof["channel"] if proof else ("main" if status == "passed" else "extended")
+        {"main": main, "extended": extended, "mods": mods}[channel].append(entry)
         locks.append({
             **entry, "sha256": item["sha256"], "minAppVersion": item["minAppVersion"],
             **({"officialVersion": exclusions["versions"][item["key"]]}
                if item["key"] in exclusions["versions"] else {}),
             "officialKey": item.get("officialKey", False),
             "officialOriginal": is_official_item(item),
+            **({"readingProof": proof} if proof else {}),
             "status": status, "channel": channel,
-            "sample": sample, "checkedAt": checked, "buildId": item["id"],
+            "sample": item["sample"] if proof else sample, "checkedAt": checked, "buildId": item["id"],
             "trackedBy": item.get("trackedBy", []), "cliCommit": payload["cli"]["commit"],
             "runtimeProfile": item.get("runtimeProfile", "venera-original-1.6.3"),
             "limitations": [
@@ -883,7 +905,10 @@ def publish(payload, destination):
     main.sort(key=lambda i: i["key"])
     extended.sort(key=lambda i: i["key"])
     locks.sort(key=lambda i: i["key"])
-    assert len({i["key"] for i in main + extended}) == len(locks)
+    assert len({i["key"] for i in main + extended + mods}) == len(locks)
+    mods_path = generated_path(destination, "mods.json")
+    if mods or (account is not None and mods_path.exists()):
+        save(mods_path, sorted(mods, key=lambda item: item["key"]))
     for name, data in (("index.json", main), ("extended.json", extended), ("sources.lock.json", locks)):
         save(generated_path(destination, name), data)
     save(destination / "data/official-exclusions.json", exclusions)
@@ -896,6 +921,7 @@ def publish(payload, destination):
         f"提交 `{payload['cli']['commit']}`。",
         f"依赖锁 SHA-256：`{payload['cli']['packageLockSha256']}`。",
         f"本次审阅清单：{len(rows)} 个构建；主索引 **{len(main)}** 项，扩展索引 **{len(extended)}** 项。", "",
+        *([f"通过账号验证的 MOD 构建 **{len(mods)}** 项。", ""] if mods else []),
         f"官方版本基线覆盖 **{len(exclusions['keys'])}** 个 key。官方仓库原版仅在「同一 key 没有社区构建」时"
         "作为唯一可用版本参与订阅，其余只保留诊断证据；社区同 key 构建仍需版本严格高于官方基线。"
         "同版、低版或版本无法比较均排除。",
@@ -908,8 +934,8 @@ def publish(payload, destination):
         "清单见 ../data/official-exclusions.json。", "",
         "固定漫画及章节、源码字节哈希和 CLI 提交均保留。主索引必须同次通过入口、详情、章节、图片下载与解码，且整次报告为 passed；"
         "扩展索引要求相同核心链路通过，其他能力可有失败或跳过。旧成功结果不代替新失败。", "",
-        "订阅快照滚动发布到 Releases，仅有主订阅和扩展订阅两个附件；中文报告与完整证据保存在仓库 reports/、data/。"
-        "最终只保留最新一版；附件校验不完整时保留上一版。", "",
+        *(["标注「需登录」的构建通过同轮授权账号阅读验证。匿名结果保留在下表和客户端报告中。", ""] if proofs else []),
+        "正式发布须以批准的主订阅、扩展订阅和 MOD 订阅三件套为基线；中文报告与完整证据保存在仓库 reports/、data/。", "",
         "GitHub 托管 runner 的网络与用户设备不同；未在用户设备验证导入或阅读。"
         "全部已审阅构建使用已核验的 VeneraX 原始 bootstrap，"
         "逐个以相同样本对照 Venera-Next。订阅仅按 VeneraX 本次结果选择；"
@@ -957,6 +983,8 @@ def publish(payload, destination):
         if excluded(item):
             disposition = ("排除官方原版（同一 key 已有社区构建）" if is_official_item(item)
                            else "排除：未高于官方版本基线")
+        elif item["id"] in proofs:
+            disposition = "需登录；同轮账号阅读链路已验证（" + proofs[item["id"]]["channel"] + "）"
         elif is_official_item(item):
             disposition = "官方原版补充（无社区构建）；按原收录标准审核"
         elif item["key"] in exclusions["versions"]:
@@ -984,6 +1012,9 @@ def publish(payload, destination):
             writer.writerow([csv_cell(value) for value in row])
     save(destination / "data/audit-status.json", {
         "checkedAt": checked, "cli": payload["cli"], "catalogSha256": payload["catalogSha256"],
+        **({"schemaVersion": payload["schemaVersion"], "runAttempt": payload["runAttempt"], "ref": payload.get("ref")}
+           if payload.get("runAttempt") else {}),
+        **({"mods": len(mods)} if mods else {}),
         "builds": len(rows), "main": len(main), "extended": len(extended),
         "runUrl": os.environ.get("AUDIT_RUN_URL", ""),
         "clientExecutions": len(payload["records"]) + len(payload.get("clientRecords", [])),
@@ -1012,7 +1043,7 @@ def publish_clients(payload, catalog, destination):
              "官方原版排除；社区同 key 版本必须严格高于官方，并独立满足本次核心阅读与主／扩展门槛。",
              "结果为 Node 宿主上的真实客户端 JS 接口巡检，不代表 Flutter UI 或用户设备实测。",
              "两边分时执行，差异也可能来自网络、限流或源站变化，不能全部归因于 Fork 接口。",
-             "账号巡检另见 ACCOUNT_RESULTS.md，不以账号通过替代匿名订阅收录标准。",
+             "本表记录匿名巡检。账号巡检见 ACCOUNT_RESULTS.md，订阅收录依据见 RESULTS.md。",
              "完整阶段、输入和哈希保存在 ../data/client-results.json 与 ../data/sources.zh.csv。", ""]
     clean_records = []
     grouped = {}
@@ -1121,6 +1152,7 @@ def publish_clients(payload, catalog, destination):
     lines.append("")
     save(destination / "data/client-results.json", {
         "schemaVersion": 1, "checkedAt": payload["checkedAt"], "cli": payload["cli"],
+        **({"runAttempt": payload["runAttempt"]} if payload.get("runAttempt") else {}),
         "records": clean_records, "runUrl": os.environ.get("AUDIT_RUN_URL", "")})
     write_report(destination / "reports/CLIENT_RESULTS.md", lines)
     with (destination / "data/client-compatibility.zh.csv").open("w", encoding="utf-8-sig", newline="") as stream:
@@ -1787,6 +1819,7 @@ def verify_auto_inclusion(candidate, pair, cli, catalog, registered, exclusions,
     assert pair["venerax"].get("trialRun") and pair["venerax"]["trialRun"] == pair["venera-next"].get("trialRun"), "两端证据必须来自同轮隔离试跑"
     for profile in TRIAL_PROFILES:
         record = pair[profile]
+        assert not {"readingProof", "readingReceipt"}.intersection(record), "候选只接受匿名试跑证据"
         source = record["source"]
         assert record["id"] == build_id and record["runtimeProfile"] == profile, "试跑记录与候选不对应"
         assert source["key"] == entry["key"], "实际 runtime key 与候选不一致"
@@ -1941,8 +1974,9 @@ def publish_candidates(payload, discovery, destination):
     for build_id, value in state["rejected"].items():
         if build_id in results and results[build_id]["outcome"] == "queued" and build_id not in pending:
             results[build_id].update(outcome="rejected", detail=text(value.get("reason", "")))
-    # 稳定计数：自动收录的新构建本轮被订阅选中才算一次通过，中断即清零。
-    locks = {row["buildId"] for row in load(generated_path(destination, "sources.lock.json"))}
+    # 稳定计数仅使用被订阅选中的匿名构建，中断即清零。
+    locks = {row["buildId"] for row in load(generated_path(destination, "sources.lock.json"))
+             if "readingProof" not in row}
     tested = {record["id"] for record in payload["records"]}
     moment = datetime.fromisoformat(checked)
     watching = {}
@@ -2257,6 +2291,7 @@ def main():
                                             "classify", "self-test"])
     parser.add_argument("--work", type=Path, default=Path(".work"))
     parser.add_argument("--input", type=Path)
+    parser.add_argument("--account-input", type=Path, help="同轮脱敏账号巡检产物")
     args = parser.parse_args()
     if args.command == "setup-cli":
         setup_cli(args.work.resolve())
@@ -2266,7 +2301,7 @@ def main():
         discover(args.work.resolve())
     elif args.command == "publish":
         payload = load(args.input)
-        publish(payload, ROOT)
+        publish(payload, ROOT, load(args.account_input) if args.account_input else None)
         discovery = publish_discovery(load(args.input.with_name("discovery.json")), ROOT)
         try:
             publish_candidates(payload, discovery, ROOT)
