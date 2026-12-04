@@ -31,9 +31,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: 验证人工确认的标签、冻结输入和真实工作流发起人
         env:
           GH_TOKEN: ${{ github.token }}
           APPROVED_TAG: ${{ inputs.approved_tag }}
           APPROVED_COMMIT: ${{ inputs.approved_commit }}
-        run: python3 scripts/publish_approved.py
+        run: |
+          python3 scripts/approved_round.py
+          python3 scripts/publish_approved.py
