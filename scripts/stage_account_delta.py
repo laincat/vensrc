@@ -65,8 +65,12 @@ def approved_rows(root, files, account, patrol=None):
     else:
         frozen.require(patrol is not None, 'A full-run stage requires patrol evidence')
     frozen.require(account.get('ref') == 'refs/heads/main', 'Expected a main-branch account artifact')
+    frozen.require(accounts.has_venerax_scope(account), 'Expected VeneraX-only account evidence')
+    frozen.require(set(patrol['cli']['clientProfiles']) == {'venerax'} and patrol.get('clientRecords', []) == [],
+                   'Expected VeneraX-only patrol evidence')
     records = {}
     for record in patrol['records']:
+        frozen.require(record['runtimeProfile'] == 'venerax', 'Expected VeneraX-only patrol evidence')
         build = record['id']
         frozen.require(build not in records, 'Duplicate anonymous build')
         records[build] = record

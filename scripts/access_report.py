@@ -21,11 +21,14 @@ BROWSER_LABELS = {
 
 
 def collect(payload):
-    catalog = audit.load(ROOT / "monitor/catalog.json")
+    catalog = audit.validate_catalog(audit.load(ROOT / "monitor/catalog.json"))
     assert payload["catalogSha256"] == audit.sha((ROOT / "monitor/catalog.json").read_bytes())
+    assert set(payload["cli"]["clientProfiles"]) == {"venerax"}
+    assert payload.get("clientRecords", []) == [], "访问诊断仅接受 VeneraX 巡检"
     items = {i["id"]: i for i in catalog["sources"]}
     rows = []
-    for record in payload["records"] + payload.get("clientRecords", []):
+    for record in payload["records"]:
+        assert record["runtimeProfile"] == "venerax", "访问诊断仅接受 VeneraX 巡检"
         item = items[record["id"]]
         failures = [s for s in record["source"]["stages"] if s["status"] == "failed" and
                     s.get("category") in ("anti_bot", "rate_limited", "region_restricted", "auth_required")]
@@ -46,7 +49,8 @@ def collect(payload):
 
 
 def publish(payload, destination, browser=None):
-    (destination / "reports").mkdir(parents=True, exist_ok=True)
+    assert set(payload["cli"]["clientProfiles"]) == {"venerax"}
+    assert all(row["runtimeProfile"] == "venerax" for row in payload["rows"])
     browser = browser or {"schemaVersion": 1, "results": []}
     assert browser["schemaVersion"] == 1
     if browser.get("browserCliCommit"):
@@ -66,11 +70,11 @@ def publish(payload, destination, browser=None):
     payload = {**payload, "browser": browser["results"],
                "browserCliCommit": browser.get("browserCliCommit"),
                "diagnosticRunUrl": os.environ.get("AUDIT_RUN_URL", "")}
-    destination.mkdir(parents=True, exist_ok=True)
+    (destination / "reports").mkdir(parents=True, exist_ok=True)
     audit.save(destination / "data/access-results.json", payload)
     lines = [
         "# 反爬、网络限制与人工处理清单", "",
-        f"来源巡检时间：{payload['checkedAt']}（UTC）。",
+        f"VeneraX 巡检时间：{payload['checkedAt']}（UTC）。",
         "anti_bot 表示检测到人机验证或反爬特征，未单凭 403 就认定 Cloudflare。",
         "auth_required 也可能是权限、地区或站点拒绝，不能据此认定密码错误。",
         "正常浏览器可访问不代表 CLI 阅读链路通过，本报告不修改主／扩展订阅。", "",

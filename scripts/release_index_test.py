@@ -17,7 +17,7 @@ def fixture(root, repository="example/source", official_version=None):
         "repository": repository,
         "version": "1.0.0", "fileName": "fixture.js", "minAppVersion": "1.0.0",
         "sample": {"comicId": "1", "epId": "2", "keyword": "测试"},
-        "runtimeProfile": "venerax", "verifyProfiles": ["venera-next"],
+        "runtimeProfile": "venerax", "verifyProfiles": [],
     }
     catalog = {"schemaVersion": 1, "priorityRepositories": [], "sources": [item]}
     audit.save(root / "monitor/catalog.json", catalog)
@@ -29,28 +29,18 @@ def fixture(root, repository="example/source", official_version=None):
         exclusions["versions"][item["key"]] = official_version
     audit.save(root / "monitor/official-keys.json", exclusions)
     audit.save(root / "data/official-exclusions.json", exclusions)
-    profiles = audit.load(audit.ROOT / "monitor/clients.json")["profiles"]
-    cli = {
-        "commit": "c" * 40, "clientProfiles": profiles,
-        "adapterSha256": {name: audit.sha((audit.ROOT / name).read_bytes()) for name in (
-            "scripts/client_bridge.mjs", "scripts/prepare_client.py", "monitor/clients.json")},
-    }
+    runtime_stage, client_cli = audit.client_test_fixture(root, audit.ROOT)
+    cli = {**client_cli, "commit": "c" * 40}
     run = "https://github.com/example/source/actions/runs/1"
     checked = "2026-10-24T00:00:00+00:00"
-    records = []
-    for name, profile in profiles.items():
-        identity = {k: profile[k] for k in ("repository", "commit", "version", "scope")}
-        identity.update(name=name, bootstrapSha256=profile["files"]["assets/init.js"])
-        stages = [{"path": "runtime.load", "status": "passed",
-                   "output": {"value": json.dumps(identity)}}]
-        stages += [{"path": path, "status": "passed"} for path in (
-            "source.load", "search.load", "comic.loadInfo", "comic.loadEp", "image.download", "image.decode"
-        )]
-        records.append({
-            "id": item["id"], "runtimeProfile": name, "inputs": item["sample"],
-            "source": {"key": item["key"], "sourceSha256": item["sha256"],
-                       "status": "passed", "stages": stages, "version": item["version"]},
-        })
+    stages = [runtime_stage, *({"path": path, "status": "passed"} for path in (
+        "source.load", "search.load", "comic.loadInfo", "comic.loadEp", "image.download", "image.decode"
+    ))]
+    records = [{
+        "id": item["id"], "runtimeProfile": "venerax", "inputs": item["sample"],
+        "source": {"key": item["key"], "sourceSha256": item["sha256"],
+                   "status": "passed", "stages": stages, "version": item["version"]},
+    }]
     entry = {k: item[k] for k in ("name", "key", "version", "fileName", "url", "minAppVersion")}
     entry["description"] = audit.source_annotation(item, {})
     locked = {**entry, "buildId": item["id"], "sha256": item["sha256"], "channel": "main",
@@ -76,7 +66,7 @@ def fixture(root, repository="example/source", official_version=None):
         },
         "access-results.json": {
             "patrolRunUrl": run, "diagnosticRunUrl": run + "2", "cli": cli,
-            "catalogSha256": state["catalogSha256"],
+            "catalogSha256": state["catalogSha256"], "rows": [],
         },
     }
     for name in release.EVIDENCE:
@@ -95,10 +85,6 @@ class ReleaseIndexTests(unittest.TestCase):
             with self.subTest(status=status), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 data = fixture(root, audit.OFFICIAL_REPOSITORY, "1.0.0")
-                for name in ("scripts/client_bridge.mjs", "scripts/prepare_client.py", "monitor/clients.json"):
-                    target = root / name
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_bytes((audit.ROOT / name).read_bytes())
                 state = data["audit-status.json"]
                 records = data["client-results.json"]["records"]
                 for record in records:
@@ -108,8 +94,7 @@ class ReleaseIndexTests(unittest.TestCase):
                     "schemaVersion": 1, "catalogSha256": state["catalogSha256"],
                     "checkedAt": state["checkedAt"], "cli": cli,
                     "officialExclusions": data["official-exclusions.json"],
-                    "records": [r for r in records if r["runtimeProfile"] == "venerax"],
-                    "clientRecords": [r for r in records if r["runtimeProfile"] == "venera-next"],
+                    "records": records,
                 }
                 # Exercise the actual patrol producer and release consumer together.
                 with patch.object(audit, "ROOT", root), \
@@ -231,6 +216,33 @@ class ReleaseIndexTests(unittest.TestCase):
             self.assertIn("| 测试源 | 1.0.0 | example/source |", notes)
             self.assertIn("## 主订阅（1 项）", notes)
             self.assertIn("## 扩展订阅（0 项）", notes)
+            self.assertIn("VeneraX 客户端清单", notes)
+
+    def test_mixed_scope_blocks_staging(self):
+        for path in ("client-results.json", "account-results.json", "access-results.json"):
+            with self.subTest(artifact=path), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                data = fixture(root)
+                record, = data["client-results.json"]["records"]
+                stale = {**record, "runtimeProfile": "venera-next"}
+                payload = data[path]
+                if path == "client-results.json":
+                    payload["records"].append(stale)
+                elif path == "account-results.json":
+                    plan = {"schemaVersion": 1, "sites": [{
+                        "site": "Fixture", "key": "fixture", "buildId": record["id"],
+                        "secret": "PATROL_AUTH_FIXTURE", "loginReviewed": True,
+                    }]}
+                    plan_path = root / "monitor/accounts.json"
+                    audit.save(plan_path, plan)
+                    payload["accountPlanSha256"] = audit.sha(plan_path.read_bytes())
+                    payload["sites"].append({"site": "Fixture", "key": "fixture", "records": [record, stale]})
+                else:
+                    payload["rows"] = [stale]
+                audit.save(root / "data" / path, payload)
+                with self.assertRaises(AssertionError):
+                    release.stage(root, root / "stage", "example/source")
+                self.assertFalse((root / "stage").exists())
 
     def test_same_official_version_cannot_be_reintroduced_even_with_passing_community_source(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -9,6 +9,7 @@ function unsupported(message) {
 export async function installClientProfile(globals, runtime, images) {
   const name = process.env.VENERA_CLIENT_PROFILE;
   if (!name) return null;
+  if (name !== "venerax") unsupported(`Unknown client profile: ${name}`);
   const base = new URL("./client-profiles/", import.meta.url);
   const lock = JSON.parse(await readFile(new URL("clients.json", base), "utf8"));
   const profile = lock.profiles[name];
@@ -40,9 +41,6 @@ export async function installClientProfile(globals, runtime, images) {
     if (!source) throw new Error("Source instance is unavailable");
     if (source === parsingSource)
       throw new Error("Native source is unavailable during account configuration parsing");
-    if (name === "venera-next" &&
-        client.__sourceRuntime.identity(source) !== message.source_id)
-      throw new Error("Source instance has been replaced or removed");
     return source;
   }
   function sendMessage(m) {
@@ -76,7 +74,7 @@ export async function installClientProfile(globals, runtime, images) {
           case "getNextSibling": return add(node.nextElementSibling);
           case "node_to_element": return add(node.toElement());
           case "node_toElement":
-            // 两份客户端的 JS 拼写与 Dart 分支不同，不掩盖客户端自身的不兼容。
+            // 固定版 bootstrap 的 JS 拼写与 Dart 接收端不一致。
             unsupported("Client HtmlNode.toElement message differs from Dart host");
             break;
           default: {
@@ -201,10 +199,9 @@ export async function installClientProfile(globals, runtime, images) {
 return { Convert, Network, fetch, Comic, ComicDetails, Comment, ImageLoadingConfig,
   ComicSource, APP, UI, console, log, setTimeout, setInterval, Image, Cookie,
   HtmlDocument, HtmlElement, HtmlNode, createUuid, randomInt, randomDouble,
-  compute, getClipboard, setClipboard,
-  __sourceRuntime: typeof __sourceRuntime === "undefined" ? null : __sourceRuntime };`
+  compute, getClipboard, setClipboard };`
   )(sendMessage, version);
-  const { Image, __sourceRuntime, ...api } = client;
+  const { Image, ...api } = client;
   Object.assign(globals, api);
   const parserPath = Object.keys(profile.files).find((file) => file.endsWith("/parser.dart"));
   const parser = await readFile(new URL(`${name}/${parserPath}`, base));
@@ -214,18 +211,13 @@ return { Convert, Network, fetch, Comic, ComicDetails, Comment, ImageLoadingConf
     /\n\s*(?:void )?_checkKeyValidation\(\)\s*\{[\s\S]*?RegExp\(r"([^"]+)"\)/)?.[1];
   if (!keyPattern) throw new Error("Client source key validation is unavailable");
   const validateKey = new RegExp(keyPattern);
-  let sourceHook = null;
-  if (name === "venerax") {
-    sourceHook = parser.toString().match(
-      /\/\/ Fix broken isAppVersionAfter[\s\S]*?JsEngine\(\)\.runCode\("""([\s\S]*?)"""\);/)?.[1];
-    if (!sourceHook) throw new Error("Client source hook is unavailable");
-  }
+  const sourceHook = parser.toString().match(
+    /\/\/ Fix broken isAppVersionAfter[\s\S]*?JsEngine\(\)\.runCode\("""([\s\S]*?)"""\);/)?.[1];
+  if (!sourceHook) throw new Error("Client source hook is unavailable");
   globals.__clientSourceLoaded = (source) => {
     if (!validateKey.test(source.key)) throw new Error(`key ${source.key} is invalid`);
-    if (sourceHook) {
-      const actual = sourceHook.replaceAll("$_key", source.key);
-      new Function("ComicSource", "APP", actual)(client.ComicSource, client.APP);
-    }
+    const actual = sourceHook.replaceAll("$_key", source.key);
+    new Function("ComicSource", "APP", actual)(client.ComicSource, client.APP);
     // 原生解析器先读取账号配置，再构造并注册 Dart ComicSource。
     parsingSource = source;
     try {
