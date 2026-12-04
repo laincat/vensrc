@@ -72,6 +72,7 @@ def validate(root, check_latest=False):
     assert set(note_config["notes"]) <= set(items)
     assert all(items[build_id].get("repository") in ("BB-CHICKEN/venera-jm", "laincat/vensrc")
                for build_id in note_config["notes"])
+    jm_evidence = audit.jm_records(root, items.values(), refresh=check_latest)
     assert not any(audit.excluded_wnacg(row) for row in all_entries + locks), "绅士漫画含其他来源"
     assert not any(audit.excluded_official(row, latest_exclusions, community)
                    for row in all_entries + locks), "订阅含官方原版或未高于官方版本的同 key 源"
@@ -95,9 +96,15 @@ def validate(root, check_latest=False):
                 "官方原版标记与审阅来源不匹配"
             if item["key"] in exclusions["versions"]:
                 assert locked["officialVersion"] == exclusions["versions"][item["key"]]
-            description = audit.source_annotation(item, note_config["notes"])
+            assert not audit.excluded_jm(item), "jm 只允许指定作者的固定源码"
+            author_jm = audit.author_jm(item)
+            description = audit.source_annotation(item, note_config["notes"], jm_evidence)
+            if author_jm:
+                assert locked["repository"] == audit.JM_REPO
+                assert locked["authorNotesSha256"] == {
+                    file: jm_evidence[item["id"]][file]["sha256"] for file in audit.JM_DOCUMENTS}
             record = records[(item["id"], "venerax")]
-            if item["key"] in exclusions["versions"]:
+            if author_jm or item["key"] in exclusions["versions"]:
                 assert record["source"]["version"] == item["version"], "CLI 实际版本与社区升级版不符"
             assert locked["runtimeProfile"] == "venerax" and locked["channel"] == channel
             assert locked["sha256"] == item["sha256"] == record["source"]["sourceSha256"]
@@ -110,9 +117,11 @@ def validate(root, check_latest=False):
                 assert proof and locked["readingProof"] == proof and channel == proof["channel"]
                 assert not audit.core(record["source"])
                 assert locked["sample"] == item["sample"]
-                description = account_evidence.description(root, item, note_config["notes"], channel)
+                if not author_jm:
+                    description = account_evidence.description(root, item, note_config["notes"], channel)
                 for candidate in items.values():
-                    if candidate["key"] != item["key"] or candidate["id"] == item["id"]:
+                    if (candidate["key"] != item["key"] or candidate["id"] == item["id"]
+                            or audit.excluded_jm(candidate)):
                         continue
                     other = records[(candidate["id"], "venerax")]["source"]
                     assert (audit.subscription_score(candidate, other, audit.excluded_official(
@@ -185,7 +194,8 @@ def stage(root, destination, repository, check_latest=False):
         clients = audit.load(root / "data/client-results.json")
         patrol = {**state, "records": [record for record in clients["records"] if record["runtimeProfile"] == "venerax"]}
         files, report = overlay.stage(root, baseline, account, patrol)
-        expected = {lock["key"]: overlay.CHANNELS[lock["channel"]] for lock in locks if "readingProof" in lock}
+        expected = {lock["key"]: overlay.CHANNELS[lock["channel"]] for lock in locks
+                    if "readingProof" in lock and not audit.reserved_jm(lock)}
         assert {key: change["after"] for key, change in report["changes"].items()} == expected
         overlay.write_stage(destination, files, report)
         return report["tag"]

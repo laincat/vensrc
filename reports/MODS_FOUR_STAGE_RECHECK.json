@@ -1,0 +1,949 @@
+{
+  "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
+  "nodeVersion": "v26.12.1",
+  "cliLockSha256": "7ea394a32e59776dfb39647d0434c106283ae3f275e7329b694f660b771974de",
+  "bridgeSha256": "ec822f73af3def047ae82031ce89deb80930619cf966bfc0b280b2e8c011e5e5",
+  "patchSha256": "d475afb7e2da5dd05efed3172d410a6c487daf266561bf8db8c7ad7615e0526c",
+  "modsCatalogSha256": "cc37dad809c14b2bce4f4d3cef1cea1dd1d89c95269157237dd164b7655db3b7",
+  "policy": {
+    "stageTimeoutMs": 20000,
+    "sourceTimeoutMs": 90000,
+    "requestTimeoutMs": 10000,
+    "concurrency": 4,
+    "retries": 0,
+    "minRequestIntervalMs": 300,
+    "maxRequests": 60,
+    "maxResponseBytes": 20971520,
+    "maxTraceEvents": 1600,
+    "pages": 1,
+    "imageSamples": 1
+  },
+  "runs": [
+    {
+      "runId": "68eccb28-7bed-451e-9a3e-4a7041e6cd22",
+      "startedAt": "2026-12-03T07:17:47.253Z",
+      "finishedAt": "2026-12-03T07:17:53.069Z",
+      "durationMs": 5816,
+      "profile": "venerax",
+      "repository": "Kyosee/VeneraX",
+      "version": "2.3.6",
+      "commit": "a4e20b9f14061fd333e89ca31c6458571e7a7e00",
+      "verifiedFiles": {
+        "assets/init.js": "bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a",
+        "pubspec.yaml": "4e72d6c7ac25d10554d5e73c765b66eb6aae54c032002efd99b2f08b302d8384",
+        "lib/foundation/js_engine.dart": "62b03d9ec7c8d10316e50c8c681df546caed1ec14aeda90119a56d386193b08d",
+        "lib/foundation/comic_source/parser.dart": "7a1c37a365f747ba324f8fcb4c550813abfb2e0ef44cc53a7dc380e75003427a",
+        "lib/network/cloudflare.dart": "7823ac8a2d7d063ffc0edf7fbfc7ee38ec3b5eea821b3f7a90a9e1d983c9aa40"
+      },
+      "rawReportSha256": "87bdeee5637301195bbd670853816362b8d22c820b427cd0126931e954c9847a",
+      "priorRun": {
+        "runId": "dd258896-8d0a-4b8f-a433-509e7a36c55e",
+        "startedAt": "2026-12-03T06:58:40.552Z",
+        "finishedAt": "2026-12-03T06:58:51.351Z",
+        "durationMs": 10799
+      },
+      "sources": [
+        {
+          "key": "hot_manga",
+          "version": "1.0.1",
+          "sourceSha256": "9100f4e178fb3023ebe8025c6bd4bf411761c505a26a6e0b9b40cc44385f9a73",
+          "startedAt": "2026-12-03T07:17:47.254Z",
+          "durationMs": 5144,
+          "status": "passed",
+          "summary": {
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "recovered": 0,
+            "callableCapabilities": 9,
+            "checkedCapabilities": 9
+          },
+          "inputs": {
+            "comicId": "huoyingrenzhetedian",
+            "epId": "09a0024c-e0fb-11e8-a1df-00163e0ca5bd",
+            "keyword": "火影"
+          },
+          "settings": {},
+          "metrics": {
+            "searchComics": 27,
+            "chapterImages": 6,
+            "bodyImageBytes": 352604,
+            "thumbnailBytes": 69342
+          },
+          "stages": [
+            {
+              "id": "stage-1",
+              "path": "runtime.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 296
+            },
+            {
+              "id": "stage-2",
+              "path": "source.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 23
+            },
+            {
+              "id": "stage-3",
+              "path": "configuration.apply",
+              "status": "passed",
+              "category": null,
+              "durationMs": 1
+            },
+            {
+              "id": "stage-4",
+              "path": "configuration.capabilities",
+              "status": "passed",
+              "category": null,
+              "durationMs": 0
+            },
+            {
+              "id": "stage-5",
+              "path": "category",
+              "status": "passed",
+              "category": null,
+              "durationMs": 0
+            },
+            {
+              "id": "stage-6",
+              "path": "settings",
+              "status": "passed",
+              "category": null,
+              "durationMs": 1
+            },
+            {
+              "id": "stage-7",
+              "path": "search.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 530
+            },
+            {
+              "id": "stage-8",
+              "path": "explore[0].load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 493
+            },
+            {
+              "id": "stage-9",
+              "path": "explore[1].load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 403
+            },
+            {
+              "id": "stage-10",
+              "path": "explore[2].load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 376
+            },
+            {
+              "id": "stage-11",
+              "path": "explore[3].load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 982
+            },
+            {
+              "id": "stage-12",
+              "path": "categoryComics.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 262
+            },
+            {
+              "id": "stage-13",
+              "path": "comic.loadInfo",
+              "status": "passed",
+              "category": null,
+              "durationMs": 464
+            },
+            {
+              "id": "stage-14",
+              "path": "comic.loadEp",
+              "status": "passed",
+              "category": null,
+              "durationMs": 313
+            },
+            {
+              "id": "stage-15",
+              "path": "comic.onClickTag",
+              "status": "passed",
+              "category": null,
+              "durationMs": 0
+            },
+            {
+              "id": "stage-16",
+              "path": "comic.onClickTag",
+              "status": "passed",
+              "category": null,
+              "durationMs": 1
+            },
+            {
+              "id": "stage-17",
+              "path": "image.download",
+              "status": "passed",
+              "category": null,
+              "durationMs": 652
+            },
+            {
+              "id": "stage-18",
+              "path": "image.decode",
+              "status": "passed",
+              "category": null,
+              "durationMs": 118
+            },
+            {
+              "id": "stage-19",
+              "path": "thumbnail.download",
+              "status": "passed",
+              "category": null,
+              "durationMs": 89
+            },
+            {
+              "id": "stage-20",
+              "path": "thumbnail.decode",
+              "status": "passed",
+              "category": null,
+              "durationMs": 3
+            }
+          ]
+        },
+        {
+          "key": "wnacg",
+          "version": "1.4.2",
+          "sourceSha256": "86df16976e3db28bedb3aed5ef14b8e79b9116dd8e2f7389207d48ed998c8212",
+          "startedAt": "2026-12-03T07:17:47.254Z",
+          "durationMs": 5815,
+          "status": "partial",
+          "summary": {
+            "passed": 20,
+            "failed": 0,
+            "skipped": 14,
+            "recovered": 0,
+            "callableCapabilities": 23,
+            "checkedCapabilities": 9
+          },
+          "inputs": {
+            "comicId": "397513",
+            "keyword": "火影"
+          },
+          "settings": {},
+          "metrics": {
+            "searchComics": 24,
+            "chapterImages": 131,
+            "bodyImageBytes": 339994,
+            "thumbnailBytes": 15660
+          },
+          "stages": [
+            {
+              "id": "stage-1",
+              "path": "runtime.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 302
+            },
+            {
+              "id": "stage-2",
+              "path": "source.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 35
+            },
+            {
+              "id": "stage-3",
+              "path": "configuration.apply",
+              "status": "passed",
+              "category": null,
+              "durationMs": 0
+            },
+            {
+              "id": "stage-4",
+              "path": "init",
+              "status": "passed",
+              "category": null,
+              "durationMs": 1778
+            },
+            {
+              "id": "stage-5",
+              "path": "configuration.capabilities",
+              "status": "passed",
+              "category": null,
+              "durationMs": 0
+            },
+            {
+              "id": "stage-6",
+              "path": "account.loginWithCookies.validate",
+              "status": "skipped",
+              "category": "credentials_missing",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-7",
+              "path": "account.loginWithWebview.checkStatus",
+              "status": "skipped",
+              "category": "interactive_required",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-8",
+              "path": "account.loginWithWebview.onLoginSuccess",
+              "status": "skipped",
+              "category": "dependency_failed",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-9",
+              "path": "category",
+              "status": "passed",
+              "category": null,
+              "durationMs": 0
+            },
+            {
+              "id": "stage-10",
+              "path": "settings",
+              "status": "passed",
+              "category": null,
+              "durationMs": 0
+            },
+            {
+              "id": "stage-11",
+              "path": "search.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 687
+            },
+            {
+              "id": "stage-12",
+              "path": "explore[0].load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 363
+            },
+            {
+              "id": "stage-13",
+              "path": "categoryComics.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 346
+            },
+            {
+              "id": "stage-14",
+              "path": "categoryComics.ranking.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 341
+            },
+            {
+              "id": "stage-15",
+              "path": "favorites.loadFolders",
+              "status": "skipped",
+              "category": "credentials_missing",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-16",
+              "path": "favorites.loadComics",
+              "status": "skipped",
+              "category": "credentials_missing",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-17",
+              "path": "comic.loadInfo",
+              "status": "passed",
+              "category": null,
+              "durationMs": 376
+            },
+            {
+              "id": "stage-18",
+              "path": "comic.loadEp",
+              "status": "passed",
+              "category": null,
+              "durationMs": 352
+            },
+            {
+              "id": "stage-19",
+              "path": "comic.loadThumbnails",
+              "status": "passed",
+              "category": null,
+              "durationMs": 332
+            },
+            {
+              "id": "stage-20",
+              "path": "comic.onClickTag",
+              "status": "passed",
+              "category": null,
+              "durationMs": 1
+            },
+            {
+              "id": "stage-21",
+              "path": "comic.onClickTag",
+              "status": "passed",
+              "category": null,
+              "durationMs": 0
+            },
+            {
+              "id": "stage-22",
+              "path": "image.download",
+              "status": "passed",
+              "category": null,
+              "durationMs": 303
+            },
+            {
+              "id": "stage-23",
+              "path": "image.decode",
+              "status": "passed",
+              "category": null,
+              "durationMs": 201
+            },
+            {
+              "id": "stage-24",
+              "path": "thumbnail.download",
+              "status": "passed",
+              "category": null,
+              "durationMs": 238
+            },
+            {
+              "id": "stage-25",
+              "path": "thumbnail.decode",
+              "status": "passed",
+              "category": null,
+              "durationMs": 15
+            },
+            {
+              "id": "stage-26",
+              "path": "account.logout",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-27",
+              "path": "favorites.addOrDelFavorite",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-28",
+              "path": "favorites.addFolder",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 1
+            },
+            {
+              "id": "stage-29",
+              "path": "favorites.deleteFolder",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-30",
+              "path": "settings.domain.callback",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-31",
+              "path": "settings.refreshDomains.callback",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-32",
+              "path": "settings.copyCookies.callback",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-33",
+              "path": "settings.importCookies.callback",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-34",
+              "path": "settings.loginStatus.callback",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "runId": "2a8a8047-af49-4848-adda-e2caea21961e",
+      "startedAt": "2026-12-03T07:17:53.193Z",
+      "finishedAt": "2026-12-03T07:17:58.723Z",
+      "durationMs": 5530,
+      "profile": "venera-next",
+      "repository": "CyrilPeng/Venera-Next",
+      "version": "1.18.0",
+      "commit": "47f7416cecc2dbbc97c7618f8dd53aa92f587601",
+      "verifiedFiles": {
+        "assets/init.js": "5854a85bc3822819c2742529906ab3b56bd233323034e6d3e7dc062d8e992a35",
+        "pubspec.yaml": "50a246f003c2e099efe441564bf90060647a254068aec527a34cc084ced7ff66",
+        "lib/foundation/js_engine.dart": "74613ef66731313b1632dc3e1bddb2997bc040b6a4b26c398744c9d018c569fb",
+        "lib/features/comic_source/parser.dart": "77cb151a2cab6718c743f8acd38fd396007ae79c18132f90cc6ed769e881587d",
+        "lib/network/cloudflare.dart": "e31bd2242afc77fa7241125624bf0c590207817292ff545636b72f6bf30b78e4"
+      },
+      "rawReportSha256": "edf725f4ffc443d228a5fc1fe5e1baa847adc7c11868c69c7b561579aa7dc4d7",
+      "priorRun": {
+        "runId": "3114f54e-2b51-4f9a-bf6c-77a754f1e8b0",
+        "startedAt": "2026-12-03T06:58:40.544Z",
+        "finishedAt": "2026-12-03T06:58:51.344Z",
+        "durationMs": 10800
+      },
+      "sources": [
+        {
+          "key": "hot_manga",
+          "version": "1.0.1",
+          "sourceSha256": "9100f4e178fb3023ebe8025c6bd4bf411761c505a26a6e0b9b40cc44385f9a73",
+          "startedAt": "2026-12-03T07:17:53.195Z",
+          "durationMs": 3760,
+          "status": "passed",
+          "summary": {
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "recovered": 0,
+            "callableCapabilities": 9,
+            "checkedCapabilities": 9
+          },
+          "inputs": {
+            "comicId": "huoyingrenzhetedian",
+            "epId": "09a0024c-e0fb-11e8-a1df-00163e0ca5bd",
+            "keyword": "火影"
+          },
+          "settings": {},
+          "metrics": {
+            "searchComics": 27,
+            "chapterImages": 6,
+            "bodyImageBytes": 352604,
+            "thumbnailBytes": 69342
+          },
+          "stages": [
+            {
+              "id": "stage-1",
+              "path": "runtime.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 277
+            },
+            {
+              "id": "stage-2",
+              "path": "source.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 28
+            },
+            {
+              "id": "stage-3",
+              "path": "configuration.apply",
+              "status": "passed",
+              "category": null,
+              "durationMs": 1
+            },
+            {
+              "id": "stage-4",
+              "path": "configuration.capabilities",
+              "status": "passed",
+              "category": null,
+              "durationMs": 0
+            },
+            {
+              "id": "stage-5",
+              "path": "category",
+              "status": "passed",
+              "category": null,
+              "durationMs": 0
+            },
+            {
+              "id": "stage-6",
+              "path": "settings",
+              "status": "passed",
+              "category": null,
+              "durationMs": 0
+            },
+            {
+              "id": "stage-7",
+              "path": "search.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 467
+            },
+            {
+              "id": "stage-8",
+              "path": "explore[0].load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 239
+            },
+            {
+              "id": "stage-9",
+              "path": "explore[1].load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 183
+            },
+            {
+              "id": "stage-10",
+              "path": "explore[2].load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 309
+            },
+            {
+              "id": "stage-11",
+              "path": "explore[3].load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 289
+            },
+            {
+              "id": "stage-12",
+              "path": "categoryComics.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 310
+            },
+            {
+              "id": "stage-13",
+              "path": "comic.loadInfo",
+              "status": "passed",
+              "category": null,
+              "durationMs": 606
+            },
+            {
+              "id": "stage-14",
+              "path": "comic.loadEp",
+              "status": "passed",
+              "category": null,
+              "durationMs": 293
+            },
+            {
+              "id": "stage-15",
+              "path": "comic.onClickTag",
+              "status": "passed",
+              "category": null,
+              "durationMs": 1
+            },
+            {
+              "id": "stage-16",
+              "path": "comic.onClickTag",
+              "status": "passed",
+              "category": null,
+              "durationMs": 0
+            },
+            {
+              "id": "stage-17",
+              "path": "image.download",
+              "status": "passed",
+              "category": null,
+              "durationMs": 426
+            },
+            {
+              "id": "stage-18",
+              "path": "image.decode",
+              "status": "passed",
+              "category": null,
+              "durationMs": 92
+            },
+            {
+              "id": "stage-19",
+              "path": "thumbnail.download",
+              "status": "passed",
+              "category": null,
+              "durationMs": 101
+            },
+            {
+              "id": "stage-20",
+              "path": "thumbnail.decode",
+              "status": "passed",
+              "category": null,
+              "durationMs": 3
+            }
+          ]
+        },
+        {
+          "key": "wnacg",
+          "version": "1.4.2",
+          "sourceSha256": "86df16976e3db28bedb3aed5ef14b8e79b9116dd8e2f7389207d48ed998c8212",
+          "startedAt": "2026-12-03T07:17:53.195Z",
+          "durationMs": 5527,
+          "status": "partial",
+          "summary": {
+            "passed": 20,
+            "failed": 0,
+            "skipped": 14,
+            "recovered": 0,
+            "callableCapabilities": 23,
+            "checkedCapabilities": 9
+          },
+          "inputs": {
+            "comicId": "397513",
+            "keyword": "火影"
+          },
+          "settings": {},
+          "metrics": {
+            "searchComics": 24,
+            "chapterImages": 131,
+            "bodyImageBytes": 339994,
+            "thumbnailBytes": 15660
+          },
+          "stages": [
+            {
+              "id": "stage-1",
+              "path": "runtime.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 281
+            },
+            {
+              "id": "stage-2",
+              "path": "source.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 40
+            },
+            {
+              "id": "stage-3",
+              "path": "configuration.apply",
+              "status": "passed",
+              "category": null,
+              "durationMs": 1
+            },
+            {
+              "id": "stage-4",
+              "path": "init",
+              "status": "passed",
+              "category": null,
+              "durationMs": 1681
+            },
+            {
+              "id": "stage-5",
+              "path": "configuration.capabilities",
+              "status": "passed",
+              "category": null,
+              "durationMs": 0
+            },
+            {
+              "id": "stage-6",
+              "path": "account.loginWithCookies.validate",
+              "status": "skipped",
+              "category": "credentials_missing",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-7",
+              "path": "account.loginWithWebview.checkStatus",
+              "status": "skipped",
+              "category": "interactive_required",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-8",
+              "path": "account.loginWithWebview.onLoginSuccess",
+              "status": "skipped",
+              "category": "dependency_failed",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-9",
+              "path": "category",
+              "status": "passed",
+              "category": null,
+              "durationMs": 0
+            },
+            {
+              "id": "stage-10",
+              "path": "settings",
+              "status": "passed",
+              "category": null,
+              "durationMs": 0
+            },
+            {
+              "id": "stage-11",
+              "path": "search.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 677
+            },
+            {
+              "id": "stage-12",
+              "path": "explore[0].load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 338
+            },
+            {
+              "id": "stage-13",
+              "path": "categoryComics.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 332
+            },
+            {
+              "id": "stage-14",
+              "path": "categoryComics.ranking.load",
+              "status": "passed",
+              "category": null,
+              "durationMs": 332
+            },
+            {
+              "id": "stage-15",
+              "path": "favorites.loadFolders",
+              "status": "skipped",
+              "category": "credentials_missing",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-16",
+              "path": "favorites.loadComics",
+              "status": "skipped",
+              "category": "credentials_missing",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-17",
+              "path": "comic.loadInfo",
+              "status": "passed",
+              "category": null,
+              "durationMs": 327
+            },
+            {
+              "id": "stage-18",
+              "path": "comic.loadEp",
+              "status": "passed",
+              "category": null,
+              "durationMs": 311
+            },
+            {
+              "id": "stage-19",
+              "path": "comic.loadThumbnails",
+              "status": "passed",
+              "category": null,
+              "durationMs": 359
+            },
+            {
+              "id": "stage-20",
+              "path": "comic.onClickTag",
+              "status": "passed",
+              "category": null,
+              "durationMs": 1
+            },
+            {
+              "id": "stage-21",
+              "path": "comic.onClickTag",
+              "status": "passed",
+              "category": null,
+              "durationMs": 0
+            },
+            {
+              "id": "stage-22",
+              "path": "image.download",
+              "status": "passed",
+              "category": null,
+              "durationMs": 276
+            },
+            {
+              "id": "stage-23",
+              "path": "image.decode",
+              "status": "passed",
+              "category": null,
+              "durationMs": 180
+            },
+            {
+              "id": "stage-24",
+              "path": "thumbnail.download",
+              "status": "passed",
+              "category": null,
+              "durationMs": 240
+            },
+            {
+              "id": "stage-25",
+              "path": "thumbnail.decode",
+              "status": "passed",
+              "category": null,
+              "durationMs": 13
+            },
+            {
+              "id": "stage-26",
+              "path": "account.logout",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-27",
+              "path": "favorites.addOrDelFavorite",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-28",
+              "path": "favorites.addFolder",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-29",
+              "path": "favorites.deleteFolder",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-30",
+              "path": "settings.domain.callback",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-31",
+              "path": "settings.refreshDomains.callback",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-32",
+              "path": "settings.copyCookies.callback",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-33",
+              "path": "settings.importCookies.callback",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            },
+            {
+              "id": "stage-34",
+              "path": "settings.loginStatus.callback",
+              "status": "skipped",
+              "category": "mutation_disabled",
+              "durationMs": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

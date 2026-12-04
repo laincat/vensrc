@@ -8,6 +8,6 @@
 
 | 固定下载 | 数量 | SHA-256 |
 | --- | ---: | --- |
-| [index.json](https://github.com/laincat/vensrc/releases/latest/download/index.json) | 26 | `7cebb10c70a4d87bac2dd1c00c126d94d1c9d2def62a575f74712e49eb675fb7` |
-| [extended.json](https://github.com/laincat/vensrc/releases/latest/download/extended.json) | 62 | `45ee8aee7cad0a35392dfe7c9e98fe1057c3a7aba1598a2fd5ba05a7cada5c89` |
-| [mods.json](https://github.com/laincat/vensrc/releases/latest/download/mods.json) | 4 | `5834ebffb08eca8caa90d400f56233d8d00d3420283fa12132190acaacf4d28f` |
+| [index.json](https://raw.githubusercontent.com/laincat/vensrc/0a3f5c0d6c9f79a11d4838c2834f145a13ca6d4e/reports/batches/jm-original-1.9.4/index.json) | 26 | `7cebb10c70a4d87bac2dd1c00c126d94d1c9d2def62a575f74712e49eb675fb7` |
+| [extended.json](https://raw.githubusercontent.com/laincat/vensrc/0a3f5c0d6c9f79a11d4838c2834f145a13ca6d4e/reports/batches/jm-original-1.9.4/extended.json) | 62 | `45ee8aee7cad0a35392dfe7c9e98fe1057c3a7aba1598a2fd5ba05a7cada5c89` |
+| [mods.json](https://raw.githubusercontent.com/laincat/vensrc/0a3f5c0d6c9f79a11d4838c2834f145a13ca6d4e/reports/batches/jm-original-1.9.4/mods.json) | 4 | `5834ebffb08eca8caa90d400f56233d8d00d3420283fa12132190acaacf4d28f` |
