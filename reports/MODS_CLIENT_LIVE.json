@@ -1,0 +1,446 @@
+[
+  {
+    "runId": "3114f54e-2b51-4f9a-bf6c-77a754f1e8b0",
+    "startedAt": "2026-12-03T06:58:40.544Z",
+    "finishedAt": "2026-12-03T06:58:51.344Z",
+    "durationMs": 10800,
+    "policy": {
+      "stageTimeoutMs": 20000,
+      "sourceTimeoutMs": 90000,
+      "requestTimeoutMs": 10000,
+      "concurrency": 4,
+      "retries": 0,
+      "minRequestIntervalMs": 300,
+      "maxRequests": 60,
+      "maxResponseBytes": 20971520,
+      "maxTraceEvents": 1600,
+      "pages": 1,
+      "imageSamples": 1
+    },
+    "rawReportSha256": "1e6f7c38237779f9c8b819ae0378180424639c7c222ffaa3263851637a846e06",
+    "sources": [
+      {
+        "key": "hot_manga",
+        "sourceSha256": "9100f4e178fb3023ebe8025c6bd4bf411761c505a26a6e0b9b40cc44385f9a73",
+        "status": "passed",
+        "summary": {
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "recovered": 0,
+          "callableCapabilities": 9,
+          "checkedCapabilities": 9
+        },
+        "stages": [
+          {
+            "path": "runtime.load",
+            "status": "passed",
+            "durationMs": 617,
+            "output": {
+              "type": "string",
+              "value": "{\"name\":\"venera-next\",\"repository\":\"CyrilPeng/Venera-Next\",\"commit\":\"47f7416cecc2dbbc97c7618f8dd53aa92f587601\",\"version\":\"1.18.0\",\"bootstrapSha256\":\"5854a85bc3822819c2742529906ab3b56bd233323034e6d3e7dc062d8e992a35\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+            }
+          },
+          {
+            "path": "search.load",
+            "status": "passed",
+            "durationMs": 1676,
+            "output": {
+              "type": "object",
+              "keys": [
+                "comics",
+                "maxPage"
+              ],
+              "counts": {
+                "comics": 27
+              }
+            }
+          },
+          {
+            "path": "comic.loadInfo",
+            "status": "passed",
+            "durationMs": 460,
+            "output": {
+              "type": "object",
+              "keys": [
+                "title",
+                "cover",
+                "description",
+                "tags",
+                "chapters",
+                "subId"
+              ],
+              "counts": {}
+            }
+          },
+          {
+            "path": "comic.loadEp",
+            "status": "passed",
+            "durationMs": 290,
+            "output": {
+              "type": "object",
+              "keys": [
+                "images"
+              ],
+              "counts": {
+                "images": 6
+              }
+            }
+          },
+          {
+            "path": "image.download",
+            "status": "passed",
+            "durationMs": 2221,
+            "output": {
+              "type": "bytes",
+              "length": 352604
+            }
+          },
+          {
+            "path": "image.decode",
+            "status": "passed",
+            "durationMs": 137,
+            "output": {
+              "type": "object",
+              "keys": [
+                "width",
+                "height",
+                "bytes"
+              ],
+              "counts": {}
+            }
+          }
+        ]
+      },
+      {
+        "key": "wnacg",
+        "sourceSha256": "86df16976e3db28bedb3aed5ef14b8e79b9116dd8e2f7389207d48ed998c8212",
+        "status": "partial",
+        "summary": {
+          "passed": 20,
+          "failed": 0,
+          "skipped": 14,
+          "recovered": 0,
+          "callableCapabilities": 23,
+          "checkedCapabilities": 9
+        },
+        "stages": [
+          {
+            "path": "runtime.load",
+            "status": "passed",
+            "durationMs": 683,
+            "output": {
+              "type": "string",
+              "value": "{\"name\":\"venera-next\",\"repository\":\"CyrilPeng/Venera-Next\",\"commit\":\"47f7416cecc2dbbc97c7618f8dd53aa92f587601\",\"version\":\"1.18.0\",\"bootstrapSha256\":\"5854a85bc3822819c2742529906ab3b56bd233323034e6d3e7dc062d8e992a35\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+            }
+          },
+          {
+            "path": "search.load",
+            "status": "passed",
+            "durationMs": 1688,
+            "output": {
+              "type": "object",
+              "keys": [
+                "comics",
+                "maxPage"
+              ],
+              "counts": {
+                "comics": 24
+              }
+            }
+          },
+          {
+            "path": "comic.loadInfo",
+            "status": "passed",
+            "durationMs": 342,
+            "output": {
+              "type": "object",
+              "keys": [
+                "title",
+                "subtitle",
+                "cover",
+                "description",
+                "tags",
+                "chapters",
+                "isFavorite",
+                "subId",
+                "thumbnails",
+                "recommend",
+                "commentCount",
+                "likesCount",
+                "isLiked",
+                "uploader",
+                "updateTime",
+                "uploadTime",
+                "url",
+                "stars",
+                "maxPage",
+                "comments"
+              ],
+              "counts": {}
+            }
+          },
+          {
+            "path": "comic.loadEp",
+            "status": "passed",
+            "durationMs": 320,
+            "output": {
+              "type": "object",
+              "keys": [
+                "images"
+              ],
+              "counts": {
+                "images": 131
+              }
+            }
+          },
+          {
+            "path": "image.download",
+            "status": "passed",
+            "durationMs": 1186,
+            "output": {
+              "type": "bytes",
+              "length": 339994
+            }
+          },
+          {
+            "path": "image.decode",
+            "status": "passed",
+            "durationMs": 273,
+            "output": {
+              "type": "object",
+              "keys": [
+                "width",
+                "height",
+                "bytes"
+              ],
+              "counts": {}
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "runId": "dd258896-8d0a-4b8f-a433-509e7a36c55e",
+    "startedAt": "2026-12-03T06:58:40.552Z",
+    "finishedAt": "2026-12-03T06:58:51.351Z",
+    "durationMs": 10799,
+    "policy": {
+      "stageTimeoutMs": 20000,
+      "sourceTimeoutMs": 90000,
+      "requestTimeoutMs": 10000,
+      "concurrency": 4,
+      "retries": 0,
+      "minRequestIntervalMs": 300,
+      "maxRequests": 60,
+      "maxResponseBytes": 20971520,
+      "maxTraceEvents": 1600,
+      "pages": 1,
+      "imageSamples": 1
+    },
+    "rawReportSha256": "729640244043c82d302749d8fe4094732eed1f0bf1788e19cade3acf646f62ac",
+    "sources": [
+      {
+        "key": "hot_manga",
+        "sourceSha256": "9100f4e178fb3023ebe8025c6bd4bf411761c505a26a6e0b9b40cc44385f9a73",
+        "status": "passed",
+        "summary": {
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "recovered": 0,
+          "callableCapabilities": 9,
+          "checkedCapabilities": 9
+        },
+        "stages": [
+          {
+            "path": "runtime.load",
+            "status": "passed",
+            "durationMs": 600,
+            "output": {
+              "type": "string",
+              "value": "{\"name\":\"venerax\",\"repository\":\"Kyosee/VeneraX\",\"commit\":\"a4e20b9f14061fd333e89ca31c6458571e7a7e00\",\"version\":\"2.3.6\",\"bootstrapSha256\":\"bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+            }
+          },
+          {
+            "path": "search.load",
+            "status": "passed",
+            "durationMs": 1677,
+            "output": {
+              "type": "object",
+              "keys": [
+                "comics",
+                "maxPage"
+              ],
+              "counts": {
+                "comics": 27
+              }
+            }
+          },
+          {
+            "path": "comic.loadInfo",
+            "status": "passed",
+            "durationMs": 434,
+            "output": {
+              "type": "object",
+              "keys": [
+                "title",
+                "cover",
+                "description",
+                "tags",
+                "chapters",
+                "subId"
+              ],
+              "counts": {}
+            }
+          },
+          {
+            "path": "comic.loadEp",
+            "status": "passed",
+            "durationMs": 293,
+            "output": {
+              "type": "object",
+              "keys": [
+                "images"
+              ],
+              "counts": {
+                "images": 6
+              }
+            }
+          },
+          {
+            "path": "image.download",
+            "status": "passed",
+            "durationMs": 2209,
+            "output": {
+              "type": "bytes",
+              "length": 352604
+            }
+          },
+          {
+            "path": "image.decode",
+            "status": "passed",
+            "durationMs": 136,
+            "output": {
+              "type": "object",
+              "keys": [
+                "width",
+                "height",
+                "bytes"
+              ],
+              "counts": {}
+            }
+          }
+        ]
+      },
+      {
+        "key": "wnacg",
+        "sourceSha256": "86df16976e3db28bedb3aed5ef14b8e79b9116dd8e2f7389207d48ed998c8212",
+        "status": "partial",
+        "summary": {
+          "passed": 20,
+          "failed": 0,
+          "skipped": 14,
+          "recovered": 0,
+          "callableCapabilities": 23,
+          "checkedCapabilities": 9
+        },
+        "stages": [
+          {
+            "path": "runtime.load",
+            "status": "passed",
+            "durationMs": 618,
+            "output": {
+              "type": "string",
+              "value": "{\"name\":\"venerax\",\"repository\":\"Kyosee/VeneraX\",\"commit\":\"a4e20b9f14061fd333e89ca31c6458571e7a7e00\",\"version\":\"2.3.6\",\"bootstrapSha256\":\"bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+            }
+          },
+          {
+            "path": "search.load",
+            "status": "passed",
+            "durationMs": 1729,
+            "output": {
+              "type": "object",
+              "keys": [
+                "comics",
+                "maxPage"
+              ],
+              "counts": {
+                "comics": 24
+              }
+            }
+          },
+          {
+            "path": "comic.loadInfo",
+            "status": "passed",
+            "durationMs": 352,
+            "output": {
+              "type": "object",
+              "keys": [
+                "title",
+                "subtitle",
+                "cover",
+                "description",
+                "tags",
+                "chapters",
+                "isFavorite",
+                "subId",
+                "thumbnails",
+                "recommend",
+                "commentCount",
+                "likesCount",
+                "isLiked",
+                "uploader",
+                "updateTime",
+                "uploadTime",
+                "url",
+                "stars",
+                "maxPage",
+                "comments"
+              ],
+              "counts": {}
+            }
+          },
+          {
+            "path": "comic.loadEp",
+            "status": "passed",
+            "durationMs": 352,
+            "output": {
+              "type": "object",
+              "keys": [
+                "images"
+              ],
+              "counts": {
+                "images": 131
+              }
+            }
+          },
+          {
+            "path": "image.download",
+            "status": "passed",
+            "durationMs": 1205,
+            "output": {
+              "type": "bytes",
+              "length": 339994
+            }
+          },
+          {
+            "path": "image.decode",
+            "status": "passed",
+            "durationMs": 281,
+            "output": {
+              "type": "object",
+              "keys": [
+                "width",
+                "height",
+                "bytes"
+              ],
+              "counts": {}
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

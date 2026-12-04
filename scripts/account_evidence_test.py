@@ -116,6 +116,35 @@ class AccountEvidenceTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             release.validate(self.root)
 
+    def test_jm_account_proof_keeps_author_notes_and_protected_public_assets(self):
+        repository = Path(__file__).resolve().parents[1]
+        item = next(item for item in audit.load(repository / 'monitor/catalog.json')['sources']
+                    if audit.author_jm(item) and item['version'] == '1.9.2')
+        self.item.update(item)
+        self.item.pop('rollbackFor', None)
+        self.site.update(key='jm', buildId=item['id'])
+        self.write_plan()
+        self.write_catalog()
+        for records in (self.patrol['records'], self.patrol['clientRecords']):
+            records[1] = self.clone(records[1], item)
+        self.anonymous = self.patrol['records'][1]
+        site = self.account['sites'][0]
+        site['key'] = 'jm'
+        site['records'] = [self.clone(record, item) for record in site['records']]
+        notes = audit.jm_records(repository, [item])
+        audit.save(self.root / 'data/jm-author-notes.json', notes)
+        audit.save(self.root / 'data/account-results.json', self.account)
+
+        self.assertIsNotNone(self.proof())
+        audit.publish(self.patrol, self.root, self.account)
+        lock, = [row for row in self.locks() if row['key'] == 'jm']
+        self.assertEqual(lock['readingProof']['channel'], 'extended')
+        self.assertEqual(lock['description'], audit.source_annotation(item, {}, notes))
+        destination = self.root / 'stage'
+        self.assertEqual(release.stage(self.root, destination, frozen.REPO), frozen.TAG)
+        for name in frozen.ASSETS:
+            self.assertEqual((destination / name).read_bytes(), (self.root / frozen.BATCH / name).read_bytes())
+
     def test_proof_requires_exact_receipt_types_and_every_chain_step(self):
         record = self.account['sites'][0]['records'][0]
         receipt = record['readingReceipt']

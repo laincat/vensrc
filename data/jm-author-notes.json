@@ -1,0 +1,44 @@
+{
+  "e50a45d1c3b33198ab3a154335c31f4e689652106135dcc367334a3325b8be3d": {
+    "sourceUrl": "https://raw.githubusercontent.com/BB-CHICKEN/venera-jm/a266ff026e08e6c5f17516664ffc0b90c91164a1/recode-jm.js",
+    "sourceSha256": "e50a45d1c3b33198ab3a154335c31f4e689652106135dcc367334a3325b8be3d",
+    "index.json": {
+      "url": "https://raw.githubusercontent.com/BB-CHICKEN/venera-jm/a266ff026e08e6c5f17516664ffc0b90c91164a1/index.json",
+      "sha256": "1b881656abe3ecd6c1ae90abf8d470a3de774c88dde9c3ba898b62e5dfb1da90",
+      "text": "[\n    {\n        \"name\": \"禁漫天堂\",\n        \"fileName\": \"recode-jm.js\",\n        \"key\": \"jm\",\n        \"version\": \"1.9.2\",\n        \"minAppVersion\": \"1.16.0\",\n        \"url\": \"https://github.com/BB-CHICKEN/venera-jm/releases/latest/download/recode-jm.js\",\n        \"description\": \"v1.9.2 更新内容：\\n- 关闭 #4：插件显示名改为「禁漫天堂」，作为原插件的维护替代品，去除「重构」字样\\n- 修复旧版收藏数据 id 未去混淆导致的 aid 错误（400 漫畫ID錯誤），收藏/移动前统一校验并规范化 comicId\\n- parseComic 读取列表时对 id 做归一化，避免脏 id 进入详情与收藏\"\n    }\n]"
+    },
+    "version.json": {
+      "url": "https://raw.githubusercontent.com/BB-CHICKEN/venera-jm/a266ff026e08e6c5f17516664ffc0b90c91164a1/version.json",
+      "sha256": "04d9a624c2f590616d76884d3253ed4242d3a8eff1a9fd249d6c7386eab4ce5a",
+      "text": "{\n    \"version\": \"1.9.2\",\n    \"notes\": \"v1.9.2 更新内容：\\n- 关闭 #4：插件显示名改为「禁漫天堂」，作为原插件的维护替代品，去除「重构」字样\\n- 修复旧版收藏数据 id 未去混淆导致的 aid 错误（400 漫畫ID錯誤），收藏/移动前统一校验并规范化 comicId\\n- parseComic 读取列表时对 id 做归一化，避免脏 id 进入详情与收藏\"\n}"
+    }
+  },
+  "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74": {
+    "sourceUrl": "https://raw.githubusercontent.com/BB-CHICKEN/venera-jm/c8136f54b3225a203796c502f6165c628615a8c7/recode-jm.js",
+    "sourceSha256": "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74",
+    "index.json": {
+      "url": "https://raw.githubusercontent.com/BB-CHICKEN/venera-jm/c8136f54b3225a203796c502f6165c628615a8c7/index.json",
+      "sha256": "195aaf4b21f32a62e228c44954718abbb6da14776d9230062ff9844179332627",
+      "text": "[\n    {\n        \"name\": \"禁漫天堂\",\n        \"fileName\": \"recode-jm.js\",\n        \"key\": \"jm\",\n        \"version\": \"1.9.3\",\n        \"minAppVersion\": \"1.16.0\",\n        \"url\": \"https://github.com/BB-CHICKEN/venera-jm/releases/latest/download/recode-jm.js\",\n        \"description\": \"v1.9.3 更新内容：\\n- 性能优化：后台初始化延迟至 10s，新增用户活跃标记，打开详情页时自动跳过后台网络任务，解决 /album 被后台 /setting 请求阻塞 8 秒的问题\\n- 性能优化：refreshImgUrl 启动时不再并发 10 个 /setting 构建全量分流映射，改为直接请求单线路并缓存 6 小时\\n- 性能优化：favorites.loadFolders 增加 5 分钟 TTL 缓存，详情页收藏夹状态不再每次同步阻塞\\n- 稳定性：统一 401 处理锁，并发请求不再各自触发重登，同一时间只允许一个重登流程\\n- 稳定性：_buildShuntMapping 从 10 并发改为串行，单请求 3s 超时，总体 30s 上限\\n- 稳定性：convertData 增加格式校验，解密乱码/HTML 直接抛错，避免脏数据进入 JSON.parse 导致 SyntaxError\\n- 稳定性：get() res.body 解析加 try-catch 保护，loadInfo 增加防御性解析\\n- 稳定性：dailyCheckIn 不再 throw，改为 UI.showMessage + return，消除 Unhandled promise rejection\\n- 体验：错误堆栈精简，无效漫画码等业务错误不再暴露 at loadInfo 调用栈路径\\n- 体验：简体中文化 UI 文案（話→话、總排行→总排行 等）\"\n    }\n]"
+    },
+    "version.json": {
+      "url": "https://raw.githubusercontent.com/BB-CHICKEN/venera-jm/c8136f54b3225a203796c502f6165c628615a8c7/version.json",
+      "sha256": "7dc0173c66c2df5fd850cbe10bb82954a54e891e0a46047c8c696aedc3399f8c",
+      "text": "{\n    \"version\": \"1.9.3\",\n    \"notes\": \"v1.9.3 更新内容：\\n- 性能优化：后台初始化延迟至 10s，新增用户活跃标记，打开详情页时自动跳过后台网络任务，解决 /album 被后台 /setting 请求阻塞 8 秒的问题\\n- 性能优化：refreshImgUrl 启动时不再并发 10 个 /setting 构建全量分流映射，改为直接请求单线路并缓存 6 小时\\n- 性能优化：favorites.loadFolders 增加 5 分钟 TTL 缓存，详情页收藏夹状态不再每次同步阻塞\\n- 稳定性：统一 401 处理锁，并发请求不再各自触发重登，同一时间只允许一个重登流程\\n- 稳定性：_buildShuntMapping 从 10 并发改为串行，单请求 3s 超时，总体 30s 上限\\n- 稳定性：convertData 增加格式校验，解密乱码/HTML 直接抛错，避免脏数据进入 JSON.parse 导致 SyntaxError\\n- 稳定性：get() res.body 解析加 try-catch 保护，loadInfo 增加防御性解析\\n- 稳定性：dailyCheckIn 不再 throw，改为 UI.showMessage + return，消除 Unhandled promise rejection\\n- 体验：错误堆栈精简，无效漫画码等业务错误不再暴露 at loadInfo 调用栈路径\\n- 体验：简体中文化 UI 文案（話→话、總排行→总排行 等）\"\n}"
+    }
+  },
+  "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584": {
+    "sourceUrl": "https://raw.githubusercontent.com/BB-CHICKEN/venera-jm/5996229a5b7387c66082b19ba5dc5d4e0f3e1aef/recode-jm.js",
+    "sourceSha256": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584",
+    "index.json": {
+      "url": "https://raw.githubusercontent.com/BB-CHICKEN/venera-jm/5996229a5b7387c66082b19ba5dc5d4e0f3e1aef/index.json",
+      "sha256": "2ab0ac59324da24e089ae7940b48294c989fbe9366a397b53e54234672cb5746",
+      "text": "[\n    {\n        \"name\": \"禁漫天堂\",\n        \"fileName\": \"recode-jm.js\",\n        \"key\": \"jm\",\n        \"version\": \"1.9.4\",\n        \"minAppVersion\": \"1.16.0\",\n        \"url\": \"https://github.com/BB-CHICKEN/venera-jm/releases/latest/download/recode-jm.js\",\n        \"description\": \"v1.9.4 更新内容：\\n- 修复：签到接口 daily_chk 成功返回数组时被误判为失败，现兼容数组响应并正确提示「签到成功」\\n- 修复：收藏夹加载捕获到 Login expired 时不再吞错，重新抛出让框架自动重登重试\\n- 稳定性：登录过期错误由「登录已过期」统一改为「Login expired」，与框架约定的异常标识一致\\n- 稳定性：post 增加 _allowNonString 参数，允许非字符串响应直接返回，避免有效数据被误判为无效数据\"\n    }\n]"
+    },
+    "version.json": {
+      "url": "https://raw.githubusercontent.com/BB-CHICKEN/venera-jm/5996229a5b7387c66082b19ba5dc5d4e0f3e1aef/version.json",
+      "sha256": "6d1a653132f4eaf2e585bc749e0a9e6c1bf7bd2c582277938fe8d2aa6517223f",
+      "text": "{\n    \"version\": \"1.9.4\",\n    \"notes\": \"v1.9.4 更新内容：\\n- 修复：签到接口 daily_chk 成功返回数组时被误判为失败，现兼容数组响应并正确提示「签到成功」\\n- 修复：收藏夹加载捕获到 Login expired 时不再吞错，重新抛出让框架自动重登重试\\n- 稳定性：登录过期错误由「登录已过期」统一改为「Login expired」，与框架约定的异常标识一致\\n- 稳定性：post 增加 _allowNonString 参数，允许非字符串响应直接返回，避免有效数据被误判为无效数据\"\n}"
+    }
+  }
+}

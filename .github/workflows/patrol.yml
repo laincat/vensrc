@@ -43,6 +43,8 @@ jobs:
       contents: write
     outputs:
       sha: ${{ steps.write.outputs.sha }}
+      validation: ${{ steps.validate.outcome }}
+      validated_sha: ${{ steps.validate.outputs.sha }}
     steps:
       - name: 读取受信任的脚本和上一轮发布阶段排好的队列
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,9 +53,11 @@ jobs:
           ref: ${{ github.ref == 'refs/heads/main' && 'refs/heads/main' || github.sha }}
           persist-credentials: false
       - name: 校验审阅清单和索引标准
+        id: validate
         run: |
           python3 scripts/cloud_audit.py self-test
           python3 -m unittest discover -s scripts -p '*_test.py'
+          git rev-parse HEAD | awk '{print "sha=" $0}' >> "$GITHUB_OUTPUT"
       - name: 重新核对固定提交地址、SHA-256、收录条件和两端记录后写入清单
         run: python3 scripts/cloud_audit.py promote
       - name: 提交清单改动
@@ -94,10 +98,13 @@ jobs:
         with:
           ref: ${{ needs.promote.outputs.sha || github.sha }}
           persist-credentials: false
-      - name: 校验审阅清单和索引标准
-        run: |
-          python3 scripts/cloud_audit.py self-test
-          python3 -m unittest discover -s scripts -p '*_test.py'
+      - name: 校验实际巡检清单
+        run: python3 scripts/cloud_audit.py self-test
+      - name: 补跑未获验证的 Python 测试
+        if: >-
+          needs.promote.outputs.validation != 'success' ||
+          (needs.promote.outputs.sha == '' && needs.promote.outputs.validated_sha != github.sha)
+        run: python3 -m unittest discover -s scripts -p '*_test.py'
       - name: 每次巡检前获取最新 venera-patrol-cli 并安装锁定依赖
         run: python3 scripts/cloud_audit.py setup-cli --work "$RUNNER_TEMP/venera"
       - name: 检查上游及三个自用仓库的变动（不执行新代码）

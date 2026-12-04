@@ -1,0 +1,1291 @@
+{
+  "schemaVersion": 1,
+  "clientProfile": "venerax",
+  "profile": {
+    "repository": "Kyosee/VeneraX",
+    "commit": "a4e20b9f14061fd333e89ca31c6458571e7a7e00",
+    "version": "2.3.6",
+    "files": {
+      "assets/init.js": "bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a",
+      "pubspec.yaml": "4e72d6c7ac25d10554d5e73c765b66eb6aae54c032002efd99b2f08b302d8384",
+      "lib/foundation/js_engine.dart": "62b03d9ec7c8d10316e50c8c681df546caed1ec14aeda90119a56d386193b08d",
+      "lib/foundation/comic_source/parser.dart": "7a1c37a365f747ba324f8fcb4c550813abfb2e0ef44cc53a7dc380e75003427a",
+      "lib/network/cloudflare.dart": "7823ac8a2d7d063ffc0edf7fbfc7ee38ec3b5eea821b3f7a90a9e1d983c9aa40"
+    },
+    "scope": "全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟"
+  },
+  "historicalBridgeSha256": "ec822f73af3def047ae82031ce89deb80930619cf966bfc0b280b2e8c011e5e5",
+  "node": "v26.12.1",
+  "runs": [
+    {
+      "runId": "5ecb99bb-1a0d-4575-8f40-7a63e57990d2",
+      "startedAt": "2026-12-03T07:31:30.847Z",
+      "finishedAt": "2026-12-03T07:31:46.544Z",
+      "policy": {
+        "stageTimeoutMs": 20000,
+        "sourceTimeoutMs": 90000,
+        "requestTimeoutMs": 10000,
+        "concurrency": 1,
+        "retries": 0,
+        "minRequestIntervalMs": 300,
+        "maxRequests": 60,
+        "maxResponseBytes": 20971520,
+        "maxTraceEvents": 1600,
+        "pages": 1,
+        "imageSamples": 1
+      },
+      "cli": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
+      "adapter": {
+        "scripts/client_bridge.mjs": "839015653dfd5c9073443782758a4e3b72b8426dfbf931efa9d654025d49e3e1",
+        "scripts/prepare_client.py": "3db728792aee5f4cc617f09750fa7b42cb1eb39e0aa9fb625674bd940b3b5a5b",
+        "scripts/patrol-worker.c": "aaf6c7b2e44e51f7da69252d354b9cb8ec67b9b0a3af7346797c7879378db887",
+        "monitor/clients.json": "2919f1853afa8f4e44922224c07587e8a38d2c50c2f6f4eb092400971e0b08d4"
+      },
+      "patches": [
+        {
+          "file": "patches/venera-patrol-cli-maxpage-null.patch",
+          "sha256": "d475afb7e2da5dd05efed3172d410a6c487daf266561bf8db8c7ad7615e0526c",
+          "target": "src/validate.js",
+          "status": "applied"
+        }
+      ],
+      "readingFixtureSha256": {
+        "engine.js": "14148489addabbec0419c82471e62a9ed83834ad26745803208bd44ec6f0782f",
+        "observer.js": "674a6da47810f3693a2efbf25e1b3b1722359519a562d558a237f068412911a0"
+      },
+      "rawReportSha256": "0708afe59570b8a30eae2721ffe13d537cd5344405697ec55ef0c2f2e3ca71fa",
+      "sources": [
+        {
+          "key": "hot_manga",
+          "url": "https://raw.githubusercontent.com/laincat/vensrc/1530824f47d0ba6a2a091eb7240aa7989c4a00e0/sources/hot_manga.js",
+          "version": "1.0.1",
+          "sha256": "9100f4e178fb3023ebe8025c6bd4bf411761c505a26a6e0b9b40cc44385f9a73",
+          "inputs": {
+            "comicId": "huoyingrenzhetedian",
+            "epId": "09a0024c-e0fb-11e8-a1df-00163e0ca5bd",
+            "keyword": "火影"
+          },
+          "settings": {},
+          "calls": [
+            {
+              "stage": "comic.loadInfo",
+              "args": [
+                "huoyingrenzhetedian"
+              ]
+            },
+            {
+              "stage": "comic.loadEp",
+              "args": [
+                "huoyingrenzhetedian",
+                "09a0024c-e0fb-11e8-a1df-00163e0ca5bd"
+              ]
+            }
+          ],
+          "selected": [
+            {
+              "comicId": "huoyingrenzhetedian",
+              "epId": "09a0024c-e0fb-11e8-a1df-00163e0ca5bd"
+            }
+          ],
+          "stages": [
+            {
+              "path": "runtime.load",
+              "status": "passed",
+              "output": {
+                "type": "string",
+                "value": "{\"name\":\"venerax\",\"repository\":\"Kyosee/VeneraX\",\"commit\":\"a4e20b9f14061fd333e89ca31c6458571e7a7e00\",\"version\":\"2.3.6\",\"bootstrapSha256\":\"bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+              }
+            },
+            {
+              "path": "source.load",
+              "status": "passed",
+              "output": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            {
+              "path": "search.load",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "comics",
+                  "maxPage"
+                ],
+                "counts": {
+                  "comics": 27
+                }
+              }
+            },
+            {
+              "path": "comic.loadInfo",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "title",
+                  "cover",
+                  "description",
+                  "tags",
+                  "chapters",
+                  "subId"
+                ],
+                "counts": {}
+              }
+            },
+            {
+              "path": "comic.loadEp",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "images"
+                ],
+                "counts": {
+                  "images": 6
+                }
+              }
+            },
+            {
+              "path": "image.download",
+              "status": "passed",
+              "output": {
+                "type": "bytes",
+                "length": 352604
+              }
+            },
+            {
+              "path": "image.decode",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "width",
+                  "height",
+                  "bytes"
+                ],
+                "counts": {}
+              }
+            }
+          ],
+          "httpResponses": [
+            {
+              "stage": "search.load",
+              "requestId": "req-1",
+              "status": 200,
+              "responseBytes": 10029
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-2",
+              "status": 200,
+              "responseBytes": 1176
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-3",
+              "status": 200,
+              "responseBytes": 2791
+            },
+            {
+              "stage": "comic.loadEp",
+              "requestId": "req-4",
+              "status": 200,
+              "responseBytes": 1229
+            },
+            {
+              "stage": "image.download",
+              "requestId": "req-5",
+              "status": 200,
+              "responseBytes": 352604
+            }
+          ]
+        },
+        {
+          "key": "wnacg",
+          "url": "https://raw.githubusercontent.com/laincat/vensrc/8c827da3230406c2f6b70aacb0e93a628efbf699/sources/wnacg.js",
+          "version": "1.4.2",
+          "sha256": "86df16976e3db28bedb3aed5ef14b8e79b9116dd8e2f7389207d48ed998c8212",
+          "inputs": {
+            "comicId": "397513",
+            "keyword": "火影"
+          },
+          "settings": {},
+          "calls": [
+            {
+              "stage": "comic.loadInfo",
+              "args": [
+                "397513"
+              ]
+            }
+          ],
+          "selected": [],
+          "stages": [
+            {
+              "path": "runtime.load",
+              "status": "passed",
+              "output": {
+                "type": "string",
+                "value": "{\"name\":\"venerax\",\"repository\":\"Kyosee/VeneraX\",\"commit\":\"a4e20b9f14061fd333e89ca31c6458571e7a7e00\",\"version\":\"2.3.6\",\"bootstrapSha256\":\"bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+              }
+            },
+            {
+              "path": "source.load",
+              "status": "passed",
+              "output": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            {
+              "path": "init",
+              "status": "passed",
+              "output": {
+                "type": "undefined"
+              }
+            },
+            {
+              "path": "search.load",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "comics",
+                  "maxPage"
+                ],
+                "counts": {
+                  "comics": 24
+                }
+              }
+            },
+            {
+              "path": "comic.loadInfo",
+              "status": "failed",
+              "category": "network_error",
+              "reason": "Network request failed: Stopped at comic.loadInfo, HTTP 200 (anti_bot)"
+            },
+            {
+              "path": "comic.loadEp",
+              "status": "skipped",
+              "category": "access_stop",
+              "reason": "Stopped at comic.loadInfo, HTTP 200 (anti_bot)"
+            },
+            {
+              "path": "image.download",
+              "status": "skipped",
+              "category": "access_stop",
+              "reason": "Stopped at comic.loadInfo, HTTP 200 (anti_bot)"
+            }
+          ],
+          "httpResponses": [
+            {
+              "stage": "init",
+              "requestId": "req-1",
+              "status": 200,
+              "responseBytes": 61430
+            },
+            {
+              "stage": "init",
+              "requestId": "req-2",
+              "status": 200,
+              "responseBytes": 61430
+            },
+            {
+              "stage": "search.load",
+              "requestId": "req-3",
+              "status": 200,
+              "responseBytes": 48655
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-4",
+              "status": 200,
+              "category": "anti_bot",
+              "responseBytes": 33801
+            }
+          ]
+        },
+        {
+          "key": "jm",
+          "url": "https://raw.githubusercontent.com/BB-CHICKEN/venera-jm/5996229a5b7387c66082b19ba5dc5d4e0f3e1aef/recode-jm.js",
+          "version": "1.9.4",
+          "sha256": "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584",
+          "inputs": {
+            "comicId": "1485211",
+            "epId": "ep_1485211",
+            "keyword": "火影"
+          },
+          "settings": {
+            "dailyCheckInTask": false
+          },
+          "calls": [
+            {
+              "stage": "comic.loadInfo",
+              "args": [
+                "1485211"
+              ]
+            },
+            {
+              "stage": "comic.loadEp",
+              "args": [
+                "1485211",
+                "ep_1485211"
+              ]
+            }
+          ],
+          "selected": [],
+          "stages": [
+            {
+              "path": "runtime.load",
+              "status": "passed",
+              "output": {
+                "type": "string",
+                "value": "{\"name\":\"venerax\",\"repository\":\"Kyosee/VeneraX\",\"commit\":\"a4e20b9f14061fd333e89ca31c6458571e7a7e00\",\"version\":\"2.3.6\",\"bootstrapSha256\":\"bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+              }
+            },
+            {
+              "path": "source.load",
+              "status": "passed",
+              "output": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            {
+              "path": "init",
+              "status": "passed",
+              "output": {
+                "type": "undefined"
+              }
+            },
+            {
+              "path": "search.load",
+              "status": "failed",
+              "category": "http_error",
+              "reason": "服务器临时不可用 (500)，请稍后重试"
+            },
+            {
+              "path": "comic.loadInfo",
+              "status": "failed",
+              "category": "http_error",
+              "reason": "服务器临时不可用 (500)，请稍后重试"
+            },
+            {
+              "path": "comic.loadEp",
+              "status": "failed",
+              "category": "http_error",
+              "reason": "服务器临时不可用 (500)，请稍后重试"
+            },
+            {
+              "path": "image.download",
+              "status": "skipped",
+              "category": "dependency_failed",
+              "reason": "comic.loadEp produced no images"
+            },
+            {
+              "path": "comic.onImageLoad",
+              "status": "skipped",
+              "category": "missing_input",
+              "reason": "No automatic adapter; provide cases[path].args and expect"
+            }
+          ],
+          "httpResponses": [
+            {
+              "stage": "search.load",
+              "requestId": "req-1",
+              "status": 500,
+              "category": "http_error",
+              "responseBytes": 0
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-2",
+              "status": 500,
+              "category": "http_error",
+              "responseBytes": 0
+            },
+            {
+              "stage": "comic.loadEp",
+              "requestId": "req-3",
+              "status": 500,
+              "category": "http_error",
+              "responseBytes": 0
+            }
+          ]
+        },
+        {
+          "key": "jmx",
+          "url": "https://raw.githubusercontent.com/Junkrat9527/venera-sources/9a82f61848daa18d2bcf4ffbc907e4a19e1a8e29/jmcomic.js",
+          "version": "2.1.0",
+          "sha256": "670aadfa410103c0e3606019fffcf9c79a5c25845938a6f0272667dc91afa357",
+          "inputs": {
+            "comicId": "1485211",
+            "epId": "ep_1485211",
+            "keyword": "火影"
+          },
+          "settings": {
+            "dailyCheckInTask": false
+          },
+          "calls": [
+            {
+              "stage": "comic.loadInfo",
+              "args": [
+                "1485211"
+              ]
+            },
+            {
+              "stage": "comic.loadEp",
+              "args": [
+                "1485211",
+                "ep_1485211"
+              ]
+            }
+          ],
+          "selected": [
+            {
+              "comicId": "1485211",
+              "epId": "ep_1485211"
+            }
+          ],
+          "stages": [
+            {
+              "path": "runtime.load",
+              "status": "passed",
+              "output": {
+                "type": "string",
+                "value": "{\"name\":\"venerax\",\"repository\":\"Kyosee/VeneraX\",\"commit\":\"a4e20b9f14061fd333e89ca31c6458571e7a7e00\",\"version\":\"2.3.6\",\"bootstrapSha256\":\"bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+              }
+            },
+            {
+              "path": "source.load",
+              "status": "passed",
+              "output": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            {
+              "path": "init",
+              "status": "passed",
+              "output": {
+                "type": "undefined"
+              }
+            },
+            {
+              "path": "search.load",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "comics",
+                  "maxPage"
+                ],
+                "counts": {
+                  "comics": 80
+                }
+              }
+            },
+            {
+              "path": "comic.loadInfo",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "title",
+                  "subtitle",
+                  "cover",
+                  "description",
+                  "tags",
+                  "chapters",
+                  "isFavorite",
+                  "subId",
+                  "thumbnails",
+                  "recommend",
+                  "commentCount",
+                  "likesCount",
+                  "isLiked",
+                  "uploader",
+                  "updateTime",
+                  "uploadTime",
+                  "url",
+                  "stars",
+                  "maxPage",
+                  "comments"
+                ],
+                "counts": {
+                  "recommend": 12
+                }
+              }
+            },
+            {
+              "path": "comic.loadEp",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "images"
+                ],
+                "counts": {
+                  "images": 214
+                }
+              }
+            },
+            {
+              "path": "comic.onImageLoad",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "headers",
+                  "modifyImage",
+                  "onLoadFailed"
+                ],
+                "counts": {}
+              }
+            },
+            {
+              "path": "image.download",
+              "status": "passed",
+              "output": {
+                "type": "bytes",
+                "length": 100880
+              }
+            },
+            {
+              "path": "comic.onImageLoad.modifyImage",
+              "status": "skipped",
+              "category": "access_stop",
+              "reason": "Stopped at image.download, HTTP 401 (auth_required)"
+            }
+          ],
+          "httpResponses": [
+            {
+              "stage": "search.load",
+              "requestId": "req-1",
+              "status": 200,
+              "responseBytes": 33916
+            },
+            {
+              "stage": "search.load",
+              "requestId": "req-2",
+              "status": 200,
+              "responseBytes": 451
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-3",
+              "status": 200,
+              "responseBytes": 3223
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-5",
+              "status": 200,
+              "responseBytes": 3024
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-4",
+              "status": 200,
+              "responseBytes": 3052
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-6",
+              "status": 200,
+              "responseBytes": 3051
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-7",
+              "status": 200,
+              "responseBytes": 3052
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-8",
+              "status": 200,
+              "responseBytes": 3052
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-9",
+              "status": 200,
+              "responseBytes": 3047
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-10",
+              "status": 200,
+              "responseBytes": 3050
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-11",
+              "status": 200,
+              "responseBytes": 3048
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-12",
+              "status": 200,
+              "responseBytes": 3026
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-13",
+              "status": 200,
+              "responseBytes": 3049
+            },
+            {
+              "stage": "comic.loadEp",
+              "requestId": "req-14",
+              "status": 200,
+              "responseBytes": 4220
+            },
+            {
+              "stage": "comic.loadEp",
+              "requestId": "req-15",
+              "status": 200,
+              "responseBytes": 3050
+            },
+            {
+              "stage": "image.download",
+              "requestId": "req-17",
+              "status": 401,
+              "category": "auth_required",
+              "responseBytes": 99
+            },
+            {
+              "stage": "image.download",
+              "requestId": "req-16",
+              "status": 200,
+              "responseBytes": 100880
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "runId": "6b13f750-0c5f-4507-a280-9ca191612726",
+      "startedAt": "2026-12-03T07:33:08.816Z",
+      "finishedAt": "2026-12-03T07:33:16.921Z",
+      "policy": {
+        "stageTimeoutMs": 20000,
+        "sourceTimeoutMs": 90000,
+        "requestTimeoutMs": 10000,
+        "concurrency": 1,
+        "retries": 0,
+        "minRequestIntervalMs": 300,
+        "maxRequests": 60,
+        "maxResponseBytes": 20971520,
+        "maxTraceEvents": 1600,
+        "pages": 1,
+        "imageSamples": 1
+      },
+      "cli": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
+      "adapter": {
+        "scripts/client_bridge.mjs": "839015653dfd5c9073443782758a4e3b72b8426dfbf931efa9d654025d49e3e1",
+        "scripts/prepare_client.py": "3db728792aee5f4cc617f09750fa7b42cb1eb39e0aa9fb625674bd940b3b5a5b",
+        "scripts/patrol-worker.c": "aaf6c7b2e44e51f7da69252d354b9cb8ec67b9b0a3af7346797c7879378db887",
+        "monitor/clients.json": "2919f1853afa8f4e44922224c07587e8a38d2c50c2f6f4eb092400971e0b08d4"
+      },
+      "patches": [
+        {
+          "file": "patches/venera-patrol-cli-maxpage-null.patch",
+          "sha256": "d475afb7e2da5dd05efed3172d410a6c487daf266561bf8db8c7ad7615e0526c",
+          "target": "src/validate.js",
+          "status": "applied"
+        }
+      ],
+      "readingFixtureSha256": {
+        "engine.js": "14148489addabbec0419c82471e62a9ed83834ad26745803208bd44ec6f0782f",
+        "observer.js": "674a6da47810f3693a2efbf25e1b3b1722359519a562d558a237f068412911a0"
+      },
+      "rawReportSha256": "4a478f8eaabeb659e29459e3dafff582799e4c61f97fcbceb08eefcd88e30b49",
+      "sources": [
+        {
+          "key": "bh3",
+          "url": "reports/review-only/bh3/bh3.js",
+          "version": "1.0.2",
+          "sha256": "00739362260289967d4dc82d7a906df7aba58e81f5e95f1f1dea2bc548650008",
+          "inputs": {
+            "keyword": "火影",
+            "comicId": "1001",
+            "epId": "ep_1"
+          },
+          "settings": {},
+          "calls": [
+            {
+              "stage": "comic.loadInfo",
+              "args": [
+                "1001"
+              ]
+            },
+            {
+              "stage": "comic.loadEp",
+              "args": [
+                "1001",
+                "ep_1"
+              ]
+            }
+          ],
+          "selected": [
+            {
+              "comicId": "1001",
+              "epId": "ep_1"
+            }
+          ],
+          "stages": [
+            {
+              "path": "runtime.load",
+              "status": "passed",
+              "output": {
+                "type": "string",
+                "value": "{\"name\":\"venerax\",\"repository\":\"Kyosee/VeneraX\",\"commit\":\"a4e20b9f14061fd333e89ca31c6458571e7a7e00\",\"version\":\"2.3.6\",\"bootstrapSha256\":\"bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+              }
+            },
+            {
+              "path": "source.load",
+              "status": "passed",
+              "output": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            {
+              "path": "search.load",
+              "status": "failed",
+              "category": "contract_violation",
+              "reason": "Comic list is empty; provide a representative keyword or case"
+            },
+            {
+              "path": "comic.loadInfo",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "title",
+                  "subtitle",
+                  "cover",
+                  "description",
+                  "tags",
+                  "chapters",
+                  "isFavorite",
+                  "subId",
+                  "thumbnails",
+                  "recommend",
+                  "commentCount",
+                  "likesCount",
+                  "isLiked",
+                  "uploader",
+                  "updateTime",
+                  "uploadTime",
+                  "url",
+                  "stars",
+                  "maxPage",
+                  "comments"
+                ],
+                "counts": {}
+              }
+            },
+            {
+              "path": "comic.loadEp",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "images"
+                ],
+                "counts": {
+                  "images": 29
+                }
+              }
+            },
+            {
+              "path": "comic.onImageLoad",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "url",
+                  "headers"
+                ],
+                "counts": {}
+              }
+            },
+            {
+              "path": "image.download",
+              "status": "passed",
+              "output": {
+                "type": "bytes",
+                "length": 148724
+              }
+            },
+            {
+              "path": "image.decode",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "width",
+                  "height",
+                  "bytes"
+                ],
+                "counts": {}
+              }
+            }
+          ],
+          "httpResponses": [
+            {
+              "stage": "search.load",
+              "requestId": "req-1",
+              "status": 200,
+              "responseBytes": 24323
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-2",
+              "status": 200,
+              "responseBytes": 8073
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-3",
+              "status": 200,
+              "responseBytes": 1135
+            },
+            {
+              "stage": "comic.loadEp",
+              "requestId": "req-4",
+              "status": 200,
+              "responseBytes": 9144
+            },
+            {
+              "stage": "image.download",
+              "requestId": "req-5",
+              "status": 200,
+              "responseBytes": 148724
+            }
+          ]
+        },
+        {
+          "key": "copy_web_routes",
+          "url": "https://raw.githubusercontent.com/Ra1nbo-w/mhy-v/53c133b354b968586d69d57b09e630e0e23b848f/sources/copy_manga.js",
+          "version": "2.3.2",
+          "sha256": "7a472063e163a7a33f888554c83e1043c3a400641ee9e43d04e6de64b4933b22",
+          "inputs": {
+            "comicId": "huoyingrenzhetedian",
+            "epId": "ep_09a0024c-e0fb-11e8-a1df-00163e0ca5bd",
+            "keyword": "火影"
+          },
+          "settings": {},
+          "calls": [
+            {
+              "stage": "comic.loadInfo",
+              "args": [
+                "huoyingrenzhetedian"
+              ]
+            },
+            {
+              "stage": "comic.loadEp",
+              "args": [
+                "huoyingrenzhetedian",
+                "ep_09a0024c-e0fb-11e8-a1df-00163e0ca5bd"
+              ]
+            }
+          ],
+          "selected": [],
+          "stages": [
+            {
+              "path": "runtime.load",
+              "status": "passed",
+              "output": {
+                "type": "string",
+                "value": "{\"name\":\"venerax\",\"repository\":\"Kyosee/VeneraX\",\"commit\":\"a4e20b9f14061fd333e89ca31c6458571e7a7e00\",\"version\":\"2.3.6\",\"bootstrapSha256\":\"bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+              }
+            },
+            {
+              "path": "source.load",
+              "status": "passed",
+              "output": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            {
+              "path": "search.load",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "comics",
+                  "maxPage"
+                ],
+                "counts": {
+                  "comics": 16
+                }
+              }
+            },
+            {
+              "path": "comic.loadInfo",
+              "status": "failed",
+              "category": "config_error",
+              "reason": "拷贝没有返回章节。"
+            },
+            {
+              "path": "comic.loadEp",
+              "status": "failed",
+              "category": "config_error",
+              "reason": "拷贝未返回章节数据，请检查阅读权限。"
+            },
+            {
+              "path": "image.download",
+              "status": "skipped",
+              "category": "dependency_failed",
+              "reason": "comic.loadEp produced no images"
+            },
+            {
+              "path": "comic.onImageLoad",
+              "status": "skipped",
+              "category": "missing_input",
+              "reason": "No automatic adapter; provide cases[path].args and expect"
+            }
+          ],
+          "httpResponses": [
+            {
+              "stage": "search.load",
+              "requestId": "req-1",
+              "status": 200,
+              "responseBytes": 6231
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-2",
+              "status": 200,
+              "responseBytes": 14986
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-3",
+              "status": 200,
+              "responseBytes": 610
+            },
+            {
+              "stage": "comic.loadEp",
+              "requestId": "req-4",
+              "status": 200,
+              "responseBytes": 7436
+            }
+          ]
+        },
+        {
+          "key": "copy_manga",
+          "url": "https://raw.githubusercontent.com/yuxuanmian/venera-configs/de37c2bd7d7007adc622534cceb53f339f908a95/copy_manga.js",
+          "version": "1.4.8",
+          "sha256": "f4260141dea3563a248c76d474afa8ad49e7c95f24c736dd73019e0f423a822a",
+          "inputs": {
+            "comicId": "huoyingrenzhetedian",
+            "epId": "09a0024c-e0fb-11e8-a1df-00163e0ca5bd",
+            "keyword": "火影"
+          },
+          "settings": {},
+          "calls": [
+            {
+              "stage": "comic.loadInfo",
+              "args": [
+                "huoyingrenzhetedian"
+              ]
+            },
+            {
+              "stage": "comic.loadEp",
+              "args": [
+                "huoyingrenzhetedian",
+                "09a0024c-e0fb-11e8-a1df-00163e0ca5bd"
+              ]
+            }
+          ],
+          "selected": [
+            {
+              "comicId": "huoyingrenzhetedian",
+              "epId": "09a0024c-e0fb-11e8-a1df-00163e0ca5bd"
+            }
+          ],
+          "stages": [
+            {
+              "path": "runtime.load",
+              "status": "passed",
+              "output": {
+                "type": "string",
+                "value": "{\"name\":\"venerax\",\"repository\":\"Kyosee/VeneraX\",\"commit\":\"a4e20b9f14061fd333e89ca31c6458571e7a7e00\",\"version\":\"2.3.6\",\"bootstrapSha256\":\"bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+              }
+            },
+            {
+              "path": "source.load",
+              "status": "passed",
+              "output": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            {
+              "path": "init",
+              "status": "passed",
+              "output": {
+                "type": "undefined"
+              }
+            },
+            {
+              "path": "search.load",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "comics",
+                  "maxPage",
+                  "total"
+                ],
+                "counts": {
+                  "comics": 12
+                }
+              }
+            },
+            {
+              "path": "comic.loadInfo",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "title",
+                  "cover",
+                  "description",
+                  "tags",
+                  "chapters",
+                  "isFavorite",
+                  "subId"
+                ],
+                "counts": {}
+              }
+            },
+            {
+              "path": "comic.loadEp",
+              "status": "failed",
+              "category": "config_error",
+              "reason": "No images found in chapter"
+            },
+            {
+              "path": "image.download",
+              "status": "skipped",
+              "category": "dependency_failed",
+              "reason": "comic.loadEp produced no images"
+            }
+          ],
+          "httpResponses": [
+            {
+              "stage": "search.load",
+              "requestId": "req-1",
+              "status": 200,
+              "responseBytes": 4577
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-2",
+              "status": 200,
+              "responseBytes": 14989
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-3",
+              "status": 200,
+              "responseBytes": 610
+            },
+            {
+              "stage": "comic.loadEp",
+              "requestId": "req-4",
+              "status": 200,
+              "responseBytes": 7436
+            }
+          ]
+        },
+        {
+          "key": "copy_manga_multi_accounts",
+          "url": "https://raw.githubusercontent.com/venera-app/venera-configs/a04e05591f7832f7166d6660546613c114d6738a/copy_manga_multi_accounts.js",
+          "version": "1.4.1",
+          "sha256": "1d8d8f855fed67ab34b6b349001731795abeae8c41ef008a2557fc8aadaf4859",
+          "inputs": {
+            "comicId": "huoyingrenzhetedian",
+            "epId": "09a0024c-e0fb-11e8-a1df-00163e0ca5bd",
+            "keyword": "火影"
+          },
+          "settings": {
+            "base_url": "api.copy2000.online"
+          },
+          "calls": [
+            {
+              "stage": "comic.loadInfo",
+              "args": [
+                "huoyingrenzhetedian"
+              ]
+            },
+            {
+              "stage": "comic.loadEp",
+              "args": [
+                "huoyingrenzhetedian",
+                "09a0024c-e0fb-11e8-a1df-00163e0ca5bd"
+              ]
+            }
+          ],
+          "selected": [],
+          "stages": [
+            {
+              "path": "runtime.load",
+              "status": "passed",
+              "output": {
+                "type": "string",
+                "value": "{\"name\":\"venerax\",\"repository\":\"Kyosee/VeneraX\",\"commit\":\"a4e20b9f14061fd333e89ca31c6458571e7a7e00\",\"version\":\"2.3.6\",\"bootstrapSha256\":\"bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+              }
+            },
+            {
+              "path": "source.load",
+              "status": "passed",
+              "output": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            {
+              "path": "init",
+              "status": "passed",
+              "output": {
+                "type": "undefined"
+              }
+            },
+            {
+              "path": "search.load",
+              "status": "passed",
+              "output": {
+                "type": "object",
+                "keys": [
+                  "comics",
+                  "maxPage"
+                ],
+                "counts": {
+                  "comics": 27
+                }
+              }
+            },
+            {
+              "path": "comic.loadInfo",
+              "status": "failed",
+              "category": "config_error",
+              "reason": "Cannot read properties of null (reading 'comic')"
+            },
+            {
+              "path": "comic.loadEp",
+              "status": "failed",
+              "category": "config_error",
+              "reason": "Cannot read properties of null (reading 'chapter')"
+            },
+            {
+              "path": "image.download",
+              "status": "skipped",
+              "category": "dependency_failed",
+              "reason": "comic.loadEp produced no images"
+            }
+          ],
+          "httpResponses": [
+            {
+              "stage": "search.load",
+              "requestId": "req-3",
+              "status": 200,
+              "responseBytes": 8922
+            },
+            {
+              "stage": "comic.loadInfo",
+              "requestId": "req-4",
+              "status": 200,
+              "responseBytes": 52
+            },
+            {
+              "stage": "comic.loadEp",
+              "requestId": "req-5",
+              "status": 200,
+              "responseBytes": 52
+            }
+          ]
+        },
+        {
+          "key": "source_05_1be182",
+          "url": "https://raw.githubusercontent.com/KadishJoey/venera-json/180044b426aa2772be5633f511e876ddf8b347f0/source_05_1be182.js",
+          "version": "0.2.0",
+          "sha256": "6b38e35fde75ff5fa8d210c3ef77782599028dda0dbc3b59e28dc3f3f1a460c2",
+          "inputs": {
+            "comicId": "huoyingrenzhetedian",
+            "epId": "09a0024c-e0fb-11e8-a1df-00163e0ca5bd",
+            "keyword": "火影"
+          },
+          "settings": {},
+          "calls": [],
+          "selected": [],
+          "stages": [
+            {
+              "path": "runtime.load",
+              "status": "passed",
+              "output": {
+                "type": "string",
+                "value": "{\"name\":\"venerax\",\"repository\":\"Kyosee/VeneraX\",\"commit\":\"a4e20b9f14061fd333e89ca31c6458571e7a7e00\",\"version\":\"2.3.6\",\"bootstrapSha256\":\"bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+              }
+            },
+            {
+              "path": "source.load",
+              "status": "passed",
+              "output": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            {
+              "path": "search.load",
+              "status": "failed",
+              "category": "network_error",
+              "reason": "Network request failed: Stopped at search.load, HTTP 210 (permission)"
+            },
+            {
+              "path": "comic.loadInfo",
+              "status": "skipped",
+              "category": "access_stop",
+              "reason": "Stopped at search.load, HTTP 210 (permission)"
+            },
+            {
+              "path": "comic.loadEp",
+              "status": "skipped",
+              "category": "access_stop",
+              "reason": "Stopped at search.load, HTTP 210 (permission)"
+            },
+            {
+              "path": "image.download",
+              "status": "skipped",
+              "category": "access_stop",
+              "reason": "Stopped at search.load, HTTP 210 (permission)"
+            },
+            {
+              "path": "comic.onImageLoad",
+              "status": "skipped",
+              "category": "access_stop",
+              "reason": "Stopped at search.load, HTTP 210 (permission)"
+            }
+          ],
+          "httpResponses": [
+            {
+              "stage": "search.load",
+              "requestId": "req-1",
+              "status": 210,
+              "responseBytes": 123
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
