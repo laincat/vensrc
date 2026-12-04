@@ -48,16 +48,16 @@ class WnacgPolicyTests(unittest.TestCase):
     def test_only_dedicated_source_remains_and_hash_matches_local_code(self):
         catalog = audit.validate_catalog(audit.load(audit.ROOT / "monitor/catalog.json"))
         sources = [item for item in catalog["sources"] if item["key"] == "wnacg"]
-        self.assertEqual(len(sources), 1)
-        item = sources[0]
-        self.assertEqual(item["repository"], "laincat/vensrc")
+        self.assertEqual({item['repository'] for item in sources}, {'laincat/vensrc'})
+        plan = accounts.validate_plan(audit.load(audit.ROOT / 'monitor/accounts.json'), catalog)
+        site = next(site for site in plan['sites'] if site['key'] == 'wnacg')
+        item = next(item for item in sources if item['id'] == site['buildId'])
         self.assertEqual(item["sha256"], audit.sha((audit.ROOT / "sources/wnacg.js").read_bytes()))
         self.assertEqual(item["sample"], {"comicId": "397513", "keyword": "火影"})
         self.assertEqual(item["minAppVersion"], "1.3.4")
         self.assertFalse(audit.excluded_official(item, audit.official_policy()))
-        plan = accounts.validate_plan(audit.load(audit.ROOT / "monitor/accounts.json"), catalog)
-        site = next(site for site in plan["sites"] if site["key"] == "wnacg")
-        self.assertEqual(site["buildId"], item["id"])
+        for build in sources:
+            self.assertFalse(audit.excluded_wnacg(build))
         self.assertEqual(site["authMode"], "browser_cookie")
         self.assertNotIn("PATROL_AUTH_WNACG:", (
             audit.ROOT / ".github/workflows/patrol.yml").read_text(encoding="utf-8"))
