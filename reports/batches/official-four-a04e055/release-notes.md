@@ -13,8 +13,8 @@
 
 阅读证据采用 2026-12-03 16:23–16:24 UTC 的固定源码和真实 VeneraX 桥接回调；验证各一张正文图片，不能外推全部章节、地区或账号。此次补录不改变授权边界，不把其它待核实来源列入订阅。
 
-| 下载 | 条数 | SHA-256 |
+| 固定下载 | 条数 | SHA-256 |
 | --- | ---: | --- |
-| [index.json](https://github.com/laincat/vensrc/releases/latest/download/index.json) | 28 | `4158d99ca33414038fc311b70f3498022f605b01fa7d88d76d968529adbbe0e3` |
-| [extended.json](https://github.com/laincat/vensrc/releases/latest/download/extended.json) | 64 | `fc3392600461b006a7198e7f169ed65e900ec1e3a921ce52bb85cec8901371a6` |
-| [mods.json](https://github.com/laincat/vensrc/releases/latest/download/mods.json) | 4 | `5834ebffb08eca8caa90d400f56233d8d00d3420283fa12132190acaacf4d28f` |
+| [index.json](https://raw.githubusercontent.com/laincat/vensrc/ec5e246bf6761997b446d4bef537f6f0bc2186f5/reports/batches/official-four-a04e055/index.json) | 28 | `4158d99ca33414038fc311b70f3498022f605b01fa7d88d76d968529adbbe0e3` |
+| [extended.json](https://raw.githubusercontent.com/laincat/vensrc/ec5e246bf6761997b446d4bef537f6f0bc2186f5/reports/batches/official-four-a04e055/extended.json) | 64 | `fc3392600461b006a7198e7f169ed65e900ec1e3a921ce52bb85cec8901371a6` |
+| [mods.json](https://raw.githubusercontent.com/laincat/vensrc/ec5e246bf6761997b446d4bef537f6f0bc2186f5/reports/batches/official-four-a04e055/mods.json) | 4 | `5834ebffb08eca8caa90d400f56233d8d00d3420283fa12132190acaacf4d28f` |

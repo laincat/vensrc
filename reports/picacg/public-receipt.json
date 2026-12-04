@@ -1,0 +1,141 @@
+{
+  "runId": 47153793768,
+  "url": "https://github.com/laincat/vensrc/actions/runs/47153793768",
+  "producerCommit": "a148f02df911ce4fca0323987c5bf6a9868ee91e",
+  "attempt": 1,
+  "event": "push",
+  "status": "success",
+  "jobs": [
+    {
+      "id": 144422157429,
+      "name": "复核上一轮候选证据并写入审阅清单（不执行源码）",
+      "run_attempt": 1,
+      "started_at": "2026-12-03T16:42:37Z",
+      "completed_at": "2026-12-03T16:42:43Z",
+      "conclusion": "success",
+      "html_url": "https://github.com/laincat/vensrc/actions/runs/47153793768/job/144422157429"
+    },
+    {
+      "id": 144422266347,
+      "name": "获取最新工具、巡检固定样本并生成中文报告",
+      "run_attempt": 1,
+      "started_at": "2026-12-03T16:42:46Z",
+      "completed_at": "2026-12-03T17:00:00Z",
+      "conclusion": "success",
+      "html_url": "https://github.com/laincat/vensrc/actions/runs/47153793768/job/144422266347"
+    },
+    {
+      "id": 144422266567,
+      "name": "按站点隔离账号并对照两个客户端",
+      "run_attempt": 1,
+      "started_at": "2026-12-03T16:42:46Z",
+      "completed_at": "2026-12-03T16:44:50Z",
+      "conclusion": "success",
+      "html_url": "https://github.com/laincat/vensrc/actions/runs/47153793768/job/144422266567"
+    },
+    {
+      "id": 144434582966,
+      "name": "复核证据后发布主／扩展订阅",
+      "run_attempt": 1,
+      "started_at": "2026-12-03T17:00:03Z",
+      "completed_at": "2026-12-03T17:00:17Z",
+      "conclusion": "success",
+      "html_url": "https://github.com/laincat/vensrc/actions/runs/47153793768/job/144434582966"
+    }
+  ],
+  "buildId": "a404719b7f3f338911dd0a8a77a73fc50c6aa22048cf6458413f7b5a5a9d152b",
+  "catalogSha256": "3dfdf845b8d6c2f656e71f268f97144560d652dd5f207c82dd23d325f6a04371",
+  "accountPlanSha256": "37615b7fd4bfe65a244648973a3a4da8a87b76f984db415e3850e46cf8aab547",
+  "sample": {
+    "keyword": "火影"
+  },
+  "patrolCheckedAt": "2026-12-03T16:59:55.120097+00:00",
+  "accountCheckedAt": "2026-12-03T16:44:46.360499+00:00",
+  "receiptScope": "Historical public receipts omit runAttempt internally. The attempt here is external Actions API evidence, not a producer field.",
+  "anonymous": {
+    "status": "failed",
+    "stages": [
+      {
+        "path": "source.load",
+        "status": "passed",
+        "category": null,
+        "reason": null
+      },
+      {
+        "path": "account.login",
+        "status": "skipped",
+        "category": "credentials_missing",
+        "reason": "Provide credentials.username and password"
+      },
+      {
+        "path": "search.load",
+        "status": "failed",
+        "category": "auth_required",
+        "reason": "Not logged in"
+      },
+      {
+        "path": "comic.loadInfo",
+        "status": "skipped",
+        "category": "missing_input",
+        "reason": "Provide inputs.comicId or a successful comic list"
+      },
+      {
+        "path": "comic.loadEp",
+        "status": "skipped",
+        "category": "missing_input",
+        "reason": "Provide inputs.comicId or a successful comic list"
+      },
+      {
+        "path": "image.download",
+        "status": "skipped",
+        "category": "dependency_failed",
+        "reason": "comic.loadEp produced no images"
+      }
+    ]
+  },
+  "authenticated": {
+    "status": "partial",
+    "stages": [
+      {
+        "path": "runtime.load",
+        "status": "passed",
+        "durationMs": 124
+      },
+      {
+        "path": "source.load",
+        "status": "passed",
+        "durationMs": 18
+      },
+      {
+        "path": "account.login",
+        "status": "passed",
+        "durationMs": 330
+      },
+      {
+        "path": "search.load",
+        "status": "passed",
+        "durationMs": 209
+      },
+      {
+        "path": "comic.loadInfo",
+        "status": "passed",
+        "durationMs": 890
+      },
+      {
+        "path": "comic.loadEp",
+        "status": "passed",
+        "durationMs": 1503
+      },
+      {
+        "path": "image.download",
+        "status": "passed",
+        "durationMs": 391
+      },
+      {
+        "path": "image.decode",
+        "status": "passed",
+        "durationMs": 62
+      }
+    ]
+  }
+}

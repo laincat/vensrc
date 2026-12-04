@@ -7,11 +7,15 @@ import subprocess
 import tempfile
 from urllib.request import Request, urlopen
 
+from rolling_release_archive import public_rolling, retire
+
 REPO = 'laincat/vensrc'
 COMMIT = 'ec5e246bf6761997b446d4bef537f6f0bc2186f5'
 BATCH = 'reports/batches/official-four-a04e055'
 TAG = 'rolling-81e82523a37eff89'
 PREVIOUS = 'rolling-7fa5ce36435a0eeb'
+PREVIOUS_COMMIT = '0a3f5c0d6c9f79a11d4838c2834f145a13ca6d4e'
+PREVIOUS_BATCH = 'reports/batches/jm-original-1.9.4'
 PREVIOUS_SHA = {
     'index.json': '7cebb10c70a4d87bac2dd1c00c126d94d1c9d2def62a575f74712e49eb675fb7',
     'extended.json': '45ee8aee7cad0a35392dfe7c9e98fe1057c3a7aba1598a2fd5ba05a7cada5c89',
@@ -63,7 +67,7 @@ def verify_delta(files):
     from official_four import approved_rows
     evidence = download(f'https://raw.githubusercontent.com/{REPO}/{COMMIT}/{BATCH}/reading-evidence.json')
     additions = approved_rows(download, json.loads(evidence))
-    old_base = f'https://github.com/{REPO}/releases/download/{PREVIOUS}'
+    old_base = f'https://raw.githubusercontent.com/{REPO}/{PREVIOUS_COMMIT}/{PREVIOUS_BATCH}'
     for name in ASSETS:
         old = download(f'{old_base}/{name}')
         require(hashlib.sha256(old).hexdigest() == PREVIOUS_SHA[name], 'Previous asset differs: ' + name)
@@ -84,6 +88,21 @@ def stage(directory):
     (directory / 'notes.md').write_text(notes, encoding='utf8')
 
 
+def list_releases():
+    pages = json.loads(gh('api', '--paginate', '--slurp', f'repos/{REPO}/releases'))
+    return [record for page in pages for record in page]
+
+
+def verify_latest():
+    latest = api(f'repos/{REPO}/releases/latest')
+    require(latest['tag_name'] == TAG and not latest['draft'] and set(a['name'] for a in latest['assets']) == set(ASSETS), 'Latest assets differ')
+    require(api(f'repos/{REPO}/commits/{TAG}')['sha'] == COMMIT, 'Tag commit differs')
+    public = {n: download(f'https://github.com/{REPO}/releases/latest/download/{n}') for n in ASSETS}
+    verify(public)
+    verify_delta(public)
+    return latest
+
+
 def publish():
     require(os.environ['GITHUB_EVENT_NAME'] == 'workflow_dispatch' and
             os.environ['GITHUB_REF'] == 'refs/heads/main' and os.environ['GITHUB_REPOSITORY'] == REPO and
@@ -96,8 +115,9 @@ def publish():
         stage(directory)
         latest = api(prefix + '/latest')['tag_name']
         require(latest in (PREVIOUS, TAG), 'Latest changed since approval')
-        pages = json.loads(gh('api', '--paginate', '--slurp', prefix))
-        release = next((r for page in pages for r in page if r['tag_name'] == TAG), None)
+        releases = list_releases()
+        previous = public_rolling(releases)
+        release = next((r for r in releases if r['tag_name'] == TAG), None)
         tags = subprocess.check_output(['git', 'ls-remote', '--tags', f'https://github.com/{REPO}.git',
                                         'refs/tags/' + TAG, 'refs/tags/' + TAG + '^{}'], text=True).splitlines()
         if tags:
@@ -114,13 +134,12 @@ def publish():
         verify({p.name: p.read_bytes() for p in remote.iterdir()})
         require(api(prefix + '/latest')['tag_name'] == latest, 'Concurrent release change')
         gh('release', 'edit', TAG, '--repo', REPO, '--draft=false', '--latest', '--notes-file', str(directory / 'notes.md'))
-        latest = api(prefix + '/latest')
-        require(latest['tag_name'] == TAG and not latest['draft'] and set(a['name'] for a in latest['assets']) == set(ASSETS), 'Latest assets differ')
-        require(api(f'repos/{REPO}/commits/{TAG}')['sha'] == COMMIT, 'Tag commit differs')
-        public = {n: download(f'https://github.com/{REPO}/releases/latest/download/{n}') for n in ASSETS}
-        verify(public)
-        verify_delta(public)
+        latest = verify_latest()
+        backup = Path(os.environ['RUNNER_TEMP']) / 'vensrc-rolling-backup'
+        archived = retire(REPO, previous, latest, list_releases=list_releases, api=api, gh=gh,
+                          download=download, verify_latest=verify_latest, backup=backup)
         print(f'Verified {latest["html_url"]}, commit {COMMIT}, 28/64/4, 96 unique keys.')
+        print(f'Archived rolling releases as drafts: {", ".join(archived) or "none"}')
 
 
 if __name__ == '__main__':
