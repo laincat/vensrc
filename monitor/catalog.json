@@ -4746,7 +4746,8 @@
         "replacesVersion": "1.1.0",
         "runUrl": "https://github.com/laincat/vensrc/actions/runs/45019138078",
         "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda"
-      }
+      },
+      "rollbackFor": "ff5914a97cef0c3c413ab6831b42a7e454ea1b40ea6469ceb67683fac23e63b5"
     },
     {
       "url": "https://raw.githubusercontent.com/LX7kM9/venera-configs/8338b789096bf9132c9f0f6d899dd4f14efe551d/cxc.js",
@@ -4874,7 +4875,8 @@
         "runUrl": "https://github.com/laincat/vensrc/actions/runs/45019138078",
         "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
         "stableAt": "2026-12-01T10:46:25.395840+00:00"
-      }
+      },
+      "rollbackFor": "722ee52a2d8d57ce945355f1bc0477475205ee717b4225b1fb118de3fb9ea0b9"
     },
     {
       "url": "https://raw.githubusercontent.com/handahao666-boop/venera_comic_source/a59bdea5b75b00f3770c2b831ef830aac05cc67e/xkcd.js",
@@ -6221,6 +6223,67 @@
       "runtimeProfile": "venerax",
       "verifyProfiles": [],
       "settings": {}
+    },
+    {
+      "url": "https://raw.githubusercontent.com/maplessovo/venera-configs/e5fdb81f64e05beb5d25e98a43a05e2011d81569/nhentai.js",
+      "key": "nhentai",
+      "name": "nhentai",
+      "version": "1.1.2",
+      "minAppVersion": "1.0.0",
+      "repository": "maplessovo/venera-configs",
+      "fileName": "nhentai.js",
+      "sample": {
+        "comicId": "628150",
+        "keyword": "火影"
+      },
+      "officialKey": true,
+      "priority": 10,
+      "trackedBy": [
+        "maplessovo/venera-configs"
+      ],
+      "id": "722ee52a2d8d57ce945355f1bc0477475205ee717b4225b1fb118de3fb9ea0b9",
+      "sha256": "722ee52a2d8d57ce945355f1bc0477475205ee717b4225b1fb118de3fb9ea0b9",
+      "runtimeProfile": "venerax",
+      "verifyProfiles": [],
+      "settings": {},
+      "autoIncluded": {
+        "at": "2026-12-06T17:00:31.684954+00:00",
+        "replaces": "e0c30482210941fb1783ff2caa95b72f206042c39cb582474afc872258c18c95",
+        "replacesVersion": "1.1.1",
+        "runUrl": "https://github.com/laincat/vensrc/actions/runs/47622327404",
+        "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda"
+      }
+    },
+    {
+      "url": "https://raw.githubusercontent.com/maplessovo/venera-configs/e5fdb81f64e05beb5d25e98a43a05e2011d81569/mycomic.js",
+      "key": "mycomic",
+      "name": "MYCOMIC",
+      "version": "1.2.1",
+      "minAppVersion": "1.4.6",
+      "repository": "maplessovo/venera-configs",
+      "fileName": "mycomic.js",
+      "sample": {
+        "comicId": "1305",
+        "epId": "185931",
+        "keyword": "火影"
+      },
+      "officialKey": true,
+      "priority": 20,
+      "trackedBy": [
+        "maplessovo/venera-configs"
+      ],
+      "id": "ff5914a97cef0c3c413ab6831b42a7e454ea1b40ea6469ceb67683fac23e63b5",
+      "sha256": "ff5914a97cef0c3c413ab6831b42a7e454ea1b40ea6469ceb67683fac23e63b5",
+      "runtimeProfile": "venerax",
+      "verifyProfiles": [],
+      "settings": {},
+      "autoIncluded": {
+        "at": "2026-12-06T17:00:31.684954+00:00",
+        "replaces": "930d26974a5cfe42108b8634157c6a6425edaf3bbe20c73aca73469030db7abe",
+        "replacesVersion": "1.2.0",
+        "runUrl": "https://github.com/laincat/vensrc/actions/runs/47622327404",
+        "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda"
+      }
     }
   ]
 }
