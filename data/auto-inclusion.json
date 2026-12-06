@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-05T23:25:55.455055+00:00",
+  "updatedAt": "2026-12-06T07:33:17.269808+00:00",
   "policy": {
     "trialProfiles": [
       "venerax"
@@ -10,7 +10,507 @@
     "stableDays": 7,
     "stablePasses": 24
   },
-  "pending": [],
+  "pending": [
+    {
+      "candidate": {
+        "id": "722ee52a2d8d57ce945355f1bc0477475205ee717b4225b1fb118de3fb9ea0b9",
+        "key": "nhentai",
+        "name": "nhentai",
+        "version": "1.1.2",
+        "fileName": "nhentai.js",
+        "url": "https://raw.githubusercontent.com/maplessovo/venera-configs/e5fdb81f64e05beb5d25e98a43a05e2011d81569/nhentai.js",
+        "sha256": "722ee52a2d8d57ce945355f1bc0477475205ee717b4225b1fb118de3fb9ea0b9",
+        "repository": "maplessovo/venera-configs",
+        "trackedBy": [
+          "maplessovo/venera-configs"
+        ],
+        "priority": 0
+      },
+      "replaces": "e0c30482210941fb1783ff2caa95b72f206042c39cb582474afc872258c18c95",
+      "replacesVersion": "1.1.1",
+      "baselineCapabilities": {
+        "e0c30482210941fb1783ff2caa95b72f206042c39cb582474afc872258c18c95": {
+          "venerax": [
+            "account.loginWithWebview",
+            "account.loginWithWebview.checkStatus",
+            "account.loginWithWebview.onLoginSuccess",
+            "account.loginWithWebview.url",
+            "account.logout",
+            "account.registerWebsite"
+          ]
+        }
+      },
+      "records": {
+        "venerax": {
+          "id": "722ee52a2d8d57ce945355f1bc0477475205ee717b4225b1fb118de3fb9ea0b9",
+          "runtimeProfile": "venerax",
+          "inputs": {
+            "comicId": "628150",
+            "keyword": "火影"
+          },
+          "trialRun": "https://github.com/laincat/vensrc/actions/runs/47622327404",
+          "networkHosts": [
+            "i3.nhentai.net",
+            "nhentai.net",
+            "t3.nhentai.net"
+          ],
+          "accountCapabilities": [
+            "account.loginWithWebview",
+            "account.loginWithWebview.checkStatus",
+            "account.loginWithWebview.onLoginSuccess",
+            "account.loginWithWebview.url",
+            "account.logout",
+            "account.registerWebsite"
+          ],
+          "readSample": {
+            "comicId": "628150"
+          },
+          "readingSites": [
+            "nhentai.net"
+          ],
+          "policy": {
+            "concurrency": 4,
+            "pages": 1,
+            "imageSamples": 1,
+            "retries": 0,
+            "requestTimeoutMs": 10000,
+            "stageTimeoutMs": 20000,
+            "sourceTimeoutMs": 90000,
+            "minRequestIntervalMs": 300,
+            "maxRequests": 60,
+            "maxResponseBytes": 20971520,
+            "maxTraceEvents": 1600
+          },
+          "source": {
+            "key": "nhentai",
+            "name": "nhentai",
+            "version": "1.1.2",
+            "sourceSha256": "722ee52a2d8d57ce945355f1bc0477475205ee717b4225b1fb118de3fb9ea0b9",
+            "status": "partial",
+            "startedAt": "2026-12-06T07:29:23.929Z",
+            "stages": [
+              {
+                "path": "runtime.load",
+                "status": "passed",
+                "output": {
+                  "type": "string",
+                  "value": "{\"name\":\"venerax\",\"repository\":\"Kyosee/VeneraX\",\"commit\":\"a4e20b9f14061fd333e89ca31c6458571e7a7e00\",\"version\":\"2.3.6\",\"bootstrapSha256\":\"bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+                }
+              },
+              {
+                "path": "source.load",
+                "status": "passed"
+              },
+              {
+                "path": "configuration.apply",
+                "status": "passed"
+              },
+              {
+                "path": "configuration.capabilities",
+                "status": "passed"
+              },
+              {
+                "path": "account.loginWithWebview.checkStatus",
+                "status": "skipped",
+                "category": "interactive_required",
+                "reason": "Provide observed browser URL/title and exported cookies or token"
+              },
+              {
+                "path": "account.loginWithWebview.onLoginSuccess",
+                "status": "skipped",
+                "category": "dependency_failed",
+                "reason": "Webview checkStatus did not pass"
+              },
+              {
+                "path": "category",
+                "status": "passed"
+              },
+              {
+                "path": "settings",
+                "status": "passed"
+              },
+              {
+                "path": "search.load",
+                "status": "passed"
+              },
+              {
+                "path": "explore[0].load",
+                "status": "passed"
+              },
+              {
+                "path": "categoryComics.load",
+                "status": "passed"
+              },
+              {
+                "path": "categoryComics.ranking.load",
+                "status": "passed"
+              },
+              {
+                "path": "favorites.loadComics",
+                "status": "skipped",
+                "category": "credentials_missing",
+                "reason": "Favorites require authenticated account data"
+              },
+              {
+                "path": "comic.loadInfo",
+                "status": "passed"
+              },
+              {
+                "path": "comic.loadEp",
+                "status": "passed"
+              },
+              {
+                "path": "comic.loadComments",
+                "status": "passed"
+              },
+              {
+                "path": "comic.link.linkToId",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed"
+              },
+              {
+                "path": "comic.idMatch",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onImageLoad",
+                "status": "passed"
+              },
+              {
+                "path": "image.download",
+                "status": "passed"
+              },
+              {
+                "path": "image.decode",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onThumbnailLoad",
+                "status": "passed"
+              },
+              {
+                "path": "thumbnail.download",
+                "status": "passed"
+              },
+              {
+                "path": "thumbnail.decode",
+                "status": "passed"
+              },
+              {
+                "path": "account.logout",
+                "status": "skipped",
+                "category": "mutation_disabled",
+                "reason": "Requires allowMutations:true and an explicit case"
+              },
+              {
+                "path": "favorites.addOrDelFavorite",
+                "status": "skipped",
+                "category": "mutation_disabled",
+                "reason": "Requires allowMutations:true and an explicit case"
+              },
+              {
+                "path": "comic.sendComment",
+                "status": "skipped",
+                "category": "mutation_disabled",
+                "reason": "Requires allowMutations:true and an explicit case"
+              }
+            ]
+          }
+        }
+      },
+      "cli": {
+        "commit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
+        "clientProfiles": {
+          "venerax": {
+            "repository": "Kyosee/VeneraX",
+            "commit": "a4e20b9f14061fd333e89ca31c6458571e7a7e00",
+            "version": "2.3.6",
+            "files": {
+              "assets/init.js": "bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a",
+              "pubspec.yaml": "4e72d6c7ac25d10554d5e73c765b66eb6aae54c032002efd99b2f08b302d8384",
+              "lib/foundation/js_engine.dart": "62b03d9ec7c8d10316e50c8c681df546caed1ec14aeda90119a56d386193b08d",
+              "lib/foundation/comic_source/parser.dart": "7a1c37a365f747ba324f8fcb4c550813abfb2e0ef44cc53a7dc380e75003427a",
+              "lib/network/cloudflare.dart": "7823ac8a2d7d063ffc0edf7fbfc7ee38ec3b5eea821b3f7a90a9e1d983c9aa40"
+            },
+            "scope": "全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟"
+          }
+        },
+        "adapterSha256": {
+          "scripts/client_bridge.mjs": "a3d1949b3a8f783d0d0633de5e72a6f393b40e846ca6210e68b15bc0827e4466",
+          "scripts/prepare_client.py": "fa7899c9605ecaab44fd788db47cc89c00f8e9c7747b2279ecf320b1cc0b6ea6",
+          "scripts/patrol-worker.c": "a86a0d7bf0b199e94c52c46de47841eb6db2e71ab1d7dd376eead845dae5a75f",
+          "monitor/clients.json": "2919f1853afa8f4e44922224c07587e8a38d2c50c2f6f4eb092400971e0b08d4"
+        }
+      },
+      "checkedAt": "2026-12-06T07:33:17.269808+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/47622327404"
+    },
+    {
+      "candidate": {
+        "id": "ff5914a97cef0c3c413ab6831b42a7e454ea1b40ea6469ceb67683fac23e63b5",
+        "key": "mycomic",
+        "name": "MYCOMIC",
+        "version": "1.2.1",
+        "fileName": "mycomic.js",
+        "url": "https://raw.githubusercontent.com/maplessovo/venera-configs/e5fdb81f64e05beb5d25e98a43a05e2011d81569/mycomic.js",
+        "sha256": "ff5914a97cef0c3c413ab6831b42a7e454ea1b40ea6469ceb67683fac23e63b5",
+        "repository": "maplessovo/venera-configs",
+        "trackedBy": [
+          "maplessovo/venera-configs"
+        ],
+        "priority": 0
+      },
+      "replaces": "930d26974a5cfe42108b8634157c6a6425edaf3bbe20c73aca73469030db7abe",
+      "replacesVersion": "1.2.0",
+      "baselineCapabilities": {
+        "930d26974a5cfe42108b8634157c6a6425edaf3bbe20c73aca73469030db7abe": {
+          "venerax": [
+            "account.loginWithCookies",
+            "account.loginWithCookies.fields",
+            "account.loginWithCookies.fields[0]",
+            "account.loginWithCookies.validate",
+            "account.loginWithWebview",
+            "account.loginWithWebview.checkStatus",
+            "account.loginWithWebview.onLoginSuccess",
+            "account.loginWithWebview.url",
+            "account.logout"
+          ]
+        }
+      },
+      "records": {
+        "venerax": {
+          "id": "ff5914a97cef0c3c413ab6831b42a7e454ea1b40ea6469ceb67683fac23e63b5",
+          "runtimeProfile": "venerax",
+          "inputs": {
+            "comicId": "1305",
+            "epId": "185931",
+            "keyword": "火影"
+          },
+          "trialRun": "https://github.com/laincat/vensrc/actions/runs/47622327404",
+          "networkHosts": [
+            "biccam.com",
+            "mycomic.com"
+          ],
+          "accountCapabilities": [
+            "account.loginWithCookies",
+            "account.loginWithCookies.fields",
+            "account.loginWithCookies.fields[0]",
+            "account.loginWithCookies.validate",
+            "account.loginWithWebview",
+            "account.loginWithWebview.checkStatus",
+            "account.loginWithWebview.onLoginSuccess",
+            "account.loginWithWebview.url",
+            "account.logout"
+          ],
+          "readSample": {
+            "comicId": "1305",
+            "epId": "185931"
+          },
+          "readingSites": [
+            "mycomic.com"
+          ],
+          "policy": {
+            "concurrency": 4,
+            "pages": 1,
+            "imageSamples": 1,
+            "retries": 0,
+            "requestTimeoutMs": 10000,
+            "stageTimeoutMs": 20000,
+            "sourceTimeoutMs": 90000,
+            "minRequestIntervalMs": 300,
+            "maxRequests": 60,
+            "maxResponseBytes": 20971520,
+            "maxTraceEvents": 1600
+          },
+          "source": {
+            "key": "mycomic",
+            "name": "MYCOMIC",
+            "version": "1.2.1",
+            "sourceSha256": "ff5914a97cef0c3c413ab6831b42a7e454ea1b40ea6469ceb67683fac23e63b5",
+            "status": "failed",
+            "startedAt": "2026-12-06T07:29:40.682Z",
+            "stages": [
+              {
+                "path": "runtime.load",
+                "status": "passed",
+                "output": {
+                  "type": "string",
+                  "value": "{\"name\":\"venerax\",\"repository\":\"Kyosee/VeneraX\",\"commit\":\"a4e20b9f14061fd333e89ca31c6458571e7a7e00\",\"version\":\"2.3.6\",\"bootstrapSha256\":\"bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+                }
+              },
+              {
+                "path": "source.load",
+                "status": "passed"
+              },
+              {
+                "path": "configuration.apply",
+                "status": "passed"
+              },
+              {
+                "path": "init",
+                "status": "passed"
+              },
+              {
+                "path": "configuration.capabilities",
+                "status": "passed"
+              },
+              {
+                "path": "account.loginWithCookies.validate",
+                "status": "skipped",
+                "category": "credentials_missing",
+                "reason": "Provide credentials.cookieValues"
+              },
+              {
+                "path": "account.loginWithWebview.checkStatus",
+                "status": "skipped",
+                "category": "interactive_required",
+                "reason": "Provide observed browser URL/title and exported cookies or token"
+              },
+              {
+                "path": "account.loginWithWebview.onLoginSuccess",
+                "status": "skipped",
+                "category": "dependency_failed",
+                "reason": "Webview checkStatus did not pass"
+              },
+              {
+                "path": "category",
+                "status": "passed"
+              },
+              {
+                "path": "search.load",
+                "status": "passed"
+              },
+              {
+                "path": "explore[0].load",
+                "status": "passed"
+              },
+              {
+                "path": "categoryComics.load",
+                "status": "passed"
+              },
+              {
+                "path": "categoryComics.ranking.load",
+                "status": "failed",
+                "category": "contract_violation",
+                "reason": "Comic list is empty; provide a representative keyword or case"
+              },
+              {
+                "path": "comic.loadInfo",
+                "status": "passed"
+              },
+              {
+                "path": "comic.loadEp",
+                "status": "passed"
+              },
+              {
+                "path": "comic.link.linkToId",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onImageLoad",
+                "status": "passed"
+              },
+              {
+                "path": "image.download",
+                "status": "passed"
+              },
+              {
+                "path": "image.decode",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onThumbnailLoad",
+                "status": "passed"
+              },
+              {
+                "path": "thumbnail.download",
+                "status": "passed"
+              },
+              {
+                "path": "thumbnail.decode",
+                "status": "passed"
+              },
+              {
+                "path": "account.logout",
+                "status": "skipped",
+                "category": "mutation_disabled",
+                "reason": "Requires allowMutations:true and an explicit case"
+              }
+            ]
+          }
+        }
+      },
+      "cli": {
+        "commit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
+        "clientProfiles": {
+          "venerax": {
+            "repository": "Kyosee/VeneraX",
+            "commit": "a4e20b9f14061fd333e89ca31c6458571e7a7e00",
+            "version": "2.3.6",
+            "files": {
+              "assets/init.js": "bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a",
+              "pubspec.yaml": "4e72d6c7ac25d10554d5e73c765b66eb6aae54c032002efd99b2f08b302d8384",
+              "lib/foundation/js_engine.dart": "62b03d9ec7c8d10316e50c8c681df546caed1ec14aeda90119a56d386193b08d",
+              "lib/foundation/comic_source/parser.dart": "7a1c37a365f747ba324f8fcb4c550813abfb2e0ef44cc53a7dc380e75003427a",
+              "lib/network/cloudflare.dart": "7823ac8a2d7d063ffc0edf7fbfc7ee38ec3b5eea821b3f7a90a9e1d983c9aa40"
+            },
+            "scope": "全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟"
+          }
+        },
+        "adapterSha256": {
+          "scripts/client_bridge.mjs": "a3d1949b3a8f783d0d0633de5e72a6f393b40e846ca6210e68b15bc0827e4466",
+          "scripts/prepare_client.py": "fa7899c9605ecaab44fd788db47cc89c00f8e9c7747b2279ecf320b1cc0b6ea6",
+          "scripts/patrol-worker.c": "a86a0d7bf0b199e94c52c46de47841eb6db2e71ab1d7dd376eead845dae5a75f",
+          "monitor/clients.json": "2919f1853afa8f4e44922224c07587e8a38d2c50c2f6f4eb092400971e0b08d4"
+        }
+      },
+      "checkedAt": "2026-12-06T07:33:17.269808+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/47622327404"
+    }
+  ],
   "builds": {
     "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74": {
       "key": "jm",
@@ -19,10 +519,10 @@
       "replacesVersion": "1.9.2",
       "includedAt": "2026-11-22T12:17:22.688717+00:00",
       "runUrl": "https://github.com/laincat/vensrc/actions/runs/45019138078",
-      "passes": 0,
-      "since": null,
-      "selected": false,
-      "lastCheckedAt": "2026-12-05T23:25:55.455055+00:00",
+      "passes": 1,
+      "since": "2026-12-06T07:33:17.269808+00:00",
+      "selected": true,
+      "lastCheckedAt": "2026-12-06T07:33:17.269808+00:00",
       "stable": false
     },
     "930d26974a5cfe42108b8634157c6a6425edaf3bbe20c73aca73469030db7abe": {
@@ -32,10 +532,10 @@
       "replacesVersion": "1.1.0",
       "includedAt": "2026-11-22T12:17:22.688717+00:00",
       "runUrl": "https://github.com/laincat/vensrc/actions/runs/45019138078",
-      "passes": 5,
+      "passes": 6,
       "since": "2026-12-04T17:09:42.993759+00:00",
       "selected": true,
-      "lastCheckedAt": "2026-12-05T23:25:55.455055+00:00",
+      "lastCheckedAt": "2026-12-06T07:33:17.269808+00:00",
       "stable": false
     },
     "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584": {
@@ -45,10 +545,10 @@
       "replacesVersion": "1.9.3",
       "includedAt": "2026-12-03T03:01:57.405462+00:00",
       "runUrl": "https://github.com/laincat/vensrc/actions/runs/47020658019",
-      "passes": 1,
-      "since": "2026-12-05T23:25:55.455055+00:00",
-      "selected": true,
-      "lastCheckedAt": "2026-12-05T23:25:55.455055+00:00",
+      "passes": 0,
+      "since": null,
+      "selected": false,
+      "lastCheckedAt": "2026-12-06T07:33:17.269808+00:00",
       "stable": false
     }
   },
