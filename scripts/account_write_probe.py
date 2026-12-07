@@ -300,13 +300,14 @@ def save_evidence(work, evidence):
 
 
 def probe(work, site_key, items=None):
+    wanted = set(items) if items else {'favorites', 'sign'}
     catalog = audit.validate_catalog(audit.load(ROOT / 'monitor/catalog.json'))
     plan = accounts.validate_plan(audit.load(ROOT / 'monitor/accounts.json'), catalog)
-    items = {i['id']: i for i in catalog['sources']}
+    by_id = {i['id']: i for i in catalog['sources']}
     site = next((s for s in plan['sites'] if s['key'] == site_key), None)
     metadata = audit.load(work / 'cli.json')
     assert set(metadata['clientProfiles']) == {'venerax'}
-    item = items[site['buildId']] if site and site.get('buildId') else None
+    item = by_id[site['buildId']] if site and site.get('buildId') else None
     payload = {'runUrl': os.environ.get('AUDIT_RUN_URL'), 'ref': os.environ.get('GITHUB_REF')}
     evidence = base_evidence(site or {'site': site_key, 'key': site_key},
                              item or {'id': '', 'sample': {}}, metadata, payload)
@@ -340,7 +341,6 @@ def probe(work, site_key, items=None):
         return stages, source
 
     evidence['status'] = 'partial'
-    wanted = set(items) if items else {'favorites', 'sign'}
     favorites = plan_for_site.get('favorites')
     if favorites and 'favorites' in wanted:
         mode = favorite_mode(favorites)
