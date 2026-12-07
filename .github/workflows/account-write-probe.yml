@@ -13,6 +13,13 @@ on:
           - none
           - copy_manga_multi_accounts
           - jm
+      mode:
+        description: 执行模式（login-only 只发两次登录请求）
+        type: choice
+        default: probe
+        options:
+          - probe
+          - login-only
       items:
         description: 执行的项（all 表示收藏与签到都跑）
         type: choice
@@ -54,11 +61,24 @@ jobs:
           python3 scripts/cloud_audit.py self-test
           python3 -m unittest discover -s scripts -p '*_test.py'
       - name: 获取最新 CLI 并安装锁定依赖
+        if: inputs.mode == 'probe'
         run: python3 scripts/cloud_audit.py setup-cli --work "$RUNNER_TEMP/venera-write"
       - name: 快照、写入、还原并验证还原
+        if: inputs.mode == 'probe'
         run: python3 scripts/account_write_probe.py probe --work "$RUNNER_TEMP/venera-write" --site "$VENSRS_WRITE_SITE"
+      - name: 只用两次登录请求区分凭据与域名
+        if: inputs.mode == 'login-only'
+        run: python3 scripts/account_write_probe.py login-probe --work "$RUNNER_TEMP/venera-write" --site "$VENSRS_WRITE_SITE"
+      - name: 保存登录探测结果
+        if: always() && inputs.mode == 'login-only'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vensrc-login-evidence
+          path: ${{ runner.temp }}/venera-write/login-artifact/
+          if-no-files-found: warn
+          retention-days: 30
       - name: 保存脱敏写入证据
-        if: always()
+        if: always() && inputs.mode == 'probe'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vensrc-write-evidence
