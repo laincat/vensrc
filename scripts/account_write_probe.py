@@ -57,6 +57,9 @@ PLANS = {
             'remove': {'args': ['{work}', '{folder}', False]},
         },
         'sign': {'path': 'settings.dailyCheckIn.callback', 'args': []},
+        # 默认域 1=www.cdnhjk.net 打不通时，3=www.cdngwc.net 是本站自己的备用线路。
+        'mirror': {'apiDomain': '3'},
+        'mirrorName': 'www.cdngwc.net',
     },
 }
 
@@ -84,6 +87,15 @@ def authorized(environ, site, plans=PLANS):
     if environ.get('GITHUB_REF') != 'refs/heads/main':
         return False, '只允许在 main 上运行'
     return True, ''
+
+
+def requested_items(value):
+    """允许只跑其中一项；空值和 all 表示两项都跑。"""
+    if not value or value == 'all':
+        return None
+    items = {part for part in value.split(',') if part}
+    assert items and items <= {'favorites', 'sign'}, '只能选择 favorites 或 sign'
+    return items
 
 
 def rendered(value, work, folder):
@@ -162,10 +174,10 @@ def favorite_present(value):
     return None
 
 
-def config_for(item, site, secret, allow_mutations, cases):
+def config_for(item, site, secret, allow_mutations, cases, settings=None):
     source = {
         'inputs': item['sample'],
-        'settings': item.get('settings', {}),
+        'settings': {**item.get('settings', {}), **(settings or {})},
         'allowMutations': allow_mutations,
     }
     if secret:
@@ -190,7 +202,7 @@ def container_environment(secret):
     return environment
 
 
-def run_phase(work, metadata, item, site, data, secret, cases, allow_mutations):
+def run_phase(work, metadata, item, site, data, secret, cases, allow_mutations, settings=None):
     """在一个隔离容器里跑一次完整巡检，返回该次运行的阶段结果。"""
     if cases:
         assert_allowed(cases)
@@ -199,7 +211,7 @@ def run_phase(work, metadata, item, site, data, secret, cases, allow_mutations):
         (private / 'source.js').write_bytes(data)
         audit.save(private / 'index.json', [{'key': item['key'], 'fileName': '/private/source.js'}])
         audit.save(private / 'config.json',
-                   config_for(item, site, secret, allow_mutations, cases))
+                   config_for(item, site, secret, allow_mutations, cases, settings))
         command = [
             'docker', 'run', '--rm', '--read-only', '--cap-drop=ALL',
             '--security-opt=no-new-privileges', '--pids-limit=256', '--memory=3g', '--cpus=2',
@@ -269,8 +281,9 @@ def render_markdown(evidence):
         lines.append('| ' + ' | '.join(audit.text(v) for v in (
             item['item'], item['path'], item['status'], before_after or '—',
             {True: '是', False: '否'}.get(item.get('restored'), '—'),
-            item.get('reason') or item.get('result') or '；'.join(
-                f"{p['phase']}={p['status']}" for p in item.get('phases', [])),
+            (f"{item['mirror']}；" if item.get('mirror') else '') + (
+                item.get('reason') or item.get('result') or '；'.join(
+                    f"{p['phase']}={p['status']}" for p in item.get('phases', []))),
         )) + ' |')
     lines += ['', '证据只保留时间、接口名、状态、分类、耗时和数量，不含 Cookie、Token 或账号标识。',
               '签到由服务端记账，不可撤销；表中的「已还原」对签到如实记为否。', '']
@@ -286,7 +299,7 @@ def save_evidence(work, evidence):
     return artifact
 
 
-def probe(work, site_key):
+def probe(work, site_key, items=None):
     catalog = audit.validate_catalog(audit.load(ROOT / 'monitor/catalog.json'))
     plan = accounts.validate_plan(audit.load(ROOT / 'monitor/accounts.json'), catalog)
     items = {i['id']: i for i in catalog['sources']}
@@ -317,8 +330,9 @@ def probe(work, site_key):
     plan_for_site = PLANS[site_key]
     work_id = plan_for_site.get('work') or str(item['sample'].get('comicId'))
 
-    def run(cases, allow_mutations):
-        source = run_phase(work, metadata, item, site, data, secret, cases, allow_mutations)
+    def run(cases, allow_mutations, settings=None):
+        source = run_phase(work, metadata, item, site, data, secret, cases,
+                           allow_mutations, settings)
         stages = {s['path']: s for s in source['stages']}
         if evidence['login'] is None and 'account.login' in stages:
             # 登录结果只记一次，用来区分「账号进不去」和「写接口本身有问题」。
@@ -326,8 +340,9 @@ def probe(work, site_key):
         return stages, source
 
     evidence['status'] = 'partial'
+    wanted = set(items) if items else {'favorites', 'sign'}
     favorites = plan_for_site.get('favorites')
-    if favorites:
+    if favorites and 'favorites' in wanted:
         mode = favorite_mode(favorites)
         entry = {'item': 'favorites', 'path': favorites['path'], 'status': 'not_run',
                  'restored': None, 'counts': {}, 'phases': []}
@@ -403,29 +418,52 @@ def probe(work, site_key):
         if entry['status'] == 'failed' and not evidence['stopReason']:
             evidence['stopReason'] = entry.get('reason') or '收藏写入或还原阶段失败'
 
-    if plan_for_site.get('sign') and not evidence['stopReason']:
+    if plan_for_site.get('sign') and 'sign' in wanted and not evidence['stopReason']:
         sign = plan_for_site['sign']
         entry = {'item': 'sign', 'path': sign['path'], 'status': 'not_run', 'restored': False,
-                 'irreversible': True, 'phases': []}
+                 'irreversible': True, 'attempts': [], 'phases': []}
         evidence['items'].append(entry)
-        stages, _ = run(sign_cases(sign), True)
-        stage = stages.get(sign['path'])
-        entry['phases'].append(stage_evidence('write-sign', stage))
-        entry['status'] = 'passed' if stage and stage['status'] == 'passed' else 'failed'
-        if entry['status'] == 'passed':
-            again, _ = run(sign_cases(sign), True)
-            repeat = again.get(sign['path'])
-            entry['phases'].append(stage_evidence('verify-sign', repeat))
-            entry['alreadySigned'] = bool(
-                repeat and repeat['status'] == 'failed'
-                and '已签到' in str(repeat.get('reason', '')))
-            if entry['alreadySigned']:
-                entry['reason'] = '未还原（服务端已记账，接口无回退）；重复签到时被拒为「今日已签到」'
+        # 第一步：默认域只用真实凭据探一次登录，不发签到也不发评论。
+        stages, _ = run({}, False)
+        login = stages.get('account.login')
+        entry['attempts'].append({'domain': '默认域', 'login': stage_evidence('login', login)})
+        logged_in = bool(login and login['status'] == 'passed')
+        settings = None
+        domain = '默认域'
+        if not logged_in:
+            # 默认域登不进去（服务端错误而不是鉴权失败）时才换本站备用线路，只换这一次。
+            settings = plan_for_site.get('mirror')
+            if not settings:
+                entry['status'] = 'failed'
+                entry['reason'] = '默认域登录未通过，且没有登记可用镜像，已停手'
             else:
-                entry['status'] = 'unverified'
-                entry['reason'] = '重复签到时未得到「今日已签到」回执，无法确认签到已生效'
-        else:
-            entry['reason'] = '签到接口未通过，未产生签到记录'
+                domain = f"镜像域 apiDomain={settings['apiDomain']}（{plan_for_site['mirrorName']}）"
+                entry['mirror'] = domain
+        if entry['status'] != 'failed':
+            entry['domain'] = domain
+            stages, _ = run(sign_cases(sign), True, settings)
+            stage = stages.get(sign['path'])
+            if settings is not None:
+                # 换域后的登录结果也留档，区分「镜像也进不去」和「签到接口本身不行」。
+                entry['attempts'].append({'domain': domain,
+                                          'login': stage_evidence('login', stages.get('account.login'))})
+            entry['phases'].append(stage_evidence('write-sign', stage))
+            entry['status'] = 'passed' if stage and stage['status'] == 'passed' else 'failed'
+            if entry['status'] == 'passed':
+                again, _ = run(sign_cases(sign), True, settings)
+                repeat = again.get(sign['path'])
+                entry['phases'].append(stage_evidence('verify-sign', repeat))
+                entry['alreadySigned'] = bool(
+                    repeat and repeat['status'] == 'failed'
+                    and '已签到' in str(repeat.get('reason', '')))
+                if entry['alreadySigned']:
+                    entry['reason'] = ('未还原（服务端已记账，接口无回退）；'
+                                       '重复签到时被拒为「今日已签到」')
+                else:
+                    entry['status'] = 'unverified'
+                    entry['reason'] = '重复签到时未得到「今日已签到」回执，无法确认签到已生效'
+            else:
+                entry['reason'] = '签到接口未通过，未产生签到记录'
         if entry['status'] != 'passed' and not evidence['stopReason']:
             evidence['stopReason'] = entry.get('reason') or '签到未通过'
 
@@ -443,5 +481,6 @@ if __name__ == '__main__':
     parser.add_argument('--work', type=Path, required=True)
     parser.add_argument('--site', required=True)
     args = parser.parse_args()
-    artifact, result = probe(args.work.resolve(), args.site)
+    artifact, result = probe(args.work.resolve(), args.site,
+                             requested_items(os.environ.get('VENSRS_WRITE_ITEMS', '')))
     print(f"一次性写入探针：{result['status']}（{result['key']}）；证据在 {artifact}")
