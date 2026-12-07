@@ -80,11 +80,26 @@ class ConfigurationTests(unittest.TestCase):
             if not favorites:
                 continue
             work, folder = plan.get('work', '1'), favorites['folder']
-            for cases in (probe.favorite_membership_cases(favorites, work),
+            reader = (probe.favorite_membership_cases if probe.favorite_mode(favorites) == 'membership'
+                      else probe.favorite_read_cases)
+            for cases in (reader(favorites, work),
                           probe.favorite_write_cases(favorites, work, True),
                           probe.favorite_write_cases(favorites, work, False)):
                 with self.subTest(site=key, cases=cases):
                     probe.assert_allowed(cases)
+
+    def test_jm_counts_the_favorites_list_because_it_has_no_membership_query(self):
+        plan = probe.PLANS['jm']['favorites']
+        work = probe.PLANS['jm']['work']
+        self.assertEqual(probe.favorite_mode(plan), 'count')
+        self.assertEqual(probe.favorite_read_cases(plan, work),
+                         {'favorites.loadComics': {'args': [1, '0']}})
+        self.assertEqual(probe.favorite_write_cases(plan, work, True),
+                         {'favorites.addOrDelFavorite': {'args': [work, '0', True]}})
+        self.assertEqual(probe.favorite_write_cases(plan, work, False),
+                         {'favorites.addOrDelFavorite': {'args': [work, '0', False]}})
+        self.assertEqual(probe.favorite_mode(probe.PLANS['copy_manga_multi_accounts']['favorites']),
+                         'membership')
 
     def test_favorites_plan_reads_membership_of_the_work_it_writes(self):
         plan = probe.PLANS['copy_manga_multi_accounts']['favorites']
@@ -100,6 +115,7 @@ class ConfigurationTests(unittest.TestCase):
 class EvidenceTests(unittest.TestCase):
     def test_comment_is_never_scheduled(self):
         self.assertEqual(probe.COMMENT['status'], 'blocked')
+        self.assertEqual(probe.COMMENT['result'], '接口存在、无删除能力、未实测')
         self.assertFalse(any('comment' in plan for plan in probe.PLANS.values()))
         self.assertIsNone(probe.COMMENT['restored'])
         self.assertNotIn('comic.sendComment', probe.WRITE_PATHS)
