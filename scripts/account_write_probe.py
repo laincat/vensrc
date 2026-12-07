@@ -134,13 +134,15 @@ def restored(before, after):
     return isinstance(before, int) and before == after
 
 
-def favorites_next(add_passed, before, after):
-    """写完并重新取数之后该做什么：删回去、停、还是按现象判阻塞。"""
-    if not add_passed:
-        return 'rollback' if after == before + 1 else 'stop'
-    if after != before + 1:
-        return 'blocked'
-    return 'remove'
+def favorite_state(before, after):
+    """删一次之后看数量：少一条说明原本就在收藏里，没变说明原本不在收藏里。"""
+    if not isinstance(before, int) or not isinstance(after, int):
+        return 'unknown'
+    if after == before - 1:
+        return 'favorited'
+    if after == before:
+        return 'absent'
+    return 'unknown'
 
 
 def config_for(item, site, secret, allow_mutations, cases):
@@ -236,14 +238,16 @@ def render_markdown(evidence):
         f"运行：{evidence.get('runUrl') or '未记录'}",
         f"结论：{evidence['status']}。",
         '',
-        '| 项目 | 接口 | 结果 | 前后数量 | 已还原 | 说明 |',
+        '| 项目 | 接口 | 结果 | 数量变化（前 → 删后 → 加后 → 还原后） | 已还原 | 说明 |',
         '| --- | --- | --- | --- | --- | --- |',
     ]
     for item in evidence['items']:
         counts = item.get('counts') or {}
         before_after = ''
         if counts:
-            before_after = f"{counts.get('before')} / {counts.get('after')} / {counts.get('restored')}"
+            before_after = ' → '.join(str(counts[k]) for k in
+                                      ('before', 'afterRemove', 'afterAdd', 'restored')
+                                      if k in counts)
         lines.append('| ' + ' | '.join(audit.text(v) for v in (
             item['item'], item['path'], item['status'], before_after or '—',
             {True: '是', False: '否'}.get(item.get('restored'), '—'),
@@ -306,56 +310,54 @@ def probe(work, site_key):
                  'restored': None, 'counts': {}, 'phases': []}
         evidence['items'].append(entry)
         read = favorite_read_cases(favorites, work_id)
-        stages, _ = run(read, False)
-        before = favorite_count(stages.get('favorites.loadComics'))
-        entry['phases'].append(stage_evidence('read-before', stages.get('favorites.loadComics')))
+
+        def count(label):
+            stages, _ = run(read, False)
+            value = favorite_count(stages.get('favorites.loadComics'))
+            entry['phases'].append(stage_evidence(label, stages.get('favorites.loadComics')))
+            return value
+
+        def write(adding, label):
+            stages, _ = run(favorite_write_cases(favorites, work_id, adding), True)
+            stage = stages.get(favorites['path'])
+            entry['phases'].append(stage_evidence(label, stage))
+            return bool(stage and stage['status'] == 'passed')
+
+        before = count('read-before')
         if before is None:
             # 还没发生写入，只是无法快照；不影响另一项的独立判断。
             entry['status'] = 'blocked'
             entry['reason'] = '登录后无法读取收藏列表，未执行写入'
         else:
             entry['counts']['before'] = before
-            added, _ = run(favorite_write_cases(favorites, work_id, True), True)
-            add_stage = added.get(favorites['path'])
-            entry['phases'].append(stage_evidence('write-add', add_stage))
-            add_passed = bool(add_stage and add_stage['status'] == 'passed')
-            # 无论写入是否成功都重新取数：失败时也可能已经落地，需要据实决定回滚。
-            after_add, _ = run(read, False)
-            after = favorite_count(after_add.get('favorites.loadComics'))
-            entry['phases'].append(stage_evidence('read-after-add', after_add.get('favorites.loadComics')))
-            if after is not None:
-                entry['counts']['after'] = after
-            step = favorites_next(add_passed, before, after)
-            if step in ('stop', 'rollback'):
+            # 先用删除判断这个作品原本在不在收藏里：两种结果都能回到原状态。
+            write(False, 'write-remove')
+            after_remove = count('read-after-remove')
+            entry['counts']['afterRemove'] = after_remove
+            state = favorite_state(before, after_remove)
+            entry['initial'] = state
+            if state == 'unknown':
+                # 数量对不上时不再继续写，避免在不确定的状态上叠加修改。
                 entry['status'] = 'failed'
-                entry['reason'] = '收藏写入接口未通过'
-                if step == 'rollback':
-                    removed = run(favorite_write_cases(favorites, work_id, False), True)[0]
-                    entry['phases'].append(stage_evidence('write-remove', removed.get(favorites['path'])))
-            elif step == 'blocked':
-                # 没有多出这一条：作品本来就在收藏里或服务端未生效。此时不能再删，
-                # 否则会误删既有收藏，所以按停处理。
-                entry['status'] = 'blocked'
-                entry['reason'] = '写入后收藏数量未按预期加一，为避免误删既有收藏未执行删除'
+                entry['reason'] = '删除前后数量无法判定收藏状态，已停止后续写入，需核对收藏列表'
             else:
-                entry['status'] = 'passed'
-                removed = run(favorite_write_cases(favorites, work_id, False), True)[0]
-                remove_stage = removed.get(favorites['path'])
-                entry['phases'].append(stage_evidence('write-remove', remove_stage))
-                if not (remove_stage and remove_stage['status'] == 'passed'):
-                    entry['status'] = 'failed'
-                    entry['reason'] = '收藏还原接口未通过'
-            restored_stages, _ = run(read, False)
-            final = favorite_count(restored_stages.get('favorites.loadComics'))
-            entry['phases'].append(stage_evidence('read-restored', restored_stages.get('favorites.loadComics')))
-            if final is not None:
+                target = before if state == 'favorited' else before + 1
+                added = write(True, 'write-add')
+                after_add = count('read-after-add')
+                entry['counts']['afterAdd'] = after_add
+                kept = added and after_add == target
+                if kept and state == 'absent':
+                    kept = write(False, 'write-remove-added')
+                final = count('read-restored')
                 entry['counts']['restored'] = final
-            if entry['status'] == 'blocked':
-                entry['restored'] = None
-            else:
                 entry['restored'] = restored(before, final)
-                if not entry['restored']:
-                    entry['status'] = 'failed'
+                entry['status'] = 'passed' if kept and entry['restored'] else 'failed'
+                if not kept:
+                    entry['reason'] = '收藏写入后数量与预期不符'
+                    # 原本的收藏被删掉又补不回来时，明确标出，不再叠加写入。
+                    if state == 'favorited' and isinstance(after_add, int) and after_add < before:
+                        entry['reason'] = '原有收藏删除后未能加回，需要人工核对'
+                elif not entry['restored']:
                     entry['reason'] = '收藏列表未回到写入前的数量'
             if entry['status'] != 'passed' and not evidence['stopReason']:
                 evidence['stopReason'] = entry.get('reason') or '收藏写入或还原阶段失败'

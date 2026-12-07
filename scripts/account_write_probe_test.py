@@ -86,12 +86,12 @@ class EvidenceTests(unittest.TestCase):
         self.assertFalse(any('comment' in plan for plan in probe.PLANS.values()))
         self.assertIsNone(probe.COMMENT['restored'])
 
-    def test_a_favorite_that_did_not_increase_is_never_deleted(self):
-        self.assertEqual(probe.favorites_next(True, 3, 4), 'remove')
-        self.assertEqual(probe.favorites_next(True, 3, 3), 'blocked')
-        self.assertEqual(probe.favorites_next(True, 3, None), 'blocked')
-        self.assertEqual(probe.favorites_next(False, 3, 4), 'rollback')
-        self.assertEqual(probe.favorites_next(False, 3, 3), 'stop')
+    def test_deleting_once_tells_whether_the_work_was_already_favorited(self):
+        self.assertEqual(probe.favorite_state(2, 1), 'favorited')
+        self.assertEqual(probe.favorite_state(2, 2), 'absent')
+        self.assertEqual(probe.favorite_state(2, 3), 'unknown')
+        self.assertEqual(probe.favorite_state(2, None), 'unknown')
+        self.assertEqual(probe.favorite_state(None, 2), 'unknown')
 
     def test_stage_evidence_drops_reasons_and_private_values(self):
         private = 'fixture-private-value'
@@ -124,14 +124,15 @@ class EvidenceTests(unittest.TestCase):
             'status': 'passed', 'stopReason': None,
             'items': [
                 {'item': 'favorites', 'path': 'favorites.addOrDelFavorite', 'status': 'passed',
-                 'restored': True, 'counts': {'before': 1, 'after': 2, 'restored': 1},
+                 'restored': True,
+                 'counts': {'before': 1, 'afterRemove': 1, 'afterAdd': 2, 'restored': 1},
                  'phases': [{'phase': 'write-add', 'status': 'passed'}]},
                 dict(probe.COMMENT),
             ],
         }
         markdown = probe.render_markdown(evidence)
         self.assertIn('favorites.addOrDelFavorite', markdown)
-        self.assertIn('1 / 2 / 1', markdown)
+        self.assertIn('1 → 1 → 2 → 1', markdown)
         self.assertIn('comic.sendComment', markdown)
 
 
