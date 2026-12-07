@@ -1,0 +1,56 @@
+name: 一次性真实写入探针
+
+# 只有手动触发、输入站点、并输入 CONFIRM 才会执行；默认 none 完全不运行。
+# 独立工作流：不参与巡检与发布链路，不写订阅产物，不改变发布闸门。
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: 一次性写入站点（none 表示不执行）
+        type: choice
+        default: none
+        options:
+          - none
+          - jm
+      confirm:
+        description: 输入 CONFIRM 确认执行一次性真实写入
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    if: >-
+      github.ref == 'refs/heads/main' && inputs.site != 'none' && inputs.confirm == 'CONFIRM'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    env:
+      AUDIT_RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      VENSRS_ONESHOT_WRITE: '1'
+      VENSRS_WRITE_SITE: ${{ inputs.site }}
+      # 只有白名单里已登记站点的 Secret 会注入；新增站点必须同时在这里显式添加。
+      PATROL_AUTH_JM: ${{ secrets.PATROL_AUTH_JM }}
+    steps:
+      - name: 读取受信任脚本与清单
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - name: 校验清单与回归测试
+        run: |
+          python3 scripts/cloud_audit.py self-test
+          python3 -m unittest discover -s scripts -p '*_test.py'
+      - name: 获取最新 CLI 并安装锁定依赖
+        run: python3 scripts/cloud_audit.py setup-cli --work "$RUNNER_TEMP/venera-write"
+      - name: 快照、写入、还原并验证还原
+        run: python3 scripts/account_write_probe.py probe --work "$RUNNER_TEMP/venera-write" --site "$VENSRS_WRITE_SITE"
+      - name: 保存脱敏写入证据
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vensrc-write-evidence
+          path: ${{ runner.temp }}/venera-write/write-artifact/
+          if-no-files-found: warn
+          retention-days: 30
