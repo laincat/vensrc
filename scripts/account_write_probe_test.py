@@ -73,6 +73,18 @@ class ConfigurationTests(unittest.TestCase):
                     self.assertIn(name, ('favorites', 'sign'))
             self.assertEqual(set(plan) - {'work'}, set(plan) & {'favorites', 'sign'})
 
+    def test_every_case_path_a_plan_can_emit_is_declared(self):
+        for key, plan in probe.PLANS.items():
+            favorites = plan.get('favorites')
+            if not favorites:
+                continue
+            work, folder = plan.get('work', '1'), favorites['folder']
+            for cases in (probe.favorite_membership_cases(favorites, work),
+                          probe.favorite_write_cases(favorites, work, True),
+                          probe.favorite_write_cases(favorites, work, False)):
+                with self.subTest(site=key, cases=cases):
+                    probe.assert_allowed(cases)
+
     def test_favorites_plan_reads_membership_of_the_work_it_writes(self):
         plan = probe.PLANS['copy_manga_multi_accounts']['favorites']
         work = probe.PLANS['copy_manga_multi_accounts']['work']
