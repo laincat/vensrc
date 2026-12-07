@@ -226,6 +226,7 @@ def base_evidence(site, item, metadata, payload):
         'runUrl': payload.get('runUrl'),
         'ref': payload.get('ref'),
         'status': 'disabled',
+        'login': None,
         'stopReason': None,
         'items': [],
     }
@@ -303,7 +304,11 @@ def probe(work, site_key):
 
     def run(cases, allow_mutations):
         source = run_phase(work, metadata, item, site, data, secret, cases, allow_mutations)
-        return {s['path']: s for s in source['stages']}, source
+        stages = {s['path']: s for s in source['stages']}
+        if 'login' not in evidence and 'account.login' in stages:
+            # 登录结果只记一次，用来区分「账号进不去」和「写接口本身有问题」。
+            evidence['login'] = stage_evidence('account.login', stages['account.login'])
+        return stages, source
 
     evidence['status'] = 'partial'
     favorites = plan_for_site.get('favorites')
