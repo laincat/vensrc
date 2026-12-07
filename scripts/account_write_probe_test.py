@@ -71,7 +71,7 @@ class ConfigurationTests(unittest.TestCase):
                     self.assertIn(name, ('favorites', 'sign'))
 
     def test_favorites_plan_reads_with_the_same_folder_it_writes(self):
-        plan = probe.PLANS['jm']['favorites']
+        plan = probe.PLANS['baozi']['favorites']
         read = probe.favorite_read_cases(plan, '1485211')
         add = probe.favorite_write_cases(plan, '1485211', True)
         remove = probe.favorite_write_cases(plan, '1485211', False)
@@ -83,8 +83,15 @@ class ConfigurationTests(unittest.TestCase):
 class EvidenceTests(unittest.TestCase):
     def test_comment_is_never_scheduled(self):
         self.assertEqual(probe.COMMENT['status'], 'blocked')
-        self.assertNotIn('comment', probe.PLANS['jm'])
+        self.assertFalse(any('comment' in plan for plan in probe.PLANS.values()))
         self.assertIsNone(probe.COMMENT['restored'])
+
+    def test_a_favorite_that_did_not_increase_is_never_deleted(self):
+        self.assertEqual(probe.favorites_next(True, 3, 4), 'remove')
+        self.assertEqual(probe.favorites_next(True, 3, 3), 'blocked')
+        self.assertEqual(probe.favorites_next(True, 3, None), 'blocked')
+        self.assertEqual(probe.favorites_next(False, 3, 4), 'rollback')
+        self.assertEqual(probe.favorites_next(False, 3, 3), 'stop')
 
     def test_stage_evidence_drops_reasons_and_private_values(self):
         private = 'fixture-private-value'
