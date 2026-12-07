@@ -265,7 +265,7 @@ def render_markdown(evidence):
         if counts:
             before_after = ' → '.join(str(counts[k]) for k in
                                       ('before', 'afterWrite', 'afterAdd', 'restored')
-                                      if k in counts)
+                                      if isinstance(counts.get(k), int))
         lines.append('| ' + ' | '.join(audit.text(v) for v in (
             item['item'], item['path'], item['status'], before_after or '—',
             {True: '是', False: '否'}.get(item.get('restored'), '—'),
@@ -399,7 +399,8 @@ def probe(work, site_key):
                 entry['reason'] = entry.get('reason') or '取消收藏接口未通过'
             elif not entry['restored']:
                 entry['reason'] = '收藏数量未回到写入前的原值，需要人工核对'
-        if entry['status'] != 'passed' and not evidence['stopReason']:
+        # blocked 表示还没发生写入（读不到快照或判不了状态），不该因此挡住另一项。
+        if entry['status'] == 'failed' and not evidence['stopReason']:
             evidence['stopReason'] = entry.get('reason') or '收藏写入或还原阶段失败'
 
     if plan_for_site.get('sign') and not evidence['stopReason']:
