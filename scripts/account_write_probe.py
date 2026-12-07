@@ -8,7 +8,7 @@
 条件不足时只记录一条「未启用」证据，不构造写操作用例，也不启动容器。
 
 评论固定为「无法还原」：白名单内已审阅源码都没有删除评论的能力，写入后无法复原，
-因此本模块不会发送任何评论，只如实记录阻塞原因。
+因此评论路径不在允许发出的写路径里，本模块不可能构造评论用例，只如实记录阻塞原因。
 """
 
 import argparse
@@ -28,8 +28,8 @@ SWITCH = 'VENSRS_ONESHOT_WRITE'
 SITE_INPUT = 'VENSRS_WRITE_SITE'
 PHASE_TIMEOUT = 600
 
-# 只允许这三类写入路径；读路径用于取前后数量。
-WRITE_PATHS = {'favorites.addOrDelFavorite', 'settings.dailyCheckIn.callback', 'comic.sendComment'}
+# 允许发出的写路径。评论不在其中：白名单内没有可删评论的源，代码层面就不允许构造它的用例。
+WRITE_PATHS = {'favorites.addOrDelFavorite', 'settings.dailyCheckIn.callback'}
 READ_PATHS = {'favorites.loadComics', 'favorites.loadFolders'}
 
 # 每个站点只登记自己确实能做的项；{work} 是被验证作品，{folder} 是默认收藏夹。

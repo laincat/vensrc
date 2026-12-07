@@ -49,10 +49,11 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(source['inputs'], self.item['sample'])
 
     def test_only_the_three_allowed_paths_may_be_written(self):
-        for path in ('favorites.addOrDelFavorite', 'settings.dailyCheckIn.callback', 'comic.sendComment'):
+        for path in ('favorites.addOrDelFavorite', 'settings.dailyCheckIn.callback'):
             self.assertEqual(probe.assert_allowed({path: {'args': []}}).keys(), {path})
-        for path in ('account.logout', 'comic.likeComic', 'comic.likeComment', 'favorites.addFolder',
-                     'favorites.deleteFolder', 'account.login', 'settings.password'):
+        for path in ('comic.sendComment', 'comic.sendChapterComment', 'account.logout', 'comic.likeComic',
+                     'comic.likeComment', 'favorites.addFolder', 'favorites.deleteFolder',
+                     'account.login', 'settings.password'):
             with self.subTest(path=path), self.assertRaises(AssertionError):
                 probe.assert_allowed({path: {'args': []}})
 
@@ -101,6 +102,7 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(probe.COMMENT['status'], 'blocked')
         self.assertFalse(any('comment' in plan for plan in probe.PLANS.values()))
         self.assertIsNone(probe.COMMENT['restored'])
+        self.assertNotIn('comic.sendComment', probe.WRITE_PATHS)
 
     def test_membership_is_binary(self):
         self.assertIs(probe.favorite_present(0), False)
