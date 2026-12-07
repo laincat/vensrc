@@ -30,7 +30,7 @@ PHASE_TIMEOUT = 600
 
 # 只允许这三类写入路径；读路径用于取前后数量。
 WRITE_PATHS = {'favorites.addOrDelFavorite', 'settings.dailyCheckIn.callback', 'comic.sendComment'}
-READ_PATHS = {'favorites.loadComics'}
+READ_PATHS = {'favorites.loadComics', 'favorites.loadFolders'}
 
 # 每个站点只登记自己确实能做的项；{work} 是被验证作品，{folder} 是默认收藏夹。
 PLANS = {
