@@ -66,18 +66,22 @@ class ConfigurationTests(unittest.TestCase):
     def test_plans_stay_inside_the_write_allowlist(self):
         for key, plan in probe.PLANS.items():
             for name, entry in plan.items():
+                if name == 'work':
+                    continue
                 with self.subTest(site=key, item=name):
                     self.assertIn(entry['path'], probe.WRITE_PATHS)
                     self.assertIn(name, ('favorites', 'sign'))
+            self.assertEqual(set(plan) - {'work'}, set(plan) & {'favorites', 'sign'})
 
-    def test_favorites_plan_reads_with_the_same_folder_it_writes(self):
-        plan = probe.PLANS['baozi']['favorites']
-        read = probe.favorite_read_cases(plan, '1485211')
-        add = probe.favorite_write_cases(plan, '1485211', True)
-        remove = probe.favorite_write_cases(plan, '1485211', False)
-        self.assertEqual(read, {'favorites.loadComics': {'args': [1, '0']}})
-        self.assertEqual(add, {'favorites.addOrDelFavorite': {'args': ['1485211', '0', True]}})
-        self.assertEqual(remove, {'favorites.addOrDelFavorite': {'args': ['1485211', '0', False]}})
+    def test_favorites_plan_reads_membership_of_the_work_it_writes(self):
+        plan = probe.PLANS['copy_manga_multi_accounts']['favorites']
+        work = probe.PLANS['copy_manga_multi_accounts']['work']
+        read = probe.favorite_membership_cases(plan, work)
+        add = probe.favorite_write_cases(plan, work, True)
+        remove = probe.favorite_write_cases(plan, work, False)
+        self.assertEqual(read, {'favorites.loadFolders': {'args': [work]}})
+        self.assertEqual(add, {'favorites.addOrDelFavorite': {'args': [work, '0', True]}})
+        self.assertEqual(remove, {'favorites.addOrDelFavorite': {'args': [work, '0', False]}})
 
 
 class EvidenceTests(unittest.TestCase):
@@ -86,12 +90,11 @@ class EvidenceTests(unittest.TestCase):
         self.assertFalse(any('comment' in plan for plan in probe.PLANS.values()))
         self.assertIsNone(probe.COMMENT['restored'])
 
-    def test_deleting_once_tells_whether_the_work_was_already_favorited(self):
-        self.assertEqual(probe.favorite_state(2, 1), 'favorited')
-        self.assertEqual(probe.favorite_state(2, 2), 'absent')
-        self.assertEqual(probe.favorite_state(2, 3), 'unknown')
-        self.assertEqual(probe.favorite_state(2, None), 'unknown')
-        self.assertEqual(probe.favorite_state(None, 2), 'unknown')
+    def test_membership_is_binary(self):
+        self.assertIs(probe.favorite_present(0), False)
+        self.assertIs(probe.favorite_present(1), True)
+        self.assertIsNone(probe.favorite_present(2))
+        self.assertIsNone(probe.favorite_present(None))
 
     def test_stage_evidence_drops_reasons_and_private_values(self):
         private = 'fixture-private-value'
@@ -109,6 +112,7 @@ class EvidenceTests(unittest.TestCase):
                          {'phase': 'read-before', 'path': None, 'status': 'not_run'})
 
     def test_count_and_restore_verification(self):
+        self.assertEqual(probe.favorite_count({'output': {'type': 'object', 'counts': {'favorited': 1}}}), 1)
         self.assertEqual(probe.favorite_count({'output': {'type': 'object', 'counts': {'comics': 7}}}), 7)
         self.assertEqual(probe.favorite_count({'output': {'type': 'array', 'length': 3}}), 3)
         self.assertIsNone(probe.favorite_count({'output': {'type': 'object', 'keys': []}}))
@@ -125,14 +129,14 @@ class EvidenceTests(unittest.TestCase):
             'items': [
                 {'item': 'favorites', 'path': 'favorites.addOrDelFavorite', 'status': 'passed',
                  'restored': True,
-                 'counts': {'before': 1, 'afterRemove': 1, 'afterAdd': 2, 'restored': 1},
+                 'counts': {'before': 0, 'afterWrite': 1, 'restored': 0},
                  'phases': [{'phase': 'write-add', 'status': 'passed'}]},
                 dict(probe.COMMENT),
             ],
         }
         markdown = probe.render_markdown(evidence)
         self.assertIn('favorites.addOrDelFavorite', markdown)
-        self.assertIn('1 → 1 → 2 → 1', markdown)
+        self.assertIn('0 → 1 → 0', markdown)
         self.assertIn('comic.sendComment', markdown)
 
 
