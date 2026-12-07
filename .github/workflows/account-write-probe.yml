@@ -13,6 +13,14 @@ on:
           - none
           - copy_manga_multi_accounts
           - jm
+      items:
+        description: 执行的项（all 表示收藏与签到都跑）
+        type: choice
+        default: all
+        options:
+          - all
+          - favorites
+          - sign
       confirm:
         description: 输入 CONFIRM 确认执行一次性真实写入
         type: string
@@ -31,6 +39,7 @@ jobs:
       AUDIT_RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
       VENSRS_ONESHOT_WRITE: '1'
       VENSRS_WRITE_SITE: ${{ inputs.site }}
+      VENSRS_WRITE_ITEMS: ${{ inputs.items }}
       # 只有白名单里已登记站点的 Secret 会注入；新增站点必须同时在这里显式添加。
       PATROL_AUTH_COPY_MANGA: ${{ secrets.PATROL_AUTH_COPY_MANGA }}
       PATROL_AUTH_JM: ${{ secrets.PATROL_AUTH_JM }}

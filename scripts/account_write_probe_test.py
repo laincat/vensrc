@@ -26,6 +26,20 @@ class SwitchTests(unittest.TestCase):
             with self.subTest(key=key, value=value):
                 self.assertFalse(probe.authorized(closed, 'jm')[0])
 
+    def test_items_can_be_narrowed_to_one_kind(self):
+        self.assertIsNone(probe.requested_items(''))
+        self.assertIsNone(probe.requested_items('all'))
+        self.assertEqual(probe.requested_items('sign'), {'sign'})
+        self.assertEqual(probe.requested_items('favorites,sign'), {'favorites', 'sign'})
+        for bad in ('comment', 'favorites,comment', ','):
+            with self.subTest(bad=bad), self.assertRaises(AssertionError):
+                probe.requested_items(bad)
+
+    def test_jm_has_a_registered_mirror_for_the_broken_default_domain(self):
+        plan = probe.PLANS['jm']
+        self.assertEqual(plan['mirror'], {'apiDomain': '3'})
+        self.assertEqual(plan['mirrorName'], 'www.cdngwc.net')
+
     def test_unknown_site_is_refused_even_with_every_switch_open(self):
         self.assertFalse(probe.authorized(dict(OPEN, VENSRS_WRITE_SITE='picacg'), 'picacg')[0])
         self.assertFalse(probe.authorized(OPEN, 'ManHuaGui')[0])
@@ -67,12 +81,13 @@ class ConfigurationTests(unittest.TestCase):
     def test_plans_stay_inside_the_write_allowlist(self):
         for key, plan in probe.PLANS.items():
             for name, entry in plan.items():
-                if name == 'work':
+                if name in ('work', 'mirror', 'mirrorName'):
                     continue
                 with self.subTest(site=key, item=name):
                     self.assertIn(entry['path'], probe.WRITE_PATHS)
                     self.assertIn(name, ('favorites', 'sign'))
-            self.assertEqual(set(plan) - {'work'}, set(plan) & {'favorites', 'sign'})
+            self.assertEqual(set(plan) - {'work', 'mirror', 'mirrorName'},
+                             set(plan) & {'favorites', 'sign'})
 
     def test_every_case_path_a_plan_can_emit_is_declared(self):
         for key, plan in probe.PLANS.items():
