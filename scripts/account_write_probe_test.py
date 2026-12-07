@@ -81,13 +81,12 @@ class ConfigurationTests(unittest.TestCase):
     def test_plans_stay_inside_the_write_allowlist(self):
         for key, plan in probe.PLANS.items():
             for name, entry in plan.items():
-                if name in ('work', 'mirror', 'mirrorName'):
+                if name in probe.PLAN_META:
                     continue
                 with self.subTest(site=key, item=name):
                     self.assertIn(entry['path'], probe.WRITE_PATHS)
                     self.assertIn(name, ('favorites', 'sign'))
-            self.assertEqual(set(plan) - {'work', 'mirror', 'mirrorName'},
-                             set(plan) & {'favorites', 'sign'})
+            self.assertEqual(set(plan) - probe.PLAN_META, set(plan) & {'favorites', 'sign'})
 
     def test_every_case_path_a_plan_can_emit_is_declared(self):
         for key, plan in probe.PLANS.items():
@@ -133,6 +132,38 @@ class ProbeSourceTests(unittest.TestCase):
         source = probe.probe.__code__.co_consts and __import__('inspect').getsource(probe.probe)
         self.assertNotRegex(source, r'\bitems\s*=\s*\{i\[')
         self.assertIn('wanted = set(items) if items else', source)
+
+
+class LoginProbeTests(unittest.TestCase):
+    def test_status_is_reduced_to_public_categories(self):
+        self.assertEqual(probe.login_status(500, False), 'server_error')
+        self.assertEqual(probe.login_status(401, False), 'auth_rejected')
+        self.assertEqual(probe.login_status(403, False), 'auth_rejected')
+        self.assertEqual(probe.login_status(200, True), 'credential_ok')
+        self.assertEqual(probe.login_status(200, False), 'response_without_uid')
+        self.assertEqual(probe.login_status(None, False), 'network_error')
+
+    def test_conclusion_separates_credentials_from_a_broken_domain(self):
+        server = {'category': 'server_error'}
+        mirror_ok = {'category': 'credential_ok'}
+        rejected = {'category': 'auth_rejected'}
+        self.assertIn('凭据可用', probe.login_conclusion(server, mirror_ok))
+        self.assertIn('凭据可疑', probe.login_conclusion(server, rejected))
+        self.assertIn('无法判定', probe.login_conclusion(server, {'category': 'network_error'}))
+        self.assertEqual(probe.login_conclusion(mirror_ok, mirror_ok), '凭据可用：默认域正常登录')
+
+    def test_response_uid_detection_keeps_no_value(self):
+        self.assertTrue(probe.response_has_uid(b'{"uid": 123456}'))
+        self.assertFalse(probe.response_has_uid(b'{"errorMsg":"x"}'))
+        self.assertFalse(probe.response_has_uid(b'<html></html>'))
+
+    def test_jm_login_probe_uses_the_registered_default_and_mirror(self):
+        plan = probe.PLANS['jm']
+        self.assertEqual(plan['defaultDomain'], 'www.cdnhjk.net')
+        self.assertEqual(plan['mirrorName'], 'www.cdngwc.net')
+        workflow = (ROOT / '.github/workflows/account-write-probe.yml').read_text(encoding='utf-8')
+        self.assertIn('login-probe', workflow)
+        self.assertIn('vensrc-login-evidence', workflow)
 
 
 class EvidenceTests(unittest.TestCase):

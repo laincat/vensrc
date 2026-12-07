@@ -12,12 +12,16 @@
 """
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
 import tempfile
 from datetime import datetime, timezone
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
 import cloud_audit as audit
 import account_patrol as accounts
@@ -60,8 +64,17 @@ PLANS = {
         # 默认域 1=www.cdnhjk.net 打不通时，3=www.cdngwc.net 是本站自己的备用线路。
         'mirror': {'apiDomain': '3'},
         'mirrorName': 'www.cdngwc.net',
+        'defaultDomain': 'www.cdnhjk.net',
     },
 }
+
+# 计划里这些键是站点元数据，不参与「只允许写哪些接口」的校验。
+PLAN_META = {'work', 'mirror', 'mirrorName', 'defaultDomain'}
+
+# 登录探测只发这两个请求，用来区分「凭据失效」和「默认域服务端坏了」。
+JM_LOGIN_CLIENT = {'jmVersion': '2.0.16', 'authKey': '18comicAPPContent',
+                   'userAgent': 'Mozilla/5.0 (Linux; Android 10; K; wv) AppleWebKit/537.36 '
+                                '(KHTML, like Gecko) Version/4.0 Chrome/130.0.0.0 Mobile Safari/537.36'}
 
 COMMENT = {
     'item': 'comment',
@@ -299,6 +312,114 @@ def save_evidence(work, evidence):
     return artifact
 
 
+def login_status(status, has_uid):
+    """把一次登录请求的结果归到可公开的几类，不涉及任何账号内容。"""
+    if status is None:
+        return 'network_error'
+    if status >= 500:
+        return 'server_error'
+    if status in (401, 403):
+        return 'auth_rejected'
+    if status == 200 and has_uid:
+        return 'credential_ok'
+    if status == 200:
+        return 'response_without_uid'
+    return 'http_error'
+
+
+def login_conclusion(default, mirror):
+    if default['category'] == 'credential_ok':
+        return '凭据可用：默认域正常登录'
+    if mirror['category'] == 'credential_ok':
+        return '凭据可用：镜像能登录，默认域服务端故障'
+    if mirror['category'] == 'auth_rejected':
+        return '凭据可疑：镜像按鉴权失败拒绝'
+    return '无法判定'
+
+
+def login_attempt(host, credentials, timeout=20):
+    """向一个域发一次登录请求；只回报状态码和「响应里有没有 uid」。"""
+    time = int(datetime.now(timezone.utc).timestamp())
+    token = hashlib.md5(f"{time}{JM_LOGIN_CLIENT['authKey']}".encode()).hexdigest()
+    headers = {
+        'Accept': '*/*',
+        'Accept-Language': 'zh-CN,zh;q=0.9,en-US;q=0.8,en;q=0.7',
+        'Origin': 'https://localhost',
+        'Referer': 'https://localhost/',
+        'Authorization': 'Bearer',
+        'token': token,
+        'tokenparam': f"{time},{JM_LOGIN_CLIENT['jmVersion']}",
+        'User-Agent': JM_LOGIN_CLIENT['userAgent'],
+        'X-Requested-With': 'com.example.app',
+        'Content-Type': 'application/x-www-form-urlencoded',
+    }
+    body = urlencode({'username': credentials['username'],
+                      'password': credentials['password']}).encode()
+    request = Request(f"https://{host}/login", data=body, headers=headers, method='POST')
+    status = None
+    has_uid = False
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            status = response.status
+            if status == 200:
+                has_uid = response_has_uid(response.read(200000))
+    except HTTPError as error:
+        status = error.code
+        error.close()
+    except (URLError, OSError):
+        status = None
+    return {'host': host, 'status': status,
+            'category': login_status(status, has_uid), 'hasUid': has_uid}
+
+
+def response_has_uid(payload):
+    """只看响应里有没有 uid 字段，不保留它的值。"""
+    try:
+        data = json.loads(payload.decode('utf-8', 'replace'))
+    except ValueError:
+        return False
+    return bool(isinstance(data, dict) and data.get('uid'))
+
+
+def login_probe(work, site_key):
+    """只做两次登录请求：默认域一次、可用镜像一次，发完就停。"""
+    ok, reason = authorized(os.environ, site_key)
+    catalog = audit.validate_catalog(audit.load(ROOT / 'monitor/catalog.json'))
+    plan = accounts.validate_plan(audit.load(ROOT / 'monitor/accounts.json'), catalog)
+    site = next((s for s in plan['sites'] if s['key'] == site_key), None)
+    evidence = {'schemaVersion': 1, 'probe': 'vensrc-login-probe',
+                'checkedAt': datetime.now(timezone.utc).isoformat(),
+                'key': site_key, 'runUrl': os.environ.get('AUDIT_RUN_URL'),
+                'ref': os.environ.get('GITHUB_REF'), 'status': 'disabled',
+                'attempts': [], 'conclusion': None}
+    artifact = work / 'login-artifact'
+    if not ok:
+        evidence['reason'] = reason
+        audit.save(artifact / 'data/login-probe.json', evidence)
+        return artifact, evidence
+    plan_for_site = PLANS[site_key]
+    assert plan_for_site.get('defaultDomain') and plan_for_site.get('mirrorName'), '站点未登记域名'
+    credentials = accounts.credentials_from_secret(os.environ[site['secret']], site)
+    default = login_attempt(plan_for_site['defaultDomain'], credentials)
+    mirror = login_attempt(plan_for_site['mirrorName'], credentials)
+    evidence['attempts'] = [{'domain': '默认域', **default}, {'domain': '镜像域', **mirror}]
+    evidence['conclusion'] = login_conclusion(default, mirror)
+    evidence['status'] = 'passed'
+    audit.save(artifact / 'data/login-probe.json', evidence)
+    (artifact / 'reports').mkdir(parents=True, exist_ok=True)
+    lines = ['# 登录探测', '',
+             f"时间：{evidence['checkedAt']}（UTC）；站点：`{site_key}`。", '',
+             '| 域名 | 主机 | 状态码 | 类别 | 响应含 uid |', '| --- | --- | --- | --- | --- |']
+    for attempt in evidence['attempts']:
+        lines.append(f"| {attempt['domain']} | {attempt['host']} | {attempt['status']} | "
+                     f"{attempt['category']} | {'是' if attempt['hasUid'] else '否'} |")
+    lines += ['', f"结论：{evidence['conclusion']}。", '',
+              '只发两次 POST /login，不签到、不收藏、不发评论；'
+              '不记录账号、口令、响应原文或 uid 值。', '']
+    (artifact / 'reports/LOGIN_PROBE.md').write_text('\n'.join(lines), encoding='utf-8', newline='\n')
+    return artifact, evidence
+
+
 def probe(work, site_key, items=None):
     wanted = set(items) if items else {'favorites', 'sign'}
     catalog = audit.validate_catalog(audit.load(ROOT / 'monitor/catalog.json'))
@@ -477,10 +598,14 @@ def probe(work, site_key, items=None):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['probe'])
+    parser.add_argument('command', choices=['probe', 'login-probe'])
     parser.add_argument('--work', type=Path, required=True)
     parser.add_argument('--site', required=True)
     args = parser.parse_args()
-    artifact, result = probe(args.work.resolve(), args.site,
-                             requested_items(os.environ.get('VENSRS_WRITE_ITEMS', '')))
-    print(f"一次性写入探针：{result['status']}（{result['key']}）；证据在 {artifact}")
+    if args.command == 'login-probe':
+        artifact, result = login_probe(args.work.resolve(), args.site)
+        print(f"登录探测：{result['conclusion']}；证据在 {artifact}")
+    else:
+        artifact, result = probe(args.work.resolve(), args.site,
+                                 requested_items(os.environ.get('VENSRS_WRITE_ITEMS', '')))
+        print(f"一次性写入探针：{result['status']}（{result['key']}）；证据在 {artifact}")
