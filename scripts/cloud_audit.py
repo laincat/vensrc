@@ -15,7 +15,6 @@ import subprocess
 import tempfile
 import time
 from datetime import datetime, timezone, timedelta
-from urllib.error import HTTPError
 from urllib.parse import quote, unquote, urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 from prepare_client import prepare
@@ -867,17 +866,25 @@ def write_report(path, lines):
     path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
-def validate_client_metadata(root, cli):
-    profiles = load(root / "monitor/clients.json")["profiles"]
+def local_client_identity(root):
+    """Read the adapter scripts and client profile once for a run of checks."""
+    config = (root / "monitor/clients.json").read_bytes()
+    hashes = {name: sha((root / name).read_bytes()) for name in (
+        "scripts/client_bridge.mjs", "scripts/prepare_client.py")}
+    hashes["monitor/clients.json"] = sha(config)
+    return json.loads(config)["profiles"], hashes
+
+
+def validate_client_metadata(root, cli, identity=None):
+    profiles, hashes = identity if identity is not None else local_client_identity(root)
     return set(profiles) == {"venerax"} and cli["clientProfiles"] == profiles and all(
-        cli["adapterSha256"][name] == sha((root / name).read_bytes())
-        for name in ("scripts/client_bridge.mjs", "scripts/prepare_client.py", "monitor/clients.json"))
+        cli["adapterSha256"][name] == digest for name, digest in hashes.items())
 
 
-def validate_client_record(record, item, payload, root=None):
+def validate_client_record(record, item, payload, root=None, identity=None):
     profile = record.get("runtimeProfile")
     assert profile == item["runtimeProfile"] == "venerax", "巡检证据必须对应 VeneraX"
-    assert validate_client_metadata(root or ROOT, payload["cli"])
+    assert validate_client_metadata(root or ROOT, payload["cli"], identity)
     profiles = payload["cli"]["clientProfiles"]
     for name, value in item["sample"].items():
         assert record["inputs"].get(name) == value, "VeneraX 巡检必须使用指定固定样本"
@@ -925,6 +932,7 @@ def publish(payload, destination, account=None):
     assert payload["catalogSha256"] == sha((ROOT / "monitor/catalog.json").read_bytes())
     items = {i["id"]: i for i in catalog["sources"]}
     assert len(payload["records"]) == len(items)
+    identity = local_client_identity(ROOT)
     seen, selected, rows = set(), {}, []
     proofs = {}
     same_attempt = (account and payload.get("runUrl") == os.environ.get("AUDIT_RUN_URL")
@@ -935,7 +943,7 @@ def publish(payload, destination, account=None):
         assert record["id"] not in seen
         seen.add(record["id"])
         source = record["source"]
-        validate_client_record(record, item, payload)
+        validate_client_record(record, item, payload, identity=identity)
         assert source["key"] == item["key"]
         assert source["status"] in ("passed", "partial", "failed", "skipped")
         assert len(source["stages"]) < 10000
@@ -1154,9 +1162,10 @@ def publish_clients(payload, catalog, destination):
     grouped = {}
     csv_rows = [["源名称", "源标识", "版本", "仓库", "客户端环境", "核心阅读链路", "整次状态",
                  "最低应用版本", "固定漫画ID", "固定章节ID", "关键词", "源码SHA256", "失败阶段", "失败类别"]]
+    identity = local_client_identity(ROOT)
     for record in records:
         item = items[record["id"]]
-        validate_client_record(record, item, payload)
+        validate_client_record(record, item, payload, identity=identity)
         source = record["source"]
         assert source["key"] == item["key"]
         if core(source):
