@@ -11,6 +11,7 @@ on:
         default: none
         options:
           - none
+          - baozi
           - jm
       confirm:
         description: 输入 CONFIRM 确认执行一次性真实写入
@@ -31,6 +32,7 @@ jobs:
       VENSRS_ONESHOT_WRITE: '1'
       VENSRS_WRITE_SITE: ${{ inputs.site }}
       # 只有白名单里已登记站点的 Secret 会注入；新增站点必须同时在这里显式添加。
+      PATROL_AUTH_BAOZI: ${{ secrets.PATROL_AUTH_BAOZI }}
       PATROL_AUTH_JM: ${{ secrets.PATROL_AUTH_JM }}
     steps:
       - name: 读取受信任脚本与清单
