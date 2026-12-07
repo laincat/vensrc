@@ -127,6 +127,14 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(remove, {'favorites.addOrDelFavorite': {'args': [work, '0', False]}})
 
 
+class ProbeSourceTests(unittest.TestCase):
+    def test_probe_keeps_the_items_argument(self):
+        # 曾经把目录映射也命名为 items，覆盖了参数，导致两项都被静默跳过。
+        source = probe.probe.__code__.co_consts and __import__('inspect').getsource(probe.probe)
+        self.assertNotRegex(source, r'\bitems\s*=\s*\{i\[')
+        self.assertIn('wanted = set(items) if items else', source)
+
+
 class EvidenceTests(unittest.TestCase):
     def test_comment_is_never_scheduled(self):
         self.assertEqual(probe.COMMENT['status'], 'blocked')
