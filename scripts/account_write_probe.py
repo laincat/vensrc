@@ -298,9 +298,9 @@ def probe(work, site_key):
         before = favorite_count(stages.get('favorites.loadComics'))
         entry['phases'].append(stage_evidence('read-before', stages.get('favorites.loadComics')))
         if before is None:
+            # 还没发生写入，只是无法快照；不影响另一项的独立判断。
             entry['status'] = 'blocked'
             entry['reason'] = '登录后无法读取收藏列表，未执行写入'
-            evidence['stopReason'] = entry['reason']
         else:
             entry['counts']['before'] = before
             add = favorite_write_cases(favorites, work_id, True)
