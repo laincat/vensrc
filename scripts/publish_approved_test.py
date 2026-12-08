@@ -77,6 +77,10 @@ class FrozenPublicationTest(unittest.TestCase):
             ['git', 'merge-base', '--is-ancestor', self.commit, self.head],
             ['git', 'merge-base', '--is-ancestor', self.parent, self.commit]])
 
+    def test_declared_mod_gap_is_written_into_release_notes(self):
+        self.manifest['modGaps'] = [{'key': 'toomics', 'categories': ['timeout'], 'transient': True}]
+        self.assertIn('本批 MOD 缺：toomics（timeout，瞬时）', self.load().notes)
+
     def test_manifest_and_snapshot_mismatches_fail_before_writes(self):
         original = self.manifest['changes']
         with patch.object(pub, 'gh', side_effect=AssertionError('Unexpected release operation')):

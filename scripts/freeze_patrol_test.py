@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import freeze_patrol as freeze
+import subscription_lanes
 
 
 class FreezeTest(unittest.TestCase):
@@ -141,6 +142,25 @@ class FreezeTest(unittest.TestCase):
                 freeze.freeze(Path(tmp), output)
             self.assertEqual((output / 'content-tag.txt').read_bytes(), b'tag\n')
 
+
+    def test_mod_gap_needs_explicit_allowance_and_reports_categories(self):
+        mods = set(subscription_lanes.MOD_KEYS)
+        records = {'b1': {'source': {'key': 'toomics', 'stages': [
+            {'path': 'search.load', 'status': 'failed', 'category': 'timeout'},
+            {'path': 'comic.loadEp', 'status': 'passed'}]}}}
+        self.assertEqual(freeze.check_mod_set(mods, records), [])
+        without = mods - {'toomics'}
+        with self.assertRaises(ValueError):
+            freeze.check_mod_set(without, records)  # 缺 key 又没给参数 → 失败
+        gaps = freeze.check_mod_set(without, records, {'toomics'})
+        self.assertEqual(gaps, [{'key': 'toomics', 'categories': ['timeout'], 'transient': True}])
+        for allowed in ({'toomics', 'wnacg'}, {'wnacg'}, set()):
+            with self.subTest(allowed=allowed), self.assertRaises(ValueError):
+                freeze.check_mod_set(without, records, allowed)  # 多给或少给都失败
+        with self.assertRaises(ValueError):
+            freeze.check_mod_set(mods | {'not_a_mod'}, records)  # MOD_KEYS 之外的 key 一律失败
+        records['b1']['source']['stages'][0]['category'] = 'contract_violation'
+        self.assertFalse(freeze.check_mod_set(without, records, {'toomics'})[0]['transient'])
 
 if __name__ == '__main__':
     unittest.main()

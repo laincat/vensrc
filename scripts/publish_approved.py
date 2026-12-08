@@ -90,6 +90,18 @@ def verify_delta(files):
     return previous
 
 
+def mod_gap_note(manifest):
+    """本批显式放行的 MOD 缺口：写进 Release 说明，谁缺席、什么类别、是否瞬时。"""
+    gaps = manifest.get('modGaps') or []
+    if not gaps:
+        return ''
+    parts = []
+    for gap in gaps:
+        categories = '、'.join(gap.get('categories') or []) or '未记录类别'
+        parts.append(f"{gap['key']}（{categories}，{'瞬时' if gap.get('transient') else '非瞬时'}）")
+    return '本批 MOD 缺：' + '；'.join(parts) + '\n'
+
+
 def changelog(previous, current, *, previous_tag=PREVIOUS, tag=TAG, assets=ASSETS, reasons=None):
     def entries(files):
         return {row['key']: (name, row) for name, data in files.items() for row in json.loads(data)}
@@ -258,6 +270,7 @@ class FrozenBatch:
         checked = manifest['checkedAt']
         datetime.fromisoformat(checked.replace('Z', '+00:00'))
         notes = changelog(previous, files, previous_tag=previous_tag, tag=tag, assets=assets, reasons=reasons)
+        notes += mod_gap_note(manifest)
         notes += (f'\n核验时间：{checked} · [巡检记录]({run}) · [访问记录]({access})\n'
                   f'\n批准快照：[{commit}](https://github.com/{REPO}/tree/{commit}/{batch})\n')
         return cls(previous_tag, previous_assets, previous, assets, files, notes)
