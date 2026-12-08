@@ -56,6 +56,29 @@
 
 规则本身见 [`docs/巡检与自动化.md`](../docs/巡检与自动化.md) 的「轮次选择与冻结说明」。
 
+### 记录格式：使用 `--allow-missing-mod` 时
+
+冻结命令里显式列出缺口后，在当批的「批次轮次记录」下按这个格式补一笔（缺几个 key 就几行）：
+
+```markdown
+### <内容标签>：采用 <runId>，比较过 <另一轮 runId>
+
+- 冻结命令：`python scripts/freeze_patrol.py --root <检出> --output <暂存> --allow-missing-mod <k1,k2>`
+- 缺口（与 manifest.modGaps / evidence.modGaps 一致）：
+
+| key | 本轮失败类别（stage category） | 是否瞬时 | 依据 |
+| --- | --- | --- | --- |
+| toomics | `timeout`（search.load）、`source_timeout`（explore[3].load） | 是 | 同一构建上一批通过，本轮只有超时；站点限流已知 |
+| <k2> | `contract_violation`（categoryComics.load） | 否 | 列表返回空且换成 `keywords` 备选词也为空，按稳定失败处理 |
+
+- 判定：缺口全部为瞬时类，按规则放行，主／扩展照常发布；若出现"否"，该 key 按 C 记录并停止放行。
+- 复核：Release 说明含「本批 MOD 缺：toomics（timeout，瞬时）」；三地址回读与逐 key 日志照常。
+```
+
+要点：缺口行必须与 `--allow-missing-mod` 参数、`manifest.modGaps` 三者完全一致；类别直接抄 stage 的 `category`，
+不要自己归类；"是否瞬时"以 `TRANSIENT_CATEGORIES`（`timeout`／`source_timeout`／`http_error`／`connection_reset`／
+`rate_limited`）判定，出现稳定类就不该用这个参数放行。
+
 ## 逐 key 处置
 
 | key | 定性 | 处置 | 依据 |
