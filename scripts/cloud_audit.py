@@ -1074,7 +1074,9 @@ def publish(payload, destination, account=None, heat=None):
         if author_jm(item):
             description = source_annotation(item, annotations, jm_evidence)
         else:
-            description = account_evidence.description(ROOT, item, annotations, proof["channel"] if proof else None)
+            description = login_annotation(
+                item, account_evidence.description(
+                    ROOT, item, annotations, proof["channel"] if proof else None))
         entry = {
             "name": item["name"], "key": item["key"], "version": item["version"],
             "fileName": item["fileName"], "url": item["url"],
