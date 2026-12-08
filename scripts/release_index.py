@@ -87,7 +87,8 @@ def validate(root, check_latest=False):
                 assert locked["officialVersion"] == exclusions["versions"][item["key"]]
             assert not audit.excluded_jm(item), "jm 只允许指定作者的固定源码"
             author_jm = audit.author_jm(item)
-            description = audit.source_annotation(item, note_config["notes"], jm_evidence)
+            description = audit.login_annotation(
+                item, audit.source_annotation(item, note_config["notes"], jm_evidence))
             if author_jm:
                 assert locked["repository"] == audit.JM_REPO
                 assert locked["authorNotesSha256"] == {
@@ -107,7 +108,8 @@ def validate(root, check_latest=False):
                 assert not audit.core(record["source"])
                 assert locked["sample"] == item["sample"]
                 if not author_jm:
-                    description = account_evidence.description(root, item, note_config["notes"], channel)
+                    description = audit.login_annotation(
+                        item, account_evidence.description(root, item, note_config["notes"], channel))
                 for candidate in items.values():
                     if (candidate["key"] != item["key"] or candidate["id"] == item["id"]
                             or audit.excluded_jm(candidate)):
