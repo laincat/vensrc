@@ -5,6 +5,7 @@ import urllib.request
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+q = urllib.parse.quote
 
 def fetch(url, data=None, headers=None, timeout=25):
     h = {"User-Agent": UA, "Accept": "text/html,application/json,*/*",
@@ -14,35 +15,44 @@ def fetch(url, data=None, headers=None, timeout=25):
     req = urllib.request.Request(url, data=data, headers=h)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            body = r.read(3 * 1024 * 1024)
-            return r.status, dict(r.headers), body
+            return r.status, dict(r.headers), r.read(3 * 1024 * 1024)
     except Exception as e:  # noqa: BLE001
         return getattr(e, "code", "ERR"), {}, str(e).encode()
 
 def show(label, url, needles, data=None, headers=None):
     status, hdrs, body = fetch(url, data=data, headers=headers)
     text = body.decode("utf-8", "ignore") if isinstance(body, bytes) else str(body)
-    print(f"\n=== {label} {url}\nstatus={status} ctype={hdrs.get('Content-Type')} len={len(text)}")
-    for n in needles:
-        print(f"  {n!r}: {text.count(n)}")
-    for pat in (r"/api/[a-zA-Z0-9/_\-?=&.%]+", r"/_nuxt/[a-zA-Z0-9/_.\-]+",
-                r"__NUXT_DATA__", r"\.mjs", r"/ajax/[a-zA-Z0-9/_\-]+"):
-        found = sorted(set(re.findall(pat, text)))[:8]
-        if found:
-            print(f"  pattern {pat}: {found}")
-    for n in needles[:3]:
-        i = text.find(n)
-        if i >= 0:
-            print("  snippet:", repr(text[max(0, i - 120):i + 200])[:400])
+    counts = {n: text.count(n) for n in needles}
+    print(f"\n=== {label}\n{url}\nstatus={status} ctype={hdrs.get('Content-Type')} len={len(text)} {counts}")
 
-show("mxs search", "https://www.mxshm.top/search?keyword=" + urllib.parse.quote("火影"),
-     ["mh-item", "mh-list", "comic/", "search"])
-show("toomics ajax", "https://global.toomics.com/tc/ajax_search",
-     ["search-list-items", "webtoon", "sHtml", "search"], data=b"toonData=" + urllib.parse.quote("love").encode(),
-     headers={"X-Requested-With": "XMLHttpRequest", "Content-Type": "application/x-www-form-urlencoded",
-              "Referer": "https://global.toomics.com/tc"})
-show("gamersky list", "https://acg.gamersky.com/manhua/", ["news/", "manhua/", "search", "acg"])
-show("gamersky search host", "https://so.gamersky.com/?q=" + urllib.parse.quote("火影"), ["search", "so."])
-show("lcmhx root", "https://lcmhx.cc/", ["lcsearch", "__NUXT__", "/api/", "item/"])
-show("lcmhx search", "https://lcmhx.cc/lcsearch/" + urllib.parse.quote("火影") + "/", ["lcsearch", "item", "api"])
-show("lcmhx nuxt", "https://lcmhx.cc/_nuxt/", ["api", "entry"])
+print("\n########## mxs 关键词探测")
+for kw in ["火影", "海贼王", "斗破苍穹", "love", "韩漫"]:
+    show(f"mxs {kw}", "https://www.mxshm.top/search?keyword=" + q(kw), ["mh-item", "共找"])
+
+print("\n########## toomics 新搜索入口")
+for path in ["/tc/webtoon/search_v2", "/tc/webtoon/search_v2?keyword=love",
+             "/tc/webtoon/search_v2?search=love", "/tc/webtoon/search_v2?toonData=love"]:
+    show("toomics " + path, "https://global.toomics.com" + path,
+         ["search-list-items", "/webtoon/", "love", "Love"])
+
+print("\n########## gamersky 搜索接口")
+for u in ["https://so.gamersky.com/api/search?q=" + q("火影"),
+          "https://so.gamersky.com/?q=" + q("火影") + "&type=acg",
+          "https://acg.gamersky.com/manhua/news/",
+          "https://acg.gamersky.com/manhua/list_1.shtml"]:
+    show("gamersky", u, ["火影", "manhua/", "list_", "api"])
+
+print("\n########## lcmhx Nuxt 数据来源")
+st, hd, body = fetch("https://lcmhx.cc/")
+text = body.decode("utf-8", "ignore")
+for name in ("qrsearch", "lcsearch"):
+    i = text.find(name)
+    if i >= 0:
+        print(f"\n--- {name} 片段:\n", text[max(0, i - 200):i + 600])
+for pat in (r"/_nuxt/[a-zA-Z0-9/_.\-]+\.js", r"window\.__NUXT__[^;]{0,120}"):
+    print(pat, sorted(set(re.findall(pat, text)))[:10])
+for u in ["https://lcmhx.cc/lcsearch/" + q("火影") + "/-------/",
+          "https://lcmhx.cc/lcsearch/-------/1/",
+          "https://lcmhx.cc/api/search?q=" + q("火影"),
+          "https://lcmhx.cc/_nuxt/"]:
+    show("lcmhx", u, ["item", "lcsearch", "api"])
