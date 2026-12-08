@@ -13,10 +13,26 @@ import subprocess
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 HEAT_COMMIT = '8a9cf179c6d62ceb3f98f70560157362e99735c8'
-MOD_KEYS = frozenset({'hot_manga', 'wnacg', 'private_myhl', 'hachiraw'})
+# MOD 订阅的 key 集合，必须与当前发布批次的 mods.json 严格相等。
+# 历史快照（official-four 那一批）的 mods 只有四个 key，单独留在 LEGACY_MOD_KEYS，
+# 发布脚本核对旧快照时用它，不要拿现在的 MOD_KEYS 去套旧附件。
+MOD_KEYS = frozenset({
+    'comick', 'guixiu_pic', 'hachiraw', 'hot_manga', 'isamanhua', 'kanman',
+    'private_myhl', 'rawdevart', 'toomics', 'wnacg', 'wuxian',
+})
+LEGACY_MOD_KEYS = frozenset({'hot_manga', 'wnacg', 'private_myhl', 'hachiraw'})
 ASSETS = ('index.json', 'extended.json', 'mods.json')
 LANES = {'index.json': 'main', 'extended.json': 'extended', 'mods.json': 'mods'}
 CHANNELS = {channel: name for name, channel in LANES.items()}
+
+
+def require_mod_set(keys):
+    """mods.json 的 key 集合必须与 MOD_KEYS 严格相等；漏加或多加都直接报错。"""
+    keys = set(keys)
+    if keys != MOD_KEYS:
+        missing = ', '.join(sorted(MOD_KEYS - keys)) or '无'
+        extra = ', '.join(sorted(keys - MOD_KEYS)) or '无'
+        raise ValueError(f'MOD 集合与 MOD_KEYS 不一致（缺：{missing}；多：{extra}）')
 
 
 def require(ok, message):
