@@ -37,6 +37,7 @@ ASSETS = {
     'mods.json': (4, '5834ebffb08eca8caa90d400f56233d8d00d3420283fa12132190acaacf4d28f'),
 }
 MOD_KEYS = set(subscription_lanes.MOD_KEYS)
+LEGACY_MOD_KEYS = set(subscription_lanes.LEGACY_MOD_KEYS)
 
 
 def require(ok, message):
@@ -67,7 +68,7 @@ def verify(files):
         require(len(rows) == len(members) == count and not members & keys, name + ' membership differs')
         keys.update(members)
         if name == 'mods.json':
-            require(members == MOD_KEYS, 'Unexpected MOD keys')
+            require(members == LEGACY_MOD_KEYS, 'Unexpected MOD keys')
     require(len(keys) == sum(count for count, _ in ASSETS.values()), 'Unexpected key count')
     checksums = ''.join(f'{ASSETS[n][1]}  {n}\n' for n in sorted(ASSETS))
     require(TAG == 'rolling-' + hashlib.sha256(checksums.encode()).hexdigest()[:16], 'Wrong tag')

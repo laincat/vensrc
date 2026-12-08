@@ -267,6 +267,9 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
         for key, receipt in zip(builds, pool.map(verify, builds), strict=True):
             decisions[key]['readback'] = receipt
     files, changes = assemble(previous, selected, decisions)
+    # 本批 mods 必须与声明的 MOD_KEYS 完全一致：某个 MOD 源本轮失败时宁可冻结失败，
+    # 不要静默把 key 从 MOD 里漏掉。
+    subscription_lanes.require_mod_set(row['key'] for row in json.loads(files['mods.json']))
     assets, sums, tag = identity(files)
     provenance = {k: state[k] for k in ('runUrl', 'checkedAt', 'runAttempt', 'catalogSha256')}
     provenance.update(configCommit=config, accessRunUrl=access['diagnosticRunUrl'])
