@@ -1,0 +1,81 @@
+{
+  "previousTag": "rolling-a24b26e55b1d1951",
+  "previousCommit": "8159cdd20bbc23ed47cc9f7d0f95881f0b72a892",
+  "previousBatch": "reports/batches/rolling-a24b26e55b1d1951",
+  "previousAssets": {
+    "index.json": {
+      "count": 26,
+      "sha256": "68c6cba76ffd536296d6b11efa1cb7a4a01f501f9231d5de620af252ded27699"
+    },
+    "extended.json": {
+      "count": 67,
+      "sha256": "4f13bbc57f2965d6aa6b8446ed2bbe3b2ae92a643c26b9662b59fedd5a85e7e5"
+    },
+    "mods.json": {
+      "count": 4,
+      "sha256": "5834ebffb08eca8caa90d400f56233d8d00d3420283fa12132190acaacf4d28f"
+    }
+  },
+  "assets": {
+    "index.json": {
+      "count": 26,
+      "sha256": "0b886000d15a638786354270625102990eabe320e0ac09294c2ebec0cca89aea"
+    },
+    "extended.json": {
+      "count": 65,
+      "sha256": "b4e6ebbdef9d9d20458230d9938d0b76aab640ef0391366625b2d9f92e29de94"
+    },
+    "mods.json": {
+      "count": 4,
+      "sha256": "5834ebffb08eca8caa90d400f56233d8d00d3420283fa12132190acaacf4d28f"
+    }
+  },
+  "changes": [
+    {
+      "key": "dingmanhua",
+      "reason": "extended.json → 移除。本轮未收录。Angus-fw/venera-configs 1.0.5：image.download（请求超时）"
+    },
+    {
+      "key": "dongmanmanhua",
+      "reason": "extended.json → 移除。本轮未收录。handahao666-boop/venera_comic_source 1.0.6：image.download（请求超时）"
+    },
+    {
+      "key": "guixiu_pic",
+      "reason": "未收录 → extended.json。本轮匿名阅读通过，固定站点热度未达主订阅门槛"
+    },
+    {
+      "key": "kuaikan",
+      "reason": "extended.json → 移除。本轮未收录。cattoldme/venera-configs 1.0.0：source.load（未执行）"
+    },
+    {
+      "key": "laimanhua_split",
+      "reason": "未收录 → extended.json。本轮匿名阅读通过，固定站点热度未达主订阅门槛"
+    },
+    {
+      "key": "manhua178",
+      "reason": "未收录 → extended.json。本轮匿名阅读通过，固定站点热度未达主订阅门槛"
+    },
+    {
+      "key": "mycomic",
+      "reason": "index.json → index.json（更新 version、url、description）。本轮匿名阅读通过，mycomic.com 连续两月热度达标；来源仓库由 coldnighten/venera-configs 换为 maplessovo/venera-configs"
+    },
+    {
+      "key": "nhentai",
+      "reason": "index.json → index.json（更新 version、url、description）。本轮匿名阅读通过，nhentai.net 连续两月热度达标；来源仓库由 magentadots/venera-configs 换为 maplessovo/venera-configs"
+    },
+    {
+      "key": "photo_deck_aitoda",
+      "reason": "extended.json → 移除。本轮未收录。tide23333-max/venera-photo-sources 0.1.3：comic.loadInfo（请求限流）"
+    },
+    {
+      "key": "picacg",
+      "reason": "extended.json → 移除。本轮未收录。venera-app/venera-configs 1.0.6：search.load（需要登录）；同轮登录阅读凭据未通过（partial）"
+    }
+  ],
+  "runUrl": "https://github.com/laincat/vensrc/actions/runs/47926786968",
+  "checkedAt": "2026-12-07T22:00:01.428081+00:00",
+  "runAttempt": "1",
+  "catalogSha256": "f871a840a60a6464aaee301ae726ae615ad1f7686ebe5001754af609bab28247",
+  "configCommit": "b89b0dbb65619dc2f4024f049ea0ee016cf42301",
+  "accessRunUrl": "https://github.com/laincat/vensrc/actions/runs/47929236838"
+}

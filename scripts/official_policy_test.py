@@ -129,10 +129,11 @@ class OfficialPolicyTests(unittest.TestCase):
             }
             with patch.object(audit, "ROOT", root):
                 audit.publish(payload, root)
-            index = audit.load(root / "subscriptions/index.json")
-            # 官方原版在「同一 key 没有社区构建」时作为唯一可用版本进入订阅。
-            self.assertEqual([item["key"] for item in index], ["fixture", "renamed_official_fixture"])
-            self.assertEqual(index[0]["description"], "引用源：community/source")
+            # 官方原版在「同一 key 没有社区构建」时作为唯一可用版本进入订阅；
+            # 主／扩归属按已批准的热度分层，这两个 key 没有达标热度，落在扩展。
+            extended = audit.load(root / "subscriptions/extended.json")
+            self.assertEqual([item["key"] for item in extended], ["fixture", "renamed_official_fixture"])
+            self.assertEqual(extended[0]["description"], "引用源：community/source")
             self.assertEqual([item["key"] for item in audit.load(root / "data/sources.lock.json")],
                              ["fixture", "renamed_official_fixture"])
             self.assertEqual(audit.load(root / "data/audit-status.json")["officialExcludedBuilds"], 1)
@@ -173,8 +174,10 @@ class OfficialPolicyTests(unittest.TestCase):
             payload["catalogSha256"] = audit.sha((root / "monitor/catalog.json").read_bytes())
             with patch.object(audit, "ROOT", root):
                 audit.publish(payload, root)
-            extended = audit.load(root / "subscriptions/extended.json")
-            self.assertEqual([(row["key"], row["version"]) for row in extended], [("jm", "1.9.2")])
+            index = audit.load(root / "subscriptions/index.json")
+            self.assertEqual([(row["key"], row["version"]) for row in index], [("jm", "1.9.2")])
+            self.assertEqual([row["key"] for row in audit.load(root / "subscriptions/extended.json")],
+                             ["fixture", "renamed_official_fixture"])
             lock = next(row for row in audit.load(root / "data/sources.lock.json") if row["key"] == "jm")
             self.assertEqual(lock["officialVersion"], baseline["versions"]["jm"])
             self.assertEqual(lock["buildId"], author["id"])

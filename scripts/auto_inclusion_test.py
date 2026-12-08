@@ -508,7 +508,10 @@ class InclusionTests(unittest.TestCase):
         self.assertEqual(before, plan.read_bytes())
         formal = self.space.payload(records=[record(self.space.old, "venerax"), payload["candidateRecords"][0]])
         audit.publish(formal, self.space.root)
-        self.assertEqual([row["key"] for row in audit.load(self.space.root / "subscriptions/extended.json")], ["new_reader"])
+        # 未获批准热度的 key 一律进扩展，新 key 不因整次状态通过就进主订阅。
+        self.assertEqual([row["key"] for row in audit.load(self.space.root / "subscriptions/extended.json")],
+                         ["fixture", "new_reader"])
+        self.assertEqual(audit.load(self.space.root / "subscriptions/index.json"), [])
 
     def test_credential_changes_dynamic_hosts_and_mixed_runs_are_held(self):
         candidate = self.space.candidate(body='url = "https://example.com"; account = {loginWithCookies: {}}')
@@ -747,8 +750,8 @@ class RollbackTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             audit.publish(payload, self.space.root)
             audit.publish_candidates(payload, {"updates": []}, self.space.root)
-        index = audit.load(self.space.root / "subscriptions/index.json")
-        return index, audit.load(self.space.root / "data/auto-inclusion.json")["builds"].get(self.new["id"])
+        extended = audit.load(self.space.root / "subscriptions/extended.json")
+        return extended, audit.load(self.space.root / "data/auto-inclusion.json")["builds"].get(self.new["id"])
 
     def test_publish_resets_legacy_observation_before_retirement(self):
         path = self.space.root / "data/auto-inclusion.json"
@@ -782,18 +785,18 @@ class RollbackTests(unittest.TestCase):
         self.assertEqual((index_path.read_bytes(), state_path.read_bytes()), snapshot)
 
     def test_subscription_falls_back_to_the_old_build_while_the_new_one_fails(self):
-        index, build = self.round()
-        self.assertEqual([(row["version"], row["url"]) for row in index], [("1.0.1", self.new["url"])])
+        extended, build = self.round()
+        self.assertEqual([(row["version"], row["url"]) for row in extended], [("1.0.1", self.new["url"])])
         self.assertEqual((build["passes"], build["selected"]), (1, True))
-        index, build = self.round(new_ok=False)
-        self.assertEqual([(row["version"], row["url"]) for row in index], [("1.0.0", self.old["url"])])
+        extended, build = self.round(new_ok=False)
+        self.assertEqual([(row["version"], row["url"]) for row in extended], [("1.0.0", self.old["url"])])
         self.assertEqual((build["passes"], build["since"], build["selected"]), (0, None, False))
         self.assertIn("未选中新构建", (self.space.root / "reports/CANDIDATES.md").read_text(encoding="utf-8"))
         # 观察期内不会移除旧构建。
         self.space.promote()
         self.assertEqual(len(self.space.catalog()["sources"]), 2)
-        index, build = self.round()
-        self.assertEqual([row["version"] for row in index], ["1.0.1"])
+        extended, build = self.round()
+        self.assertEqual([row["version"] for row in extended], ["1.0.1"])
         self.assertEqual(build["passes"], 1)
 
     def test_old_build_is_removed_only_after_enough_consecutive_rounds_and_days(self):

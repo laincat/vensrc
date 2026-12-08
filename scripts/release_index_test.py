@@ -48,6 +48,7 @@ def fixture(root, repository="example/source", official_version=None):
     entry = {k: item[k] for k in ("name", "key", "version", "fileName", "url", "minAppVersion")}
     entry["description"] = audit.source_annotation(item, {})
     locked = {**entry, "buildId": item["id"], "sha256": item["sha256"], "channel": "main",
+              "heatQualified": True,
               "runtimeProfile": "venerax", "status": "passed", "sample": item["sample"],
               "checkedAt": checked, "cliCommit": cli["commit"],
               "officialOriginal": audit.is_official_item(item)}
@@ -110,12 +111,14 @@ class ReleaseIndexTests(unittest.TestCase):
             output = workspace / 'stage'
             tag = release.stage(candidate, output, 'example/source')
             self.assertTrue(tag.startswith('rolling-'))
-            self.assertEqual(audit.load(output / 'index.json')[0]['key'], 'fixture')
-            self.assertEqual(audit.load(output / 'extended.json'), [])
+            # 候选按已批准的热度分层：测试 key 无热度证据，落在扩展。
+            self.assertEqual(audit.load(output / 'index.json'), [])
+            self.assertEqual(audit.load(output / 'extended.json')[0]['key'], 'fixture')
 
     def test_patrol_official_fallback_roundtrip_releases_main_and_extended(self):
-        for status in ("passed", "partial"):
-            with self.subTest(status=status), tempfile.TemporaryDirectory() as directory:
+        # 主／扩由热度分层决定，不再是整次状态：达标进主，未达标进扩展。
+        for status, qualified, counts in (("passed", True, (1, 0)), ("partial", False, (0, 1))):
+            with self.subTest(status=status, qualified=qualified), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 data = fixture(root, audit.OFFICIAL_REPOSITORY, "1.0.0")
                 state = data["audit-status.json"]
@@ -132,7 +135,8 @@ class ReleaseIndexTests(unittest.TestCase):
                 # Exercise the actual patrol producer and release consumer together.
                 with patch.object(audit, "ROOT", root), \
                         patch.dict(os.environ, {"AUDIT_RUN_URL": state["runUrl"]}):
-                    audit.publish(payload, root)
+                    audit.publish(payload, root,
+                                  heat={"fixture": {"site": "example.com", "qualified": qualified}})
                 destination = root / "release"
                 with patch.object(audit, "refresh_official_policy",
                                   return_value=data["official-exclusions.json"]) as refreshed:
@@ -141,8 +145,7 @@ class ReleaseIndexTests(unittest.TestCase):
                 current = audit.load(root / "data/audit-status.json")
                 self.assertEqual(current["officialExcludedBuilds"], 0)
                 self.assertEqual(current["officialOverrides"], 0)
-                self.assertEqual((current["main"], current["extended"]),
-                                 (1, 0) if status == "passed" else (0, 1))
+                self.assertEqual((current["main"], current["extended"]), counts)
                 notes = (destination / "release-notes.md").read_text(encoding="utf-8")
                 self.assertIn("同一 key 没有社区构建", notes)
                 self.assertIn("**0** 个严格高于官方版本", notes)

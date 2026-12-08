@@ -19,6 +19,7 @@ from urllib.parse import quote, unquote, urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 from prepare_client import prepare
 import account_evidence
+import subscription_lanes
 
 ROOT = Path(__file__).resolve().parents[1]
 OFFICIAL_REPOSITORY = "venera-app/venera-configs"
@@ -906,7 +907,7 @@ def subscription_score(item, source, excluded, authenticated):
             item.get("priority", 0), tuple(int(x) for x in re.findall(r"\d+", item["version"])[:3]))
 
 
-def publish(payload, destination, account=None):
+def publish(payload, destination, account=None, heat=None):
     (destination / "reports").mkdir(parents=True, exist_ok=True)
     catalog = validate_catalog(load(ROOT / "monitor/catalog.json"))
     note_config = load(ROOT / "monitor/source-notes.json")
@@ -919,6 +920,11 @@ def publish(payload, destination, account=None):
     jm_evidence = jm_records(ROOT, catalog["sources"], allow_missing=True)
     exclusions = official_policy(snapshot=payload.get("officialExclusions"))
     community = community_keys(catalog["sources"])
+    # 已批准的热度分层固定在一份审阅过的提交上；候选与冻结批次共用同一判据。
+    heat = subscription_lanes.heat_table(subscription_lanes.REPOSITORY) if heat is None else heat
+    mod_keys = set(subscription_lanes.MOD_KEYS)
+    mod_keys.update(item["key"] for item in catalog["sources"]
+                    if item["repository"].casefold() == SELF_MAINTAINED)
 
     def excluded(item):
         return excluded_official(item, exclusions, community)
@@ -959,6 +965,9 @@ def publish(payload, destination, account=None):
                 assert source["version"] == item["version"], "社区升级版必须使用 CLI 实际加载版本比较"
         display_item = {**item, "sample": record.get("sample", item["sample"])}
         rows.append((display_item, source, success))
+        # 本仓维护的 key 只收本仓构建，同 key 的上游版本不参与主／扩归属。
+        if item["key"] in mod_keys and item["repository"].casefold() != SELF_MAINTAINED:
+            continue
         if same_attempt and not success and eligible(item):
             proof = account_evidence.proof(ROOT, catalog, payload, account, item, record)
             if proof:
@@ -988,10 +997,15 @@ def publish(payload, destination, account=None):
             "fileName": item["fileName"], "url": item["url"],
             "minAppVersion": item["minAppVersion"], "description": description,
         }
-        channel = proof["channel"] if proof else ("main" if status == "passed" else "extended")
+        asset, _lane = subscription_lanes.lane(
+            item["key"], proof is not None, author_jm(item), heat, mod_keys)
+        channel = subscription_lanes.LANES[asset]
+        if proof:
+            channel = proof["channel"]
         {"main": main, "extended": extended, "mods": mods}[channel].append(entry)
         locks.append({
             **entry, "sha256": item["sha256"], "minAppVersion": item["minAppVersion"],
+            "heatQualified": subscription_lanes.qualified(heat, item["key"]),
             **({"repository": JM_REPO, "authorNotesSha256": {
                 file: jm_evidence[item["id"]][file]["sha256"] for file in JM_DOCUMENTS}}
                if author_jm(item) else {}),
@@ -1016,7 +1030,7 @@ def publish(payload, destination, account=None):
     locks.sort(key=lambda i: i["key"])
     assert len({i["key"] for i in main + extended + mods}) == len(locks)
     mods_path = generated_path(destination, "mods.json")
-    if mods or (account is not None and mods_path.exists()):
+    if mods or mods_path.exists():
         save(mods_path, sorted(mods, key=lambda item: item["key"]))
     for name, data in (("index.json", main), ("extended.json", extended), ("sources.lock.json", locks)):
         save(generated_path(destination, name), data)
@@ -2365,18 +2379,20 @@ def self_test():
                 "records": [{"id": item["id"], "source": source, "runtimeProfile": "venerax",
                              "inputs": item["sample"], "sample": item["sample"]}],
             }
+            # 主／扩按已批准的热度分层：这个自检 key 达标时才进主索引。
+            heat = {"sample": {"site": "example.com", "qualified": True}}
             with contextlib.redirect_stdout(io.StringIO()):
-                publish(payload, ROOT / "out")
+                publish(payload, ROOT / "out", heat=heat)
             assert len(load(ROOT / "out/subscriptions/index.json")) == 1
             payload["records"][0]["sample"] = {**item["sample"], "comicId": "1\udd65"}
             with contextlib.redirect_stdout(io.StringIO()):
-                publish(payload, ROOT / "out")
+                publish(payload, ROOT / "out", heat=heat)
             assert "1\ufffd" in (ROOT / "out/data/sources.zh.csv").read_text(encoding="utf-8-sig")
             source["status"] = "partial"
             source["stages"] = stages + [{"path": "account.login", "status": "skipped",
                                          "category": "credentials_missing"}]
             with contextlib.redirect_stdout(io.StringIO()):
-                publish(payload, ROOT / "out")
+                publish(payload, ROOT / "out", heat={})
             assert not load(ROOT / "out/subscriptions/index.json") and len(
                 load(ROOT / "out/subscriptions/extended.json")) == 1
             source["sourceSha256"] = "b" * 64
