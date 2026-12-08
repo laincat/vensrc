@@ -333,9 +333,12 @@ def login_annotation(item, description):
     没有同轮账号阅读凭据时无法靠 proof 自动加注；`loginRequired` 让人工批准的
     标注进入说明，且与已有 `；需登录` 幂等。
     """
-    if item.get("loginRequired") and not description.endswith("需登录"):
-        return description + "；需登录"
-    return description
+    suffixes = []
+    if item.get("loginRequired") and "需登录" not in description:
+        suffixes.append("需登录")
+    if item.get("searchUnavailable") and "站内无搜索" not in description:
+        suffixes.append("站内无搜索，仅支持分类浏览")
+    return description + "".join("；" + suffix for suffix in suffixes)
 
 
 def validate_catalog(catalog):
@@ -362,6 +365,7 @@ def validate_catalog(catalog):
         assert not item.get("allowMutations")
         assert isinstance(item.get("loginRequired", False), bool)
         assert isinstance(item.get("holdBack", False), bool), "holdBack 必须是布尔值"
+        assert isinstance(item.get("searchUnavailable", False), bool), "searchUnavailable 必须是布尔值"
         assert isinstance(item.get("settings", {}), dict)
         execution_policy(item)
         assert item.get("runtimeProfile") == "venerax"
