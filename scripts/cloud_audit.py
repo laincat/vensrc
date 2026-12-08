@@ -327,6 +327,17 @@ def source_annotation(item, notes, jm_evidence=None):
     return f"引用源：{repository}" if repository else "引用源：未知仓库"
 
 
+def login_annotation(item, description):
+    """匿名也需要登录才能用的构建，在说明末尾统一标「需登录」。
+
+    没有同轮账号阅读凭据时无法靠 proof 自动加注；`loginRequired` 让人工批准的
+    标注进入说明，且与已有 `；需登录` 幂等。
+    """
+    if item.get("loginRequired") and not description.endswith("需登录"):
+        return description + "；需登录"
+    return description
+
+
 def validate_catalog(catalog):
     assert catalog["schemaVersion"] == 1
     seen = set()
@@ -349,6 +360,7 @@ def validate_catalog(catalog):
             if item["sample"].get("keyword"):
                 assert item["sample"]["keyword"] == keywords[0], item["key"]
         assert not item.get("allowMutations")
+        assert isinstance(item.get("loginRequired", False), bool)
         assert isinstance(item.get("settings", {}), dict)
         execution_policy(item)
         assert item.get("runtimeProfile") == "venerax"

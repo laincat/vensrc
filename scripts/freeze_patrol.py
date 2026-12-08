@@ -242,6 +242,7 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
             description = prior['description']
         if proof and not description.endswith('需登录'):
             description += '；需登录'
+        description = audit.login_annotation(item, description)
         row = {field: item[field] for field in PUBLIC}
         row['description'] = description
         selected[key] = (name, row)
