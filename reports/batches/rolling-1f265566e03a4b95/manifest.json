@@ -1,0 +1,73 @@
+{
+  "previousTag": "rolling-1384fc4b775b899b",
+  "previousCommit": "d979bcdb8052d04914084876a4d02d36e2e2cb1c",
+  "previousBatch": "reports/batches/rolling-1384fc4b775b899b",
+  "previousAssets": {
+    "index.json": {
+      "count": 26,
+      "sha256": "9bcd37b5f4414000159390dc3eb87f809626b212548c0acfc94e04ac315ccd47"
+    },
+    "extended.json": {
+      "count": 65,
+      "sha256": "650c68c304c78015865e106eb735c9c6b94aa5f89762171cd0dd7d931fc8cf0e"
+    },
+    "mods.json": {
+      "count": 8,
+      "sha256": "bd13558ae28d37ebde78fa92af9bd7fb7de34e9443a311ec4141683eec9bebd9"
+    }
+  },
+  "assets": {
+    "index.json": {
+      "count": 25,
+      "sha256": "3fed54797c8406dfaca6217510195d546019d25bc2bc709352f0d254aab80e30"
+    },
+    "extended.json": {
+      "count": 65,
+      "sha256": "f619e81885da2c6bc4abca3568008e2909b944f7a3524e1d1c1dbd86786659c4"
+    },
+    "mods.json": {
+      "count": 9,
+      "sha256": "e83364af1c06cc6d1cfa4ff2c71f7d738a03e125f8f586807fc3e334d0457f29"
+    }
+  },
+  "changes": [
+    {
+      "key": "baihehui",
+      "reason": "extended.json → extended.json（更新 description）。本轮匿名阅读通过，固定站点热度未达主订阅门槛"
+    },
+    {
+      "key": "dingmanhua",
+      "reason": "extended.json → 移除。本轮未收录。本轮没有该 key 的锁定记录（候选未选中）；Angus-fw/venera-configs 1.0.5：image.download（请求超时）"
+    },
+    {
+      "key": "dongmanmanhua",
+      "reason": "extended.json → 移除。本轮未收录。本轮没有该 key 的锁定记录（候选未选中）；handahao666-boop/venera_comic_source 1.0.6：image.download（请求超时）"
+    },
+    {
+      "key": "gravuregalaxy",
+      "reason": "extended.json → 移除。本轮未收录。本轮没有该 key 的锁定记录（候选未选中）；LX7kM9/venera-configs 2.0.1：search.load（阶段超时）"
+    },
+    {
+      "key": "kuaikanmanhua",
+      "reason": "未收录 → extended.json。本轮匿名阅读通过，无固定站点热度证据"
+    },
+    {
+      "key": "laimanhua_split",
+      "reason": "未收录 → extended.json。本轮匿名阅读通过，固定站点热度未达主订阅门槛"
+    },
+    {
+      "key": "project_gutenberg",
+      "reason": "未收录 → extended.json。本轮匿名阅读通过，无固定站点热度证据"
+    },
+    {
+      "key": "wuxian",
+      "reason": "index.json → mods.json（更新 name、version、url、description）。本轮阅读通过，归入本仓维护的 MOD 订阅；来源仓库由 lx7km9/venera-configs 换为 laincat/vensrc。新增 MOD「无限动漫 · Vensrc MOD」1.2.1：相对原版 1.2.0 只改 parseList 的选择器——站点把卡片从 article.cu-card 改成 <a class=\"cu-card\">，旧选择器全部落空导致搜索与列表为空；标题、封面（data-cc-src）与集数沿用原字段，其余请求、分页与章节逻辑未改。"
+    }
+  ],
+  "runUrl": "https://github.com/laincat/vensrc/actions/runs/48030729580",
+  "checkedAt": "2026-12-08T09:43:58.676051+00:00",
+  "runAttempt": "1",
+  "catalogSha256": "efd47acdf0116ab20addf6ad4fe87d8ee3aa8abfd726497e65758ccd43e2a3c2",
+  "configCommit": "fae3e0cc2f027e0976f2da8df78fd62716f7e29c",
+  "accessRunUrl": "https://github.com/laincat/vensrc/actions/runs/48032485577"
+}
