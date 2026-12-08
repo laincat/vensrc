@@ -116,8 +116,9 @@ class FreezeTest(unittest.TestCase):
         self.assertEqual(heat['Komiic']['site'], 'komiic.com')
         self.assertFalse(heat['Komiic']['qualified'])
         self.assertTrue(heat['jmx']['qualified'])
-        prior = {n: freeze.blob(root, freeze.PREVIOUS_COMMIT, f'{freeze.PREVIOUS_BATCH}/{n}') for n in freeze.ASSETS}
-        self.assertEqual(freeze.identity(prior)[-1], freeze.PREVIOUS_TAG)
+        tag, commit, batch = freeze.subscription_lanes.baseline(root)
+        prior = {n: freeze.blob(root, commit, f'{batch}/{n}') for n in freeze.ASSETS}
+        self.assertEqual(freeze.identity(prior)[-1], tag, '批次的清单与自身内容标签必须一致')
 
     def test_empty_output_only(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(freeze, 'generate', return_value={'content-tag.txt': b'tag\n'}):

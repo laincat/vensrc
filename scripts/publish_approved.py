@@ -13,6 +13,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from rolling_release_archive import identity, retire
+import subscription_lanes
 
 # Old drafts verified against the four-release backup before the retention change.
 LEGACY = {467665715: 'rolling-d4ca032832fcfdc9', 467673770: 'rolling-d089cb8b3f4fb454',
@@ -35,7 +36,7 @@ ASSETS = {
     'extended.json': (64, 'fc3392600461b006a7198e7f169ed65e900ec1e3a921ce52bb85cec8901371a6'),
     'mods.json': (4, '5834ebffb08eca8caa90d400f56233d8d00d3420283fa12132190acaacf4d28f'),
 }
-MOD_KEYS = {'hot_manga', 'wnacg', 'private_myhl', 'hachiraw'}
+MOD_KEYS = set(subscription_lanes.MOD_KEYS)
 
 
 def require(ok, message):

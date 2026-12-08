@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 import account_evidence
 import account_patrol as accounts
 import cloud_audit as audit
+import subscription_lanes
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = (
@@ -116,8 +117,15 @@ def validate(root, check_latest=False):
                         candidate, latest_exclusions, community), False)
                         <= audit.subscription_score(item, record["source"], False, True)), "已有更优的匿名构建"
             else:
-                assert channel in ("main", "extended") and audit.core(record["source"])
-                assert (locked["status"] == "passed") == (channel == "main")
+                assert channel in ("main", "extended", "mods") and audit.core(record["source"])
+                if channel == "mods":
+                    # 本仓维护／合并的 key 独占 MOD，内容与版本由冻结批次单独审批。
+                    assert (item["key"] in subscription_lanes.MOD_KEYS
+                            or item["repository"].casefold() == audit.SELF_MAINTAINED)
+                else:
+                    # 主／扩按已批准的热度分层，而不是某一轮的整次状态。
+                    assert (channel == "main") == bool(
+                        locked.get("heatQualified") or audit.author_jm(item))
             assert entry["description"] == description
             for key, value in entry.items():
                 assert locked[key] == value

@@ -2,7 +2,6 @@
 import argparse
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-import csv
 from datetime import datetime, timedelta
 import json
 from pathlib import Path
@@ -14,13 +13,14 @@ import tempfile
 import cloud_audit as audit
 import release_index
 import publish_approved
+import subscription_lanes
 from publish_approved import require
+from subscription_lanes import HEAT_COMMIT, heat_table
 
-PREVIOUS_COMMIT = 'ec5e246bf6761997b446d4bef537f6f0bc2186f5'
-PREVIOUS_BATCH = 'reports/batches/official-four-a04e055'
-PREVIOUS_TAG = 'rolling-81e82523a37eff89'
-HEAT_COMMIT = '8a9cf179c6d62ceb3f98f70560157362e99735c8'
-ASSETS = ('index.json', 'extended.json', 'mods.json')
+PREVIOUS_COMMIT = None
+PREVIOUS_BATCH = None
+PREVIOUS_TAG = None
+ASSETS = subscription_lanes.ASSETS
 PUBLIC = ('name', 'key', 'version', 'fileName', 'url', 'minAppVersion')
 RUN_URL = r'https://github\.com/[\w.-]+/[\w.-]+/actions/runs/[1-9][0-9]*'
 
@@ -41,20 +41,7 @@ def identity(files):
 
 
 def heat_table(root):
-    def rows(name):
-        return csv.DictReader(blob(root, HEAT_COMMIT, f'data/popularity/{name}.csv').decode().splitlines())
-    sites = {r['key']: r['site'] for r in rows('sites')}
-    heat = {}
-    for r in rows('coverage'):
-        key = r['key']
-        require(sites[key] == r['site'], 'Heat/site mismatch for ' + key)
-        heat[key] = {field: r[field] for field in ('site', '2026-09', '2026-10')}
-        heat[key]['qualified'] = r['qualified'] == '1'
-    # The official Komiic key postdates coverage. The two reviewed site variants agree.
-    variants = [h for h in heat.values() if h['site'] == 'komiic.com']
-    require(variants and all(h == variants[0] for h in variants), 'Ambiguous Komiic heat')
-    heat['Komiic'] = variants[0]
-    return heat
+    return subscription_lanes.heat_table(root, HEAT_COMMIT)
 
 
 def bind(state, clients, account, access):
@@ -160,6 +147,10 @@ def validated_round(root, config):
 def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
              previous_batch=PREVIOUS_BATCH, previous_tag=PREVIOUS_TAG):
     require(__debug__, 'Validator requires Python assertions')
+    if previous_commit is None or previous_batch is None or previous_tag is None:
+        require(previous_commit is None and previous_batch is None and previous_tag is None,
+                'Previous release identity must be given together')
+        previous_tag, previous_commit, previous_batch = subscription_lanes.baseline(root)
     config = (root / 'config-commit.txt').read_text(encoding='ascii').strip()
     require(re.fullmatch('[a-f0-9]{40}', config), 'Invalid config commit')
     require(re.fullmatch('[a-f0-9]{40}', previous_commit) and
@@ -183,6 +174,7 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
     policy, community = audit.official_policy(root), audit.community_keys(items)
     locks = {r['key']: r for r in audit.load(root / 'data/sources.lock.json')}
     records = {r['id']: r for r in clients['records']}
+    login_sites = {site['key']: site for site in account.get('sites', []) if site.get('records')}
     notes = audit.load(root / 'monitor/source-notes.json')['notes']
     prior_rows = {r['key']: r for data in previous.values() for r in json.loads(data)}
     decisions, selected, builds = {}, {}, {}
@@ -209,26 +201,25 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
                     why = '缺少本轮合格锁定记录'
                 details.append(f"{i['repository']} {i['version']}：{why}")
                 decision['records'].append({'id': i['id'], 'status': source['status'], 'reason': why})
+            attempted = login_sites.get(key)
+            if attempted:
+                # 需登录的源没有合规阅读凭据时，说清是登录链路没通过，而不是只报匿名失败。
+                states = '、'.join(sorted({row['source']['status'] for row in attempted['records']}))
+                details.append(f"同轮登录阅读凭据未通过（{states}）")
             decision['reason'] = '本轮未收录。' + ('；'.join(details) if details else '本轮审阅目录无此 key')
             continue
         same_lock = lock and lock['buildId'] == item['id']
         proof = lock.get('readingProof') if same_lock else None
-        h = heat.get(key)
-        if key in mod_keys:
-            name, reason = 'mods.json', '本轮阅读通过，归入本仓维护的 MOD 订阅'
-        elif proof:
-            name, reason = 'extended.json', '本轮仅凭同次登录阅读凭据进入扩展订阅'
-        elif audit.author_jm(item):
-            name, reason = 'index.json', '本轮匿名阅读通过，依照已批准的 BB-CHICKEN 原版主订阅归属'
-        elif h and h['qualified']:
-            name, reason = 'index.json', f"本轮匿名阅读通过，{h['site']} 连续两月热度达标"
-        else:
-            name = 'extended.json'
-            reason = '本轮匿名阅读通过，' + ('固定站点热度未达主订阅门槛' if h else '无固定站点热度证据')
+        name, reason = subscription_lanes.lane(
+            key, proof is not None, audit.author_jm(item), heat, mod_keys)
         if not same_lock:
             reason += '；据同轮巡检记录择优选取维护版'
         description = lock['description'] if same_lock else audit.source_annotation(item, notes)
         prior = prior_rows.get(key)
+        if prior and audit.pinned_repository(prior['url']) != audit.pinned_repository(item['url']):
+            # 换库会替换客户端脚本并清除源内登录及数据，更新日志必须写明。
+            reason += (f"；来源仓库由 {audit.pinned_repository(prior['url'])} "
+                       f"换为 {audit.pinned_repository(item['url'])}")
         if (prior and all(prior[k] == item[k] for k in ('url', 'version'))
                 and description == '引用源：' + item['repository'] and not prior['description'].endswith('需登录')):
             description = prior['description']
@@ -239,7 +230,7 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
         selected[key] = (name, row)
         builds[key] = item
         decision.update(asset=name, reason=reason, buildId=item['id'], status=records[item['id']]['source']['status'],
-                        eligibility='authenticated' if proof else 'anonymous-core', heat=h)
+                        eligibility='authenticated' if proof else 'anonymous-core', heat=heat.get(key))
         if proof:
             decision['readingProof'] = proof
         if same_lock and 'authorNotesSha256' in lock:
