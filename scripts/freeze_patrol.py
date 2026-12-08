@@ -30,6 +30,47 @@ PUBLIC = ('name', 'key', 'version', 'fileName', 'url', 'minAppVersion')
 RUN_URL = r'https://github\.com/[\w.-]+/[\w.-]+/actions/runs/[1-9][0-9]*'
 
 
+# 视为瞬时的失败类别：只有这些类别造成的 MOD 缺口才允许用 --allow-missing-mod 放行。
+TRANSIENT_CATEGORIES = frozenset({'timeout', 'source_timeout', 'http_error', 'connection_reset', 'rate_limited'})
+
+
+def mod_gap_report(mods_keys, records):
+    """本批 mods 相对 MOD_KEYS 的缺口：每个缺失 key 的本轮失败类别，以及是否全属瞬时类。"""
+    missing = sorted(set(subscription_lanes.MOD_KEYS) - set(mods_keys))
+    report = []
+    for key in missing:
+        categories = set()
+        for record in records.values():
+            source = record['source']
+            if source['key'] != key:
+                continue
+            categories.update(stage.get('category') or stage['status'] for stage in source['stages']
+                              if stage['status'] not in ('passed', 'recovered'))
+        report.append({'key': key, 'categories': sorted(categories),
+                       'transient': bool(categories) and categories <= TRANSIENT_CATEGORIES})
+    return report
+
+
+def check_mod_set(mods_keys, records, allowed=()):
+    """mods.json 的 key 集合按 MOD_KEYS 校验。
+
+    默认要求严格相等；给了 allowed（--allow-missing-mod）时，缺失的 key 必须与清单完全一致，
+    多给、少给都失败，并返回缺口记录（写进冻结批次与 Release 说明）。
+    """
+    mods_keys, allowed = set(mods_keys), set(allowed)
+    extra = sorted(mods_keys - set(subscription_lanes.MOD_KEYS))
+    if extra:
+        raise ValueError('mods 出现 MOD_KEYS 之外的 key：' + ', '.join(extra))
+    gaps = mod_gap_report(mods_keys, records)
+    missing = {gap['key'] for gap in gaps}
+    if missing != allowed:
+        raise ValueError('本批 MOD 缺口与 --allow-missing-mod 不一致（实际缺：{}；参数：{}）'.format(
+            ', '.join(sorted(missing)) or '无', ', '.join(sorted(allowed)) or '无'))
+    if not missing:
+        subscription_lanes.require_mod_set(mods_keys)
+    return gaps
+
+
 def encoded(value):
     return (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf8')
 
@@ -163,7 +204,7 @@ def validated_round(root, config):
 
 
 def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
-             previous_batch=PREVIOUS_BATCH, previous_tag=PREVIOUS_TAG):
+             previous_batch=PREVIOUS_BATCH, previous_tag=PREVIOUS_TAG, allow_missing_mods=()):
     require(__debug__, 'Validator requires Python assertions')
     if previous_commit is None or previous_batch is None or previous_tag is None:
         require(previous_commit is None and previous_batch is None and previous_tag is None,
@@ -267,15 +308,17 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
         for key, receipt in zip(builds, pool.map(verify, builds), strict=True):
             decisions[key]['readback'] = receipt
     files, changes = assemble(previous, selected, decisions)
-    # 本批 mods 必须与声明的 MOD_KEYS 完全一致：某个 MOD 源本轮失败时宁可冻结失败，
-    # 不要静默把 key 从 MOD 里漏掉。
-    subscription_lanes.require_mod_set(row['key'] for row in json.loads(files['mods.json']))
+    # 本批 mods 默认必须与 MOD_KEYS 完全相等；只有显式 --allow-missing-mod 时才允许缺口，
+    # 且缺口清单会写进 manifest/evidence 与 Release 说明，不静默。
+    gaps = check_mod_set((row['key'] for row in json.loads(files['mods.json'])), records, allow_missing_mods)
+    gap_fields = {'modGaps': gaps} if gaps else {}
     assets, sums, tag = identity(files)
     provenance = {k: state[k] for k in ('runUrl', 'checkedAt', 'runAttempt', 'catalogSha256')}
     provenance.update(configCommit=config, accessRunUrl=access['diagnosticRunUrl'])
     manifest = dict(previousTag=prior_tag, previousCommit=previous_commit, previousBatch=previous_batch,
-                    previousAssets=prior_assets, assets=assets, changes=changes, **provenance)
-    evidence = dict(**provenance, heatCommit=HEAT_COMMIT, cliCommit=state['cli']['commit'], keys=decisions)
+                    previousAssets=prior_assets, assets=assets, changes=changes, **gap_fields, **provenance)
+    evidence = dict(**provenance, heatCommit=HEAT_COMMIT, cliCommit=state['cli']['commit'], keys=decisions,
+                    **gap_fields)
     return {**files, 'manifest.json': encoded(manifest), 'evidence.json': encoded(evidence),
             'SHA256SUMS': sums, 'content-tag.txt': (tag + '\n').encode('ascii')}
 
@@ -334,6 +377,13 @@ if __name__ == '__main__':
     parser.add_argument('--previous-commit', default=PREVIOUS_COMMIT)
     parser.add_argument('--previous-batch', default=PREVIOUS_BATCH)
     parser.add_argument('--previous-tag', default=PREVIOUS_TAG)
+    parser.add_argument('--allow-missing-mod', default='',
+                        help='显式允许本批缺失的 MOD key（逗号分隔）；缺口与原因会写进批次与 Release 说明')
     args = parser.parse_args()
+    allowed = tuple(sorted({key.strip() for key in args.allow_missing_mod.split(',') if key.strip()}))
+    unknown = set(allowed) - set(subscription_lanes.MOD_KEYS)
+    if unknown:
+        parser.error('--allow-missing-mod 含 MOD_KEYS 之外的 key：' + ', '.join(sorted(unknown)))
     print(freeze(args.root.resolve(), args.output.resolve(), previous_commit=args.previous_commit,
-                 previous_batch=args.previous_batch, previous_tag=args.previous_tag, add_account_key=args.add_account_key))
+                 previous_batch=args.previous_batch, previous_tag=args.previous_tag,
+                 add_account_key=args.add_account_key, allow_missing_mods=allowed))
