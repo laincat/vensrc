@@ -1,0 +1,77 @@
+{
+  "previousTag": "rolling-9dfbb87f042adf63",
+  "previousCommit": "bcb2e4fd1f9533c0bc4dc7b9a935e245f753eafa",
+  "previousBatch": "reports/batches/rolling-9dfbb87f042adf63",
+  "previousAssets": {
+    "index.json": {
+      "count": 26,
+      "sha256": "0b886000d15a638786354270625102990eabe320e0ac09294c2ebec0cca89aea"
+    },
+    "extended.json": {
+      "count": 66,
+      "sha256": "1596e59b2061e915b6ced8972e8e1dc479401e1be95cda4fcbf044869bbe61e1"
+    },
+    "mods.json": {
+      "count": 4,
+      "sha256": "5834ebffb08eca8caa90d400f56233d8d00d3420283fa12132190acaacf4d28f"
+    }
+  },
+  "assets": {
+    "index.json": {
+      "count": 26,
+      "sha256": "9bcd37b5f4414000159390dc3eb87f809626b212548c0acfc94e04ac315ccd47"
+    },
+    "extended.json": {
+      "count": 65,
+      "sha256": "650c68c304c78015865e106eb735c9c6b94aa5f89762171cd0dd7d931fc8cf0e"
+    },
+    "mods.json": {
+      "count": 8,
+      "sha256": "bd13558ae28d37ebde78fa92af9bd7fb7de34e9443a311ec4141683eec9bebd9"
+    }
+  },
+  "changes": [
+    {
+      "key": "comick",
+      "reason": "index.json → mods.json（更新 name、version、url、description）。本轮阅读通过，归入本仓维护的 MOD 订阅；来源仓库由 lx7km9/venera-configs 换为 laincat/vensrc。新增 MOD「comick · Vensrc MOD」1.3.1：相对原版 1.3.0 只改 search.load 的 maxPage 计算——站点结构变化后 total/per_page 得 NaN 被判非法，改为有限值才计算、否则取 1。"
+    },
+    {
+      "key": "dingmanhua",
+      "reason": "未收录 → extended.json。本轮匿名阅读通过，固定站点热度未达主订阅门槛"
+    },
+    {
+      "key": "dongmanmanhua",
+      "reason": "未收录 → extended.json。本轮匿名阅读通过，固定站点热度未达主订阅门槛"
+    },
+    {
+      "key": "guixiu_pic",
+      "reason": "extended.json → mods.json（更新 name、version、fileName、url、description）。本轮阅读通过，归入本仓维护的 MOD 订阅；来源仓库由 meaninglesslyy/venera-config 换为 laincat/vensrc。新增 MOD「闺秀网 · Vensrc MOD」1.2.1：相对原版 1.2.0 只改搜索分页——第 2 页原拼成 /关键词_页码.html（404），改为 search.php?q=关键词&page=页码；其余解析与分类未改。"
+    },
+    {
+      "key": "hentaifox",
+      "reason": "未收录 → index.json。本轮匿名阅读通过，hentaifox.com 连续两月热度达标"
+    },
+    {
+      "key": "isamanhua",
+      "reason": "extended.json → mods.json（更新 name、version、url、description）。本轮阅读通过，归入本仓维护的 MOD 订阅；来源仓库由 yhqy-dev/venera-sources 换为 laincat/vensrc。新增 MOD「爱飒漫画 · Vensrc MOD」1.0.1：相对原版 1.0.0 只重写 search.load——上游搜索页 /search/?keywords= 已下线（404），改调同站 /api/serachcomic 并用 comic_id、comic_name、最新章节名构造列表；详情、章节与图片逻辑未改。"
+    },
+    {
+      "key": "kanman",
+      "reason": "extended.json → mods.json（更新 name、version、url、description）。本轮阅读通过，归入本仓维护的 MOD 订阅；来源仓库由 junkrat9527/venera-sources 换为 laincat/vensrc。新增 MOD「看漫画 · Vensrc MOD」2.2.8：相对原版 2.2.7 只改 search.load——搜索接口已不再返回封面字段，改为 cover 缺失时按漫画 id 生成站内封面；请求、解析、分页与章节逻辑未改。"
+    },
+    {
+      "key": "laimanhua_split",
+      "reason": "extended.json → 移除。本轮未收录。本轮没有该 key 的锁定记录（候选未选中）；handahao666-boop/venera_comic_source 1.2.1：comic.loadInfo（返回结构或样本不满足契约）"
+    },
+    {
+      "key": "ykmh",
+      "reason": "未收录 → extended.json。本轮匿名阅读通过，固定站点热度未达主订阅门槛"
+    }
+  ],
+  "runUrl": "https://github.com/laincat/vensrc/actions/runs/48019582938",
+  "checkedAt": "2026-12-08T08:35:47.172285+00:00",
+  "runAttempt": "1",
+  "catalogSha256": "760a63711d661914781a566a134caac60848851f4f8d02067261e3fed7f2350c",
+  "configCommit": "bdda0a55bd6a01433d24fed9ef985771c06773cf",
+  "accessRunUrl": "https://github.com/laincat/vensrc/actions/runs/48021154871"
+}
