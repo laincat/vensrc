@@ -44,6 +44,19 @@ def heat_table(root):
     return subscription_lanes.heat_table(root, HEAT_COMMIT)
 
 
+def absent_causes(lock, candidates, attempted):
+    """Why a key has no selection: missing lock, unknown build, or failed login evidence."""
+    causes = []
+    if lock is None:
+        causes.append('本轮没有该 key 的锁定记录（候选未选中）')
+    elif not any(item['id'] == lock['buildId'] for item in candidates):
+        causes.append(f"锁定构建 {lock['buildId'][:12]}… 不在本轮审阅目录")
+    if lock is not None and 'readingProof' not in lock and attempted:
+        states = '、'.join(sorted({row['source']['status'] for row in attempted['records']}))
+        causes.append(f"同轮登录阅读凭据未通过（{states}）")
+    return causes
+
+
 def bind(state, clients, account, access):
     run, attempt = state['runUrl'], state['runAttempt']
     require(re.fullmatch(RUN_URL, run) and re.fullmatch('[1-9][0-9]*', attempt), 'Invalid patrol identity')
@@ -150,7 +163,9 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
     if previous_commit is None or previous_batch is None or previous_tag is None:
         require(previous_commit is None and previous_batch is None and previous_tag is None,
                 'Previous release identity must be given together')
-        previous_tag, previous_commit, previous_batch = subscription_lanes.baseline(root)
+        # 新批次必须接在已发布的最新批准批次后面；root 常是旧配置提交的检出，不能当基线。
+        previous_tag, previous_commit, previous_batch = subscription_lanes.baseline(
+            subscription_lanes.REPOSITORY)
     config = (root / 'config-commit.txt').read_text(encoding='ascii').strip()
     require(re.fullmatch('[a-f0-9]{40}', config), 'Invalid config commit')
     require(re.fullmatch('[a-f0-9]{40}', previous_commit) and
@@ -186,6 +201,8 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
         if not item:
             details = []
             decision['records'] = []
+            # “没有锁定记录”和“有记录但凭据不合格”是两件事，不能都写成登录没过。
+            details.extend(absent_causes(lock, candidates, login_sites.get(key)))
             for i in candidates:
                 source = records[i['id']]['source']
                 failure = audit.core_break(source)
@@ -201,11 +218,6 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
                     why = '缺少本轮合格锁定记录'
                 details.append(f"{i['repository']} {i['version']}：{why}")
                 decision['records'].append({'id': i['id'], 'status': source['status'], 'reason': why})
-            attempted = login_sites.get(key)
-            if attempted:
-                # 需登录的源没有合规阅读凭据时，说清是登录链路没通过，而不是只报匿名失败。
-                states = '、'.join(sorted({row['source']['status'] for row in attempted['records']}))
-                details.append(f"同轮登录阅读凭据未通过（{states}）")
             decision['reason'] = '本轮未收录。' + ('；'.join(details) if details else '本轮审阅目录无此 key')
             continue
         same_lock = lock and lock['buildId'] == item['id']
