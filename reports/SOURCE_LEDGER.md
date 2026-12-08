@@ -26,6 +26,36 @@
 - 以上进退全部来自巡检与规则，没有手改其它 key；三附件逐地址回读过字节（freeze 的 readback），
   发布后再用带随机 query 的地址复核过 sha256。
 
+## 批次轮次记录
+
+### rolling-786c7b65e7c9d8c7：采用 48090320714，比较过 48093701942
+
+两轮跑在同一份清单上（`be39be63` 及其后的状态提交），记录 260 个构建，两轮差异如下（类别取自 stage 的 `category`）：
+
+| key | 48090320714（采用，97 个锁定） | 48093701942（未采用，96 个锁定） |
+| --- | --- | --- |
+| baihehui | 无锁定：`search.load` `auth_required`（需登录）+ `comic.loadEp` `timeout` | 完全一致，同一构建同样两类失败 |
+| damotu | 无锁定：`search.load` `timeout`、`explore` `source_timeout`（worker 被终止） | 同左，同类超时 |
+| ciyuandao | 无锁定：`image.download` `timeout`（两次 10 秒超时） | 有锁定（匿名，status failed，失败在非核心阶段） |
+| mh1234_fixed | 无锁定：`categoryComics.load` `contract_violation`（列表为空）+ `comic.loadEp` `timeout` | 有锁定（匿名，status failed） |
+| fourkhd | 有锁定（passed） | 无锁定：`explore[1].load`、`comic.loadInfo` `timeout` |
+| jm | 有锁定（main，status failed，非核心阶段失败） | 无锁定：三个构建的 `search`/`explore`/`categoryComics` 全是 `http_error`（「服务器临时不可用 (500)」） |
+| picacg | 有锁定（extended + 同轮账号阅读证据） | 无锁定：匿名 `search.load` `auth_required`、`explore` `config_error`（Not logged in），且该轮账号证据没有落盘 |
+
+判定依据：
+
+- 不采用 48093701942 的直接原因是它多丢了 `jm`（三个构建全部 5xx，`http_error`）和 `fourkhd`（纯 `timeout`），
+  两者都属于瞬时类；`jm` 是主订阅 key，丢掉影响最大。
+- `picacg` 按新规则单独点名：未采用轮里它是 `auth_required`/`config_error`，属稳定类。但它是需登录源，
+  匿名路径本来就失败，收录靠同轮账号证据——上一批和采用轮都是同一构建加阅读证据，说明这轮是账号证据没落盘，
+  不是站点回归。以后遇到同类情形必须像本条这样写明，不能只挑更绿的一轮。
+- `baihehui` 两轮表现一致（`auth_required`），属**稳定变化**（站点搜索改为需登录），本次未收录与换轮无关；
+  它长期在 extended 里标「需登录」，下一批账号证据到位即可回归，否则按 C 记录。
+- `damotu`、`ciyuandao`、`mh1234_fixed`、`fourkhd` 的失败都是超时或空列表，属瞬时类，不另挂任务：
+  巡检每轮重测，恢复即自动回归；只有连续 3 轮以上仍不在、且原因为稳定类时才单独上报。
+
+规则本身见 [`docs/巡检与自动化.md`](../docs/巡检与自动化.md) 的「轮次选择与冻结说明」。
+
 ## 逐 key 处置
 
 | key | 定性 | 处置 | 依据 |
