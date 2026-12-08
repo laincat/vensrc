@@ -120,10 +120,13 @@ class FrozenPublicationTest(unittest.TestCase):
             self.public.side_effect = [b'stale', b'fresh']
             pub.verify_public_files({'mods.json': b'fresh'})
             self.assertEqual(wait.call_count, 1)
-            self.public.side_effect = [b'stale'] * 3
+            self.public.side_effect = [b'stale'] * pub.PUBLIC_ATTEMPTS
             with self.assertRaisesRegex(ValueError, 'Public latest download differs'):
                 pub.verify_public_files({'mods.json': b'fresh'})
-            self.assertEqual(wait.call_count, 3)
+            self.assertEqual(wait.call_count, pub.PUBLIC_ATTEMPTS)
+        # 等待总时长至少两分钟：CDN 切换 Latest 的旧缓存常见 1–2 分钟。
+        paused = sum(min(5 * (n + 1), 15) for n in range(pub.PUBLIC_ATTEMPTS - 1))
+        self.assertGreaterEqual(paused, 120)
 
     def test_previous_public_download_failure_prevents_writes(self):
         assets = [dict(id=i, name=n, size=len(self.previous[n]), digest='sha256:' + meta['sha256'])

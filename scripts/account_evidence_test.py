@@ -110,6 +110,21 @@ class AccountEvidenceTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             release.validate(self.root)
 
+    def test_missing_run_identity_fails_instead_of_dropping_the_proof(self):
+        audit.save(self.root / 'data/account-results.json', self.account)
+        for key, message in (('GITHUB_RUN_ATTEMPT', '缺少 run 身份'), ('AUDIT_RUN_URL', '缺少 run 身份'),
+                             ('GITHUB_REF', '缺少 run 身份')):
+            with self.subTest(missing=key), patch.dict(os.environ, {key: ''}), \
+                    self.assertRaisesRegex(ValueError, message):
+                audit.publish(self.patrol, self.root, self.account)
+        for key, value in (('GITHUB_RUN_ATTEMPT', '1'), ('AUDIT_RUN_URL', self.envelope['runUrl'] + '9'),
+                           ('GITHUB_REF', 'refs/heads/other')):
+            with self.subTest(wrong=key), patch.dict(os.environ, {key: value}), \
+                    self.assertRaisesRegex(ValueError, '身份不一致'):
+                audit.publish(self.patrol, self.root, self.account)
+        with patch.dict(os.environ, {'AUDIT_RUN_URL': '', 'GITHUB_RUN_ATTEMPT': '', 'GITHUB_REF': ''}):
+            audit.publish(self.patrol, self.root)
+
     def test_jm_account_proof_keeps_author_notes_and_protected_public_assets(self):
         repository = Path(__file__).resolve().parents[1]
         item = next(item for item in audit.load(repository / 'monitor/catalog.json')['sources']

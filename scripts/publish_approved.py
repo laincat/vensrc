@@ -262,21 +262,25 @@ class FrozenBatch:
         return cls(previous_tag, previous_assets, previous, assets, files, notes)
 
 
+# latest/download 走 CDN，刚切换 Latest 时常见 1–2 分钟旧缓存；给足等待但不放宽判定。
+PUBLIC_ATTEMPTS = 10
+
+
 def verify_public_files(files):
     for name, expected in files.items():
         url = f'https://github.com/{REPO}/releases/latest/download/{name}'
-        for attempt in range(3):
+        for attempt in range(PUBLIC_ATTEMPTS):
             try:
                 if download(url) == expected:
                     break
             except HTTPError as exc:
-                if exc.code not in (404, 408, 429, 500, 502, 503, 504) or attempt == 2:
+                if exc.code not in (404, 408, 429, 500, 502, 503, 504) or attempt == PUBLIC_ATTEMPTS - 1:
                     raise
             except (TimeoutError, URLError):
-                if attempt == 2:
+                if attempt == PUBLIC_ATTEMPTS - 1:
                     raise
-            require(attempt < 2, 'Public latest download differs: ' + name)
-            time.sleep(2 ** (attempt + 1))
+            require(attempt < PUBLIC_ATTEMPTS - 1, 'Public latest download differs: ' + name)
+            time.sleep(min(5 * (attempt + 1), 15))
 
 
 def verify_release_assets(record, assets):
