@@ -48,7 +48,9 @@ class CliPatchTests(unittest.TestCase):
 
     def test_patch_relaxes_max_page_and_is_recorded_with_its_hash(self):
         directory = self.fixture(STRICT)
-        with patch.object(audit, "ROOT", directory):
+        max_page = tuple(e for e in audit.CLI_PATCHES if e["target"] == "src/validate.js")
+        with patch.object(audit, "ROOT", directory), \
+                patch.object(audit, "CLI_PATCHES", max_page):
             applied = audit.apply_cli_patches(directory)
         self.assertEqual(len(applied), 1)
         record = applied[0]
@@ -64,14 +66,18 @@ class CliPatchTests(unittest.TestCase):
 
     def test_upstream_already_relaxed_is_not_patched_again(self):
         directory = self.fixture(RELAXED)
-        with patch.object(audit, "ROOT", directory):
+        max_page = tuple(e for e in audit.CLI_PATCHES if e["target"] == "src/validate.js")
+        with patch.object(audit, "ROOT", directory), \
+                patch.object(audit, "CLI_PATCHES", max_page):
             applied = audit.apply_cli_patches(directory)
         self.assertEqual(applied[0]["status"], "upstream")
         self.assertEqual((directory / "src/validate.js").read_text(encoding="utf-8"), RELAXED)
 
     def test_unknown_upstream_shape_stops_instead_of_silently_skipping(self):
         directory = self.fixture("export function comicList() { return []; }\n")
-        with patch.object(audit, "ROOT", directory):
+        max_page = tuple(e for e in audit.CLI_PATCHES if e["target"] == "src/validate.js")
+        with patch.object(audit, "ROOT", directory), \
+                patch.object(audit, "CLI_PATCHES", max_page):
             with self.assertRaisesRegex(ValueError, "需要人工复核"):
                 audit.apply_cli_patches(directory)
 

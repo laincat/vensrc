@@ -1,0 +1,142 @@
+diff --git a/src/config.js b/src/config.js
+index 622596c..54e17a8 100644
+--- a/src/config.js
++++ b/src/config.js
+@@ -166,6 +166,7 @@ export function validateConfig(raw) {
+       if (
+         ![
+           "keyword",
++          "keywords",
+           "searchOptions",
+           "comicId",
+           "epId",
+@@ -180,7 +181,7 @@ export function validateConfig(raw) {
+         ].includes(k)
+       )
+         fail(`Unknown ${key}.inputs field: ${k}`);
+-    for (const k of ["searchOptions", "categoryOptions"])
++    for (const k of ["searchOptions", "categoryOptions", "keywords"])
+       if (
+         inputs[k] !== undefined &&
+         (!Array.isArray(inputs[k]) ||
+diff --git a/src/engine.js b/src/engine.js
+index 193bde2..0e6da8a 100644
+--- a/src/engine.js
++++ b/src/engine.js
+@@ -47,7 +47,7 @@ export async function inspectSource(job, send) {
+   async function step(
+     path,
+     action,
+-    { args, expect, validate = true, repeat = false } = {},
++    { args, expect, validate = true, repeat = false, note } = {},
+   ) {
+     if (completed.has(path) && !repeat) return;
+     completed.add(path);
+@@ -74,6 +74,7 @@ export async function inspectSource(job, send) {
+         durationMs: Date.now() - start,
+         input: args ? summarize(args) : undefined,
+         output: summarize(value),
++        ...(note ? { note } : {}),
+       };
+       results.push(result);
+       send({ kind: "stage.result", result });
+@@ -104,7 +105,7 @@ export async function inspectSource(job, send) {
+     getArgs = () => [],
+     after,
+     validate = true,
+-    { repeat = false } = {},
++    { repeat = false, note } = {},
+   ) {
+     const { owner, value } = resolveCapability(source, path);
+     if (typeof value !== "function") return;
+@@ -124,7 +125,7 @@ export async function inspectSource(job, send) {
+         if (after) await after(out, args);
+         return out;
+       },
+-      { validate: false, repeat },
++      { validate: false, repeat, note },
+     );
+     return result;
+   }
+@@ -178,7 +179,7 @@ export async function inspectSource(job, send) {
+     }
+     missing("Provide inputs.category and optional categoryParam");
+   }
+-  async function list(path, makeArgs, explore = false) {
++  async function list(path, makeArgs, explore = false, note) {
+     let first, previous, next;
+     const token = /loadNext|loadWithNext/.test(path);
+     const custom = settings.cases?.[path];
+@@ -195,6 +196,8 @@ export async function inspectSource(job, send) {
+         previous = comics.map((c) => String(c.id));
+         next = value?.next;
+       },
++      true,
++      note ? { note } : {},
+     );
+     if (!first || custom || policy.pages <= 1) return;
+     const owner = resolveCapability(source, path).owner;
+@@ -708,17 +711,55 @@ export async function inspectSource(job, send) {
+         },
+         { validate: false },
+       );
++    // 三态搜索判定：主关键词拿到空列表时，按 inputs.keywords 顺序试备选样本词；
++    // 任一备选词有结果就用它跑正式阶段，并在阶段上记 sampleKeyword（样本敏感）。
++    // 探测本身报错（404／结构异常）不吞掉正式阶段，仍由正式阶段判失败。
++    const searchOptions = () =>
++      input().searchOptions ??
++      optionDefaults(source.search.optionList, undefined, true);
++    const searchKeywords = () => {
++      const declared = Array.isArray(input().keywords)
++        ? input().keywords.filter((k) => typeof k === "string" && k.trim())
++        : [];
++      const primary =
++        typeof input().keyword === "string" && input().keyword
++          ? input().keyword
++          : declared[0];
++      return primary
++        ? [primary, ...declared.filter((k) => k !== primary)]
++        : declared;
++    };
++    let searchKeyword = searchKeywords()[0];
++    let sampleKeyword;
++    if (searchKeywords().length > 1 && has("search.load")) {
++      const probe = async (kw) =>
++        comicList(
++          await source.search.load.call(source.search, kw, searchOptions(), 1),
++          { explore: false, allowEmpty: true },
++        ).length > 0;
++      try {
++        if (!(await probe(searchKeywords()[0])))
++          for (const kw of searchKeywords().slice(1))
++            if (await probe(kw)) {
++              searchKeyword = kw;
++              sampleKeyword = kw;
++              break;
++            }
++      } catch (_) {
++        sampleKeyword = undefined;
++      }
++    }
+     const searchArgs = (page, next, token = false) => {
+-      if (typeof input().keyword !== "string" || !input().keyword)
++      if (typeof searchKeyword !== "string" || !searchKeyword)
+         missing("Provide inputs.keyword");
+-      return [
+-        input().keyword,
+-        input().searchOptions ??
+-          optionDefaults(source.search.optionList, undefined, true),
+-        token ? next : page,
+-      ];
++      return [searchKeyword, searchOptions(), token ? next : page];
+     };
+-    await list("search.load", (p, n) => searchArgs(p, n));
++    await list(
++      "search.load",
++      (p, n) => searchArgs(p, n),
++      false,
++      sampleKeyword ? { sampleKeyword } : undefined,
++    );
+     await list("search.loadNext", (p, n) => searchArgs(p, n, true));
+     for (let i = 0; i < (source.explore?.length ?? 0); i++) {
+       await list(
