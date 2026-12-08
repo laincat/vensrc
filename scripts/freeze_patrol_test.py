@@ -143,24 +143,52 @@ class FreezeTest(unittest.TestCase):
             self.assertEqual((output / 'content-tag.txt').read_bytes(), b'tag\n')
 
 
-    def test_mod_gap_needs_explicit_allowance_and_reports_categories(self):
+    def gap_fixture(self, categories=('timeout',)):
         mods = set(subscription_lanes.MOD_KEYS)
         records = {'b1': {'source': {'key': 'toomics', 'stages': [
-            {'path': 'search.load', 'status': 'failed', 'category': 'timeout'},
+            *({'path': 'search.load', 'status': 'failed', 'category': category} for category in categories),
             {'path': 'comic.loadEp', 'status': 'passed'}]}}}
+        return mods, mods - {'toomics'}, records
+
+    def test_missing_mod_without_allowance_fails(self):
+        mods, without, records = self.gap_fixture()
         self.assertEqual(freeze.check_mod_set(mods, records), [])
-        without = mods - {'toomics'}
-        with self.assertRaises(ValueError):
-            freeze.check_mod_set(without, records)  # 缺 key 又没给参数 → 失败
+        with self.assertRaises(ValueError) as caught:
+            freeze.check_mod_set(without, records)
+        self.assertIn('缺：toomics', str(caught.exception))
+
+    def test_allowance_matching_gap_passes_and_is_recorded(self):
+        _, without, records = self.gap_fixture()
         gaps = freeze.check_mod_set(without, records, {'toomics'})
         self.assertEqual(gaps, [{'key': 'toomics', 'categories': ['timeout'], 'transient': True}])
-        for allowed in ({'toomics', 'wnacg'}, {'wnacg'}, set()):
-            with self.subTest(allowed=allowed), self.assertRaises(ValueError):
-                freeze.check_mod_set(without, records, allowed)  # 多给或少给都失败
+        manifest, evidence = freeze.record_mod_gaps({'changes': []}, {'keys': {}}, gaps)
+        self.assertEqual(manifest['modGaps'], gaps)
+        self.assertEqual(evidence['modGaps'], gaps)
+        self.assertEqual(json.loads(freeze.encoded(manifest))['modGaps'][0]['key'], 'toomics')
+        empty = freeze.record_mod_gaps({}, {}, [])
+        self.assertNotIn('modGaps', empty[0])
+        self.assertNotIn('modGaps', empty[1])
+
+    def test_allowance_mismatch_fails(self):
+        _, without, records = self.gap_fixture()
+        for allowed in ({'toomics', 'wnacg'}, {'wnacg'}, {'toomics', 'not_a_mod'}):
+            with self.subTest(allowed=sorted(allowed)), self.assertRaises(ValueError):
+                freeze.check_mod_set(without, records, allowed)
         with self.assertRaises(ValueError):
-            freeze.check_mod_set(mods | {'not_a_mod'}, records)  # MOD_KEYS 之外的 key 一律失败
-        records['b1']['source']['stages'][0]['category'] = 'contract_violation'
-        self.assertFalse(freeze.check_mod_set(without, records, {'toomics'})[0]['transient'])
+            freeze.check_mod_set(without | {'not_a_mod'}, records)
+
+    def test_allowance_without_gap_fails(self):
+        mods, _, records = self.gap_fixture()
+        for allowed in ({'wnacg'}, {'toomics'}):
+            with self.subTest(allowed=sorted(allowed)), self.assertRaises(ValueError):
+                freeze.check_mod_set(mods, records, allowed)
+        self.assertEqual(freeze.check_mod_set(mods, records, set()), [])
+
+    def test_gap_categories_mark_non_transient_failures(self):
+        _, without, records = self.gap_fixture(('contract_violation',))
+        gap, = freeze.check_mod_set(without, records, {'toomics'})
+        self.assertEqual(gap['categories'], ['contract_violation'])
+        self.assertFalse(gap['transient'])
 
 if __name__ == '__main__':
     unittest.main()
