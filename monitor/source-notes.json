@@ -10,6 +10,7 @@
     "06d36f543c88ac53c3ede9ede0fe605899551edec304916e8c4fff3a69888668": "v2.2.8 本版：搜索接口已不再返回封面字段，normalizeCover 拿到空串被判整条非法；改为在 cover 缺失时按 id 生成站内封面地址。\n相对原来源：基于 Junkrat9527/venera-sources 2.2.7，仅改 search.load 的封面兜底，请求、解析、分页与章节逻辑未改。",
     "5c57dae785767c335d11e1c5d4ad711fd4b1ce8de4eef850c6b6c6b1f0535866": "v1.0.1 本版：上游搜索页 /search/?keywords= 已下线（404），改调同站 /api/serachcomic 并用 comic_id、comic_name、最新章节名构造列表。\n相对原来源：基于 YHQY-Dev/venera-sources 1.0.0，仅重写 search.load，详情、章节与图片逻辑未改。",
     "85700255a16393396d9d861bed6e990cab5f7593ad4e8c68c33e0a0e357491a0": "v1.2.1 本版：搜索第 2 页原拼成 /关键词_页码.html，站点该地址 404；改为 search.php?q=关键词&page=页码。\n相对原来源：基于 meaninglesslyy/venera-config 1.2.0，仅改搜索分页地址，其余解析与分类未改。",
-    "a8648e1e5c7734871f6b0b177ff05faff99d088e55b14784add151c29f6e691e": "v1.3.1 本版：搜索页结构变化后 total/per_page 算出 NaN，契约校验判 maxPage 非法导致搜索失败；改为有限值才计算、否则取 1。\n相对原来源：基于 LX7kM9/venera-configs 1.3.0，仅改 search.load 的 maxPage 计算。"
+    "a8648e1e5c7734871f6b0b177ff05faff99d088e55b14784add151c29f6e691e": "v1.3.1 本版：搜索页结构变化后 total/per_page 算出 NaN，契约校验判 maxPage 非法导致搜索失败；改为有限值才计算、否则取 1。\n相对原来源：基于 LX7kM9/venera-configs 1.3.0，仅改 search.load 的 maxPage 计算。",
+    "259d318959f7c22d69a7066795ddc63d740acfdb947edaa26eb662d50fffb2cf": "v1.2.1 本版：站点列表与搜索结果已改成 <a class=\"cu-card\"> 卡片，旧选择器 article.cu-card / a.comicpic_col6 / .cat2_list a 全部落空，搜索与列表恒空；补上 a.cu-card 并保留旧选择器，标题、封面（data-cc-src）与集数沿用原有字段。\n相对原来源：基于 LX7kM9/venera-configs 1.2.0，仅改 parseList 的选择器，请求、分页与章节逻辑未改。"
   }
 }
