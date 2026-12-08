@@ -361,6 +361,7 @@ def validate_catalog(catalog):
                 assert item["sample"]["keyword"] == keywords[0], item["key"]
         assert not item.get("allowMutations")
         assert isinstance(item.get("loginRequired", False), bool)
+        assert isinstance(item.get("holdBack", False), bool), "holdBack 必须是布尔值"
         assert isinstance(item.get("settings", {}), dict)
         execution_policy(item)
         assert item.get("runtimeProfile") == "venerax"
@@ -1051,6 +1052,9 @@ def publish(payload, destination, account=None, heat=None):
             proof = account_evidence.proof(ROOT, catalog, payload, account, item, record)
             if proof:
                 proofs[item["id"]] = proof
+        if item.get("holdBack"):
+            # 观察期未满的构建照常巡检并出报告，但不参与本轮选择，已发布版本继续生效。
+            continue
         score = subscription_score(item, source, not eligible(item), item["id"] in proofs)
         if item["key"] not in selected or score > selected[item["key"]][0]:
             selected[item["key"]] = (score, item, source, record.get("sample", item["sample"]))
