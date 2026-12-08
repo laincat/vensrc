@@ -123,6 +123,30 @@ def request(url, api=False):
     return data
 
 
+def verify_sources(catalog, fetch=request):
+    """发布/巡检前逐个 GET 固定源码地址，确认 200 且字节哈希等于锁定值。
+
+    配置里的 url、id、sha256 都是人写的，rebase 重写提交或拼错 sha 时字段仍然自洽，
+    只有真的按地址取一次字节才能当场发现。返回 (通过数, 失败列表)。
+    """
+    items = {item["id"]: item for item in catalog["sources"]}
+
+    def check(item):
+        try:
+            data = fetch(item["url"])
+        except Exception as error:  # noqa: BLE001 - 只报告，不吞掉具体原因
+            return {"key": item["key"], "url": item["url"], "reason": text(error)}
+        digest = sha(data)
+        if digest != item["sha256"] or digest != item["id"]:
+            return {"key": item["key"], "url": item["url"],
+                    "reason": f"字节哈希不符：取到 {digest[:16]}…，锁定 {item['sha256'][:16]}…"}
+        return None
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        bad = [row for row in pool.map(check, items.values()) if row]
+    return len(items) - len(bad), bad
+
+
 def pinned(url):
     return bool(re.fullmatch(
         r"https://raw\.githubusercontent\.com/[^/]+/[^/]+/[a-f0-9]{40}/.+\.js", url))
@@ -2462,7 +2486,7 @@ def self_test():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["setup-cli", "discover", "patrol", "publish", "promote",
-                                            "classify", "self-test"])
+                                            "classify", "verify-sources", "self-test"])
     parser.add_argument("--work", type=Path, default=Path(".work"))
     parser.add_argument("--input", type=Path)
     parser.add_argument("--output", type=Path, default=Path(".work/candidate"))
@@ -2489,6 +2513,15 @@ def main():
             print(f"::warning::候选试跑结果未能汇总，本轮只发布已审阅构建：{text(error)}", flush=True)
     elif args.command == "promote":
         promote()
+    elif args.command == "verify-sources":
+        catalog = load(ROOT / "monitor/catalog.json")
+        validate_catalog(catalog)
+        ok, bad = verify_sources(catalog)
+        for row in bad:
+            print(f"::error::{row['key']} {row['url']} —— {row['reason']}", flush=True)
+        print(f"固定源码地址核验：{ok} 个通过，{len(bad)} 个失败", flush=True)
+        if bad:
+            raise SystemExit(1)
     elif args.command == "classify":
         classify(args.input, args.work.resolve() / "classification.json")
     else:

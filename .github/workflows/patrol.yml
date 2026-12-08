@@ -107,6 +107,8 @@ jobs:
         run: python3 -m unittest discover -s scripts -p '*_test.py'
       - name: 每次巡检前获取最新 venera-patrol-cli 并安装锁定依赖
         run: python3 scripts/cloud_audit.py setup-cli --work "$RUNNER_TEMP/venera"
+      - name: 逐个 GET 固定源码地址，核对 200 与锁定哈希
+        run: python3 scripts/cloud_audit.py verify-sources
       - name: 检查上游及三个自用仓库的变动（不执行新代码）
         env:
           GH_TOKEN: ${{ github.token }}
