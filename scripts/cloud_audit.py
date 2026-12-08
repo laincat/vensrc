@@ -316,7 +316,14 @@ def validate_catalog(catalog):
         assert item["id"] not in seen, "同字节源码只能入库一次"
         seen.add(item["id"])
         assert isinstance(item["key"], str) and item["key"] and len(item["key"]) <= 120
-        assert set(item["sample"]) <= {"keyword", "comicId", "epId", "searchOptions"}
+        assert set(item["sample"]) <= {"keyword", "keywords", "comicId", "epId", "searchOptions"}
+        keywords = item["sample"].get("keywords")
+        if keywords is not None:
+            assert isinstance(keywords, list) and 1 <= len(keywords) <= 5, item["key"]
+            assert all(isinstance(k, str) and k.strip() for k in keywords), item["key"]
+            assert len(set(keywords)) == len(keywords), item["key"]
+            if item["sample"].get("keyword"):
+                assert item["sample"]["keyword"] == keywords[0], item["key"]
         assert not item.get("allowMutations")
         assert isinstance(item.get("settings", {}), dict)
         execution_policy(item)
@@ -404,6 +411,15 @@ CLI_PATCHES = (
         "target": "src/validate.js",
         "requires": "if (result?.maxPage !== undefined)",
         "provides": "if (result?.maxPage != null)",
+    },
+    {
+        # 搜索判定要能区分「站点没有这个词的结果」和「源/接口坏了」：
+        # 主关键词拿到空列表时按 inputs.keywords 顺序试备选样本词，
+        # 任一备选词有结果就让正式阶段用它跑通，并在阶段上记 sampleKeyword。
+        "file": "patches/venera-patrol-cli-search-keywords.patch",
+        "target": "src/engine.js",
+        "requires": "      if (typeof input().keyword !== \"string\" || !input().keyword)",
+        "provides": "三态搜索判定",
     },
 )
 
@@ -1855,6 +1871,8 @@ def slim_record(record):
         kept = {name: stage[name] for name in ("path", "status", "category") if stage.get(name) is not None}
         if stage.get("reason"):
             kept["reason"] = text(stage["reason"])
+        if isinstance(stage.get("note"), dict) and stage["note"].get("sampleKeyword"):
+            kept["note"] = {"sampleKeyword": text(stage["note"]["sampleKeyword"])}
         if stage["path"] == "runtime.load" and "output" in stage:
             kept["output"] = stage["output"]
         stages.append(kept)
