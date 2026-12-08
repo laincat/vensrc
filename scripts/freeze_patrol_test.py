@@ -61,6 +61,18 @@ class FreezeTest(unittest.TestCase):
         self.assertIsNone(freeze.choose('jmx', [{'id': 'jmx'}], None, {}, set(), {}, set()))
         self.assertEqual(freeze.choose('jmx', [{'id': 'jmx'}], {'buildId': 'jmx'}, {}, set(), {}, set()), {'id': 'jmx'})
 
+    def test_missing_lock_and_failed_login_are_different_reasons(self):
+        account = {'records': [{'source': {'status': 'partial'}}]}
+        candidates = [{'id': 'a' * 64}]
+        self.assertEqual(freeze.absent_causes(None, candidates, account),
+                         ['本轮没有该 key 的锁定记录（候选未选中）'])
+        self.assertIn('不在本轮审阅目录',
+                      freeze.absent_causes({'buildId': 'b' * 64}, candidates, account)[0])
+        self.assertEqual(freeze.absent_causes({'buildId': 'a' * 64, 'readingProof': {'mode': 'authenticated'}},
+                                              candidates, account), [])
+        self.assertEqual(freeze.absent_causes({'buildId': 'a' * 64}, candidates, account),
+                         ['同轮登录阅读凭据未通过（partial）'])
+
     def test_readback(self):
         raw = b"key = 'k'\nname = 'Declared'\nversion = '1.0.0'\nminAppVersion = '1.0.0'\n"
         digest = freeze.audit.sha(raw)
