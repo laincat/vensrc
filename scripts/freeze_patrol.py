@@ -51,6 +51,14 @@ def mod_gap_report(mods_keys, records):
     return report
 
 
+def record_mod_gaps(manifest, evidence, gaps):
+    """把本批显式放行的 MOD 缺口写进 manifest 与 evidence（发布说明据此生成）。"""
+    if gaps:
+        manifest['modGaps'] = gaps
+        evidence['modGaps'] = gaps
+    return manifest, evidence
+
+
 def check_mod_set(mods_keys, records, allowed=()):
     """mods.json 的 key 集合按 MOD_KEYS 校验。
 
@@ -311,14 +319,13 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
     # 本批 mods 默认必须与 MOD_KEYS 完全相等；只有显式 --allow-missing-mod 时才允许缺口，
     # 且缺口清单会写进 manifest/evidence 与 Release 说明，不静默。
     gaps = check_mod_set((row['key'] for row in json.loads(files['mods.json'])), records, allow_missing_mods)
-    gap_fields = {'modGaps': gaps} if gaps else {}
     assets, sums, tag = identity(files)
     provenance = {k: state[k] for k in ('runUrl', 'checkedAt', 'runAttempt', 'catalogSha256')}
     provenance.update(configCommit=config, accessRunUrl=access['diagnosticRunUrl'])
     manifest = dict(previousTag=prior_tag, previousCommit=previous_commit, previousBatch=previous_batch,
-                    previousAssets=prior_assets, assets=assets, changes=changes, **gap_fields, **provenance)
-    evidence = dict(**provenance, heatCommit=HEAT_COMMIT, cliCommit=state['cli']['commit'], keys=decisions,
-                    **gap_fields)
+                    previousAssets=prior_assets, assets=assets, changes=changes, **provenance)
+    evidence = dict(**provenance, heatCommit=HEAT_COMMIT, cliCommit=state['cli']['commit'], keys=decisions)
+    record_mod_gaps(manifest, evidence, gaps)
     return {**files, 'manifest.json': encoded(manifest), 'evidence.json': encoded(evidence),
             'SHA256SUMS': sums, 'content-tag.txt': (tag + '\n').encode('ascii')}
 
