@@ -907,7 +907,36 @@ def subscription_score(item, source, excluded, authenticated):
             item.get("priority", 0), tuple(int(x) for x in re.findall(r"\d+", item["version"])[:3]))
 
 
+def proof_environment(payload, account):
+    """同轮登录凭据只能用在真实 run 身份上；身份缺失或不一致必须显式失败。
+
+    早先这里把不匹配当成“本轮没有凭据”，proof 被静默丢掉、锁里少一条，
+    冻结阶段只能写出误导性的理由。现在宁可整轮失败，也不允许降级。
+    """
+    if account is None:
+        return False
+    patrol = (payload.get("runUrl"), payload.get("runAttempt"), payload.get("ref"))
+    recorded = (account.get("runUrl"), account.get("runAttempt"), account.get("ref"))
+    names = ("AUDIT_RUN_URL", "GITHUB_RUN_ATTEMPT", "GITHUB_REF")
+    current = tuple(os.environ.get(name) for name in names)
+    missing = [name for name, value in zip(names, current) if not value]
+    if missing:
+        raise ValueError(
+            "本轮有账号证据，但发布环境缺少 run 身份：" + "、".join(missing)
+            + "。不得静默丢弃同轮登录凭据；冻结发布请使用 CI 产出的候选 artifact。")
+    if recorded != patrol or current != patrol:
+        raise ValueError(
+            f"账号证据与本轮巡检身份不一致：巡检={patrol}、账号={recorded}、环境={current}。"
+            "不得静默丢弃同轮登录凭据。")
+    return True
+
+
 def publish(payload, destination, account=None, heat=None):
+    """生成候选订阅、锁与报告。
+
+    冻结发布只能使用 CI 巡检产出的候选 artifact（自带真实 run 身份）；本地重跑仅供诊断，
+    缺少 AUDIT_RUN_URL/GITHUB_RUN_ATTEMPT/GITHUB_REF 时会被 proof_environment 拒绝。
+    """
     (destination / "reports").mkdir(parents=True, exist_ok=True)
     catalog = validate_catalog(load(ROOT / "monitor/catalog.json"))
     note_config = load(ROOT / "monitor/source-notes.json")
@@ -941,9 +970,7 @@ def publish(payload, destination, account=None, heat=None):
     identity = local_client_identity(ROOT)
     seen, selected, rows = set(), {}, []
     proofs = {}
-    same_attempt = (account and payload.get("runUrl") == os.environ.get("AUDIT_RUN_URL")
-                    and payload.get("runAttempt") == os.environ.get("GITHUB_RUN_ATTEMPT")
-                    and payload.get("ref") == os.environ.get("GITHUB_REF"))
+    same_attempt = proof_environment(payload, account)
     for record in payload["records"]:
         item = items[record["id"]]
         assert record["id"] not in seen

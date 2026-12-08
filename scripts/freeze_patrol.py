@@ -1,4 +1,9 @@
-"""Freeze three release assets from an overlaid config checkout and one patrol attempt."""
+"""Freeze three release assets from an overlaid config checkout and one patrol attempt.
+
+冻结发布一律使用 CI 巡检产出的候选 artifact（data/、reports/、subscriptions/ 与同轮访问结果）
+覆盖到 config-commit 检出目录；本地重跑候选只用于诊断，缺少真实 run 身份时 publish 会直接失败，
+不会静默丢弃账号凭据。
+"""
 import argparse
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -317,7 +322,8 @@ def freeze(root, output, *, add_account_key=None, **options):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__, epilog='输入必须是 CI 候选 artifact；本地重跑仅用于诊断。')
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--add-account-key', help='Only append this newly verified login-required key')
