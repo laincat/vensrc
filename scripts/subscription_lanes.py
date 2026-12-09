@@ -17,8 +17,8 @@ HEAT_COMMIT = '8a9cf179c6d62ceb3f98f70560157362e99735c8'
 # 历史快照（official-four 那一批）的 mods 只有四个 key，单独留在 LEGACY_MOD_KEYS，
 # 发布脚本核对旧快照时用它，不要拿现在的 MOD_KEYS 去套旧附件。
 MOD_KEYS = frozenset({
-    'comick', 'guixiu_pic', 'hachiraw', 'hot_manga', 'isamanhua', 'kanman',
-    'lanraragi', 'private_myhl', 'rawdevart', 'toomics', 'wnacg', 'wuxian',
+    'comick', 'guixiu_pic', 'hachiraw', 'hentaifox', 'hot_manga', 'isamanhua',
+    'kanman', 'lanraragi', 'private_myhl', 'rawdevart', 'toomics', 'wnacg', 'wuxian',
 })
 LEGACY_MOD_KEYS = frozenset({'hot_manga', 'wnacg', 'private_myhl', 'hachiraw'})
 ASSETS = ('index.json', 'extended.json', 'mods.json')
