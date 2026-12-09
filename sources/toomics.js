@@ -2,7 +2,7 @@
 // Based on the Keiyoushi contributors' Mihon extension.
 // https://github.com/keiyoushi/extensions-source/tree/db87bdbe77f8209d47cf5665b43ccd3ee7a3395f/src/all/toomics
 class ToomicsChineseSource extends ComicSource {
-    config = {"name":"Toomics 玩漫（繁中）","baseUrl":"https://global.toomics.com","key":"toomics","version":"1.0.1","updateUrl":"https://raw.githubusercontent.com/laincat/vensrc/main/sources/toomics.js"};
+    config = {"name":"Toomics 玩漫（繁中）","baseUrl":"https://global.toomics.com","key":"toomics","version":"1.0.2","updateUrl":"https://raw.githubusercontent.com/laincat/vensrc/main/sources/toomics.js"};
     name = this.config.name;
     key = this.config.key;
     version = this.config.version;
@@ -120,6 +120,9 @@ class ToomicsChineseSource extends ComicSource {
         let payload;
         try { payload = JSON.parse(res.body); } catch (_) { throw new Error("Toomics 搜尋格式已變化。"); }
         if (!payload || typeof payload !== "object") throw new Error("Toomics 搜尋格式已變化。");
+        // 2026-12-09 起站点把 ES 结果直接内联在 searchResult.hits，不再下发 sEs* 与 end_page；
+        // 老的“先取下发参数、再打 ES 主机”路径保留，站点回滚时仍可用。
+        if (payload.searchResult && typeof payload.searchResult === "object") return this.hitsPage(payload.searchResult);
         if (payload.end_page) return { comics: [], maxPage: page };
 
         const query = String(payload.sEsQuery || "");
@@ -152,6 +155,11 @@ class ToomicsChineseSource extends ComicSource {
 
         let json;
         try { json = JSON.parse(result.body); } catch (_) { throw new Error("Toomics 搜尋結果不是 JSON"); }
+        return this.hitsPage(json);
+    }
+
+    // 结果体统一整理成漫画列表；老路径（ES 响应）与新路径（内联 searchResult）共用。
+    hitsPage(json) {
         const hits = json?.hits?.hits;
         if (!Array.isArray(hits)) throw new Error("Toomics 搜尋結果缺少 hits");
 
