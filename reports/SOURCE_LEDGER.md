@@ -64,6 +64,25 @@
 - 以上除两条 MOD 外全部来自巡检与规则，没有手改其它 key；三附件逐地址回读过字节（freeze 的 readback），
   发布后再用带随机 query 的地址复核过 sha256。
 
+## 批次范围：rolling-2bdd7842f79e1430 → rolling-7bbe1bbee1e39959
+
+- **订阅契约新增可选字段 `selfHosted`**，缺失即 `false`。本批不是重新取样：用同一轮巡检
+  （run 48260979500、同轮访问 48262763339、config 提交 `680fbaa`）按修好的白名单重冻结一次，
+  条目选取、分层与 MOD 集合不变。
+- **index 22 → 22、extended 65 → 65**：一条都没动，两个附件字节与上一批完全相同
+  （`01807cd2…`、`74fb7697…`）。
+- **mods 13 → 13**：只有 `lanraragi` 的条目多了 `selfHosted: true`，其余 12 条一个字段都没多；
+  mods 从 `96f5e906…` 变为 `a1ab6506…`。
+- 原来的缺口：`monitor/catalog.json` 早就有 3 处 `selfHosted: true`，但巡检候选、冻结与账号增量三处
+  字段白名单都没带上它，线上 mods.json 一条 `selfHosted` 都没有——客户端拿不到「这是自托管、别自动装」
+  的标记，Nekularity 与 VeneraX 里的自托管处理成了死代码。现三处统一走
+  `cloud_audit.subscription_row()`；发布白名单与冻结前的逐条核对都按「只在为真时写 `true`，缺失即 false」
+  判定，写 `false` 也算错。
+- 测试：`self_hosted_test.py` 的 `test_published_entries_carry_self_hosted_only_when_true`（自托管必带、
+  普通条目必不带）与 `test_subscription_contract_fields_are_shared_by_every_producer`（三处白名单同源，
+  白名单收进多余字段或写成 `false` 直接拒），冻结侧 `freeze_patrol_test.py` 的
+  `test_release_rows_carry_the_self_hosted_marker_only_when_true`。
+
 ## 批次轮次记录
 
 ### rolling-2bdd7842f79e1430：采用 48260979500（单轮，无换轮）

@@ -132,7 +132,8 @@ def changelog(previous, current, *, previous_tag=PREVIOUS, tag=TAG, assets=ASSET
         if reasons is not None:
             if old and new:
                 labels = {'name': '名称', 'version': '版本', 'url': '脚本地址', 'description': '说明',
-                          'minAppVersion': '最低客户端版本', 'fileName': '文件名'}
+                          'minAppVersion': '最低客户端版本', 'fileName': '文件名',
+                          'selfHosted': '自托管标记'}
                 fields = [labels.get(field, field) for field in sorted(old[1].keys() | new[1].keys())
                           if field not in old[1] or field not in new[1] or old[1][field] != new[1][field]]
                 if old[0] != new[0]:

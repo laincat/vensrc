@@ -43,6 +43,11 @@ SELF_HOSTED_CONVENTIONS = (
     ("请求头", r"Network\.(?:get|post|put|delete)\([^)\r\n]*headers"),
     ("分页", r"['\"]start['\"]|\bstart\s*="),
 )
+# 公开订阅条目的字段契约。基础字段每条都有；可选字段只在确实为真时写入，缺失即 false。
+# 客户端（Nekularity／VeneraX）按「没有这个字段」处理非自托管源，所以不要写 `selfHosted: false`：
+# 写 false 不改变客户端行为，只会让普通条目多一个字段、让更新日志凭空多出字段变更。
+SUBSCRIPTION_FIELDS = ("name", "key", "version", "fileName", "url", "minAppVersion")
+SUBSCRIPTION_OPTIONAL_FIELDS = ("selfHosted",)
 # 上游线索检索：社区仓库的命名并不统一，单一关键词会漏掉大量在维护的源仓库。
 SEARCH_QUERIES = (
     "venera in:name,description",
@@ -363,6 +368,18 @@ def item_annotation(item, description):
 def is_self_hosted(item):
     """自托管源：地址与凭据由用户填写，清单里的默认值只是示例。"""
     return item.get("selfHosted") is True
+
+
+def subscription_row(item):
+    """公开订阅行的基础字段，加上仅为真时出现的可选标记。
+
+    `selfHosted` 是订阅契约里的可选字段：只有自托管构建写 `true`，其它条目根本不出这个键。
+    生成端（巡检候选、冻结批次、账号增量）都必须走这里，白名单校验才对得上。
+    """
+    row = {field: item[field] for field in SUBSCRIPTION_FIELDS}
+    if is_self_hosted(item):
+        row["selfHosted"] = True
+    return row
 
 
 def selfhosted_contract(item, source):
@@ -1176,11 +1193,7 @@ def publish(payload, destination, account=None, heat=None):
             description = item_annotation(
                 item, account_evidence.description(
                     ROOT, item, annotations, proof["channel"] if proof else None))
-        entry = {
-            "name": item["name"], "key": item["key"], "version": item["version"],
-            "fileName": item["fileName"], "url": item["url"],
-            "minAppVersion": item["minAppVersion"], "description": description,
-        }
+        entry = {**subscription_row(item), "description": description}
         asset, _lane = subscription_lanes.lane(
             item["key"], proof is not None, author_jm(item), heat, mod_keys,
             self_hosted=self_hosted)

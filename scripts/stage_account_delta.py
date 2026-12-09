@@ -20,7 +20,9 @@ import publish_approved as frozen
 ROOT = Path(__file__).resolve().parents[1]
 CHANNELS = {'main': 'index.json', 'extended': 'extended.json', 'mods': 'mods.json'}
 PROTECTED = set(SPECS) | {'jm'}
-SUBSCRIPTION_FIELDS = ('name', 'key', 'version', 'fileName', 'url', 'minAppVersion')
+# 与巡检／冻结同一份契约：可选字段只在为真时出现，缺失即 false（见 audit.subscription_row）。
+SUBSCRIPTION_FIELDS = audit.SUBSCRIPTION_FIELDS
+SUBSCRIPTION_OPTIONAL_FIELDS = audit.SUBSCRIPTION_OPTIONAL_FIELDS
 
 
 def encoded(value):
@@ -99,7 +101,7 @@ def approved_rows(root, files, account, patrol=None):
         if channel == 'mods':
             row = frozen_mods[key].copy()
         else:
-            row = {field: item[field] for field in SUBSCRIPTION_FIELDS}
+            row = audit.subscription_row(item)
         row['description'] = account_evidence.description(root, item, notes, channel)
         approved.append((channel, row))
         decisions[key] = {'status': 'approved', 'buildId': build, 'readingProof': proof}

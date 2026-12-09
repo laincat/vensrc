@@ -74,11 +74,18 @@ def validate(root, check_latest=False):
     assert all(state.get(channel, 0) == len(entries) for channel, entries in entries_by_channel.items())
     for channel, entries in entries_by_channel.items():
         for entry in entries:
-            assert set(entry) == {
-                "name", "key", "version", "fileName", "url", "minAppVersion", "description",
-            }, "公开订阅含白名单以外字段"
+            allowed = {*audit.SUBSCRIPTION_FIELDS, "description"}
+            optional = set(audit.SUBSCRIPTION_OPTIONAL_FIELDS)
+            assert allowed <= set(entry) <= allowed | optional, "公开订阅含白名单以外字段"
             locked = by_key[entry["key"]]
             item = items[locked["buildId"]]
+            self_hosted = audit.is_self_hosted(item)
+            # 可选字段的约定：只在为真时出现，写了就必须是 `true`；缺失即 false。
+            # 候选可能是契约补齐前的旧产物，所以缺失不在这里判错；生成端必须写，由 freeze
+            # 的发布前校验和 self_hosted_test 守住。
+            if "selfHosted" in entry:
+                assert entry["selfHosted"] is True, "selfHosted 只能写成 true，缺失即 false"
+                assert self_hosted, "selfHosted 标记与清单声明不一致"
             assert not audit.excluded_official(item, latest_exclusions, community), \
                 "禁止收录不符合官方版本规则的构建"
             assert locked.get("officialOriginal", False) == audit.is_official_item(item), \
@@ -87,7 +94,6 @@ def validate(root, check_latest=False):
                 assert locked["officialVersion"] == exclusions["versions"][item["key"]]
             assert not audit.excluded_jm(item), "jm 只允许指定作者的固定源码"
             author_jm = audit.author_jm(item)
-            self_hosted = audit.is_self_hosted(item)
             description = audit.item_annotation(
                 item, audit.source_annotation(item, note_config["notes"], jm_evidence))
             if author_jm:
