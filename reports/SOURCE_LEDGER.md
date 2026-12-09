@@ -4,13 +4,14 @@
 
 ## 当前线上
 
-- Release：`rolling-2bdd7842f79e1430`（2026-12-09T08:43:29Z）
+- Release：`rolling-7bbe1bbee1e39959`（2026-12-09T09:28:25Z）
 - 三附件：index 22 / extended 65 / mods 13
-- 冻结提交 `532cc572f910dbf0c5a2f1fb11a7af2edbf78646`；巡检 run 48260979500；同轮访问 run 48262763339
+- 冻结提交 `56d6f223e4e86fa1084caf9f110ecc3479e00be4`；巡检 run 48260979500；同轮访问 run 48262763339
+- 订阅契约新增可选字段 `selfHosted`：只在自托管构建上写 `true`，缺失即 `false`。本批 mods 里只有
+  `lanraragi` 带这个标记，其余 12 条与 index／extended 全部条目都没多字段
 - 回读：三个固定下载地址带随机 query 重新拉取，sha256 与当批 `SHA256SUMS` 逐字节一致
-  （index `01807cd2c52ff115…`、extended `74fb76975124f6da…`、mods `96f5e90697821de2…`）；
-  `hentaifox` 1.0.1 与 `toomics` 1.0.2 两条固定地址另拉一次：200，10106 B / 13476 B，
-  sha256 `1357da63…` / `55cf85b4…`，与清单一致；旧 Release `rolling-a8ecc8d5f122454a` 已按流程删除
+  （index `01807cd2c52ff115…` 7933 B、extended `74fb76975124f6da…` 22383 B、
+  mods `a1ab6506ba40fd0a…` 8640 B）；旧 Release `rolling-2bdd7842f79e1430`（474891057）已按流程删除
 
 ## 批次范围：rolling-1384fc4b775b899b → rolling-1f265566e03a4b95
 
