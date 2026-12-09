@@ -1,0 +1,72 @@
+{
+  "previousTag": "rolling-a8ecc8d5f122454a",
+  "previousCommit": "b50fdcad9751ab2eb7a435bde9494ff066f06f92",
+  "previousBatch": "reports/batches/rolling-a8ecc8d5f122454a",
+  "previousAssets": {
+    "index.json": {
+      "count": 24,
+      "sha256": "b473921d23f882111c15af8be21f3f8d05bf5b319f99131f9d8d15f11fe1bc78"
+    },
+    "extended.json": {
+      "count": 67,
+      "sha256": "73bb1d06b3e30019ff4fac4f782288f168b20eb8b5e26ce3e0652fc4d5a97d7a"
+    },
+    "mods.json": {
+      "count": 12,
+      "sha256": "ce75b54479767d7f11191a44fa9a5af1e1bd9ee770800ea10987a14d0ceb3463"
+    }
+  },
+  "assets": {
+    "index.json": {
+      "count": 22,
+      "sha256": "01807cd2c52ff1159f3e7973d9dcbe05ba296ed2d6b653ad1a0b45f3bc85c448"
+    },
+    "extended.json": {
+      "count": 65,
+      "sha256": "74fb76975124f6daf5c51cb4ba44cabf735fde74ddba64b1357358b4ea3ec865"
+    },
+    "mods.json": {
+      "count": 13,
+      "sha256": "96f5e90697821de26793932b079e49bb24f53f2d0148dc924115f3ed4558099b"
+    }
+  },
+  "changes": [
+    {
+      "key": "copy_manga_multi_accounts",
+      "reason": "index.json → 移除。本轮未收录。本轮没有该 key 的锁定记录（候选未选中）；venera-app/venera-configs 1.4.1：comic.loadEp（网络错误）"
+    },
+    {
+      "key": "damotu",
+      "reason": "extended.json → 移除。本轮未收录。本轮没有该 key 的锁定记录（候选未选中）；token1008/venera-cn-64bit 1.0.0：image.download（请求超时）"
+    },
+    {
+      "key": "dingmanhua",
+      "reason": "未收录 → extended.json。本轮匿名阅读通过，固定站点热度未达主订阅门槛"
+    },
+    {
+      "key": "dongmanmanhua",
+      "reason": "extended.json → 移除。本轮未收录。本轮没有该 key 的锁定记录（候选未选中）；handahao666-boop/venera_comic_source 1.0.6：image.download（请求超时）"
+    },
+    {
+      "key": "hentaifox",
+      "reason": "index.json → mods.json（更新 name、version、url、description）。本轮阅读通过，归入本仓维护的 MOD 订阅；来源仓库由 hgnbh/sw 换为 laincat/vensrc"
+    },
+    {
+      "key": "lcmhx",
+      "reason": "extended.json → 移除。本轮未收录。本轮没有该 key 的锁定记录（候选未选中）；coldnighten/venera-configs 1.0.1：image.download（需要登录）"
+    },
+    {
+      "key": "toomics",
+      "reason": "mods.json → mods.json（更新 version、url、description）。本轮阅读通过，归入本仓维护的 MOD 订阅"
+    }
+  ],
+  "notes": [
+    "「Lanraragi · Vensrc MOD」1.3.2：基于上游 LX7kM9/venera-configs 1.3.1 的 MOD 1.3.2，只改 3 行：名称标注为 MOD、版本号、settings.api 默认值由社区演示实例 http://lrr.tvc-16.science 改为 http://127.0.0.1:3000；其余逐字节相同。默认值改成本地端口，避免装完不配置就往别人的演示实例发请求，也避免演示实例换域名或下线时看起来像源坏了；用户仍可在设置里改成自己的实例地址与 API Key。"
+  ],
+  "runUrl": "https://github.com/laincat/vensrc/actions/runs/48260979500",
+  "checkedAt": "2026-12-09T08:38:06.828014+00:00",
+  "runAttempt": "1",
+  "catalogSha256": "3a1956de801cfa6758c070ff8a319a27c408c68a8fcefa7d7743e87345556a1d",
+  "configCommit": "680fbaa2225efe149bbec79448189e9261f80fb8",
+  "accessRunUrl": "https://github.com/laincat/vensrc/actions/runs/48262763339"
+}

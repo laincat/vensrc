@@ -1,0 +1,119 @@
+[
+  {
+    "name": "Hachiraw · Vensrc MOD",
+    "key": "hachiraw",
+    "version": "1.1.2",
+    "fileName": "hachiraw.js",
+    "url": "https://raw.githubusercontent.com/laincat/vensrc/e3c3bff000f73bc2c9a02ed926b80c14ac2eb61a/sources/hachiraw.js",
+    "minAppVersion": "1.6.0",
+    "description": "v1.1.2 本版：默认使用站内搜索，支持日文关键词；原有最新列表标题筛选仍可在搜索范围中选择。\n相对原来源：按公开页面独立实现，沿用原作品和章节编号，保留最新列表、分类分页及章节阅读。"
+  },
+  {
+    "name": "热辣漫画 · Vensrc MOD",
+    "key": "hot_manga",
+    "version": "1.0.3",
+    "fileName": "sources/hot_manga.js",
+    "url": "https://raw.githubusercontent.com/laincat/vensrc/e3c3bff000f73bc2c9a02ed926b80c14ac2eb61a/sources/hot_manga.js",
+    "minAppVersion": "1.6.0",
+    "description": "v1.0.3 本版：合入 relamanhua 的章节分页和排序逻辑，修复每页返回数偏少时的漏章，兼容带 ep_ 前缀的章节号。\n相对原来源：对照官方 1.0.0 独立重写阅读流程，保留 hot_manga 的章节分组、作者检索和两档画质；不提供账号与网络收藏。"
+  },
+  {
+    "name": "魅影画廊 · Vensrc MOD",
+    "key": "private_myhl",
+    "version": "1.0.3",
+    "fileName": "private_myhl.js",
+    "url": "https://raw.githubusercontent.com/laincat/vensrc/17e1bb45ed0ddb561016006610632a1eb60bf04c/sources/private_myhl.js",
+    "minAppVersion": "1.2.0",
+    "description": "v1.0.3 本版：站内搜索结果沿用原文章编号，从结果打开作品时可继续旧历史的页码。\n相对原来源：按公开搜索表单和文章页面独立实现。兼容旧域名及站方跳转后的文章链接，保留单章阅读和分类翻页；无匹配的关键词仍返回空列表。"
+  },
+  {
+    "name": "紳士漫畫 · Vensrc MOD",
+    "key": "wnacg",
+    "version": "1.4.3",
+    "fileName": "wnacg.js",
+    "url": "https://raw.githubusercontent.com/laincat/vensrc/896f1ec3cf292c81aea6b99c330fdd93fe60a675/sources/wnacg.js",
+    "minAppVersion": "1.3.4",
+    "description": "v1.4.3 本版：显示名改为「紳士漫畫 · Vensrc MOD」，原扩展订阅用户请改用 MOD 订阅。\n相对原来源：基于官方 1.0.6 独立维护。1.4.1 修正移动卡片与连载分页，1.4.2 在发布页同步失败时沿用已有地址继续启动。"
+  },
+  {
+    "name": "comick · Vensrc MOD",
+    "key": "comick",
+    "version": "1.3.1",
+    "fileName": "comick.js",
+    "url": "https://raw.githubusercontent.com/laincat/vensrc/235e22692fa20b306113b7d285dc329388c0490c/sources/comick.js",
+    "minAppVersion": "1.4.0",
+    "description": "v1.3.1 本版：搜索页结构变化后 total/per_page 算出 NaN，契约校验判 maxPage 非法导致搜索失败；改为有限值才计算、否则取 1。\n相对原来源：基于 LX7kM9/venera-configs 1.3.0，仅改 search.load 的 maxPage 计算。"
+  },
+  {
+    "name": "闺秀网 · Vensrc MOD",
+    "key": "guixiu_pic",
+    "version": "1.2.1",
+    "fileName": "guixiu_pic.js",
+    "url": "https://raw.githubusercontent.com/laincat/vensrc/235e22692fa20b306113b7d285dc329388c0490c/sources/guixiu_pic.js",
+    "minAppVersion": "1.6.0",
+    "description": "v1.2.1 本版：搜索第 2 页原拼成 /关键词_页码.html，站点该地址 404；改为 search.php?q=关键词&page=页码。\n相对原来源：基于 meaninglesslyy/venera-config 1.2.0，仅改搜索分页地址，其余解析与分类未改。"
+  },
+  {
+    "name": "爱飒漫画 · Vensrc MOD",
+    "key": "isamanhua",
+    "version": "1.0.1",
+    "fileName": "isamanhua.js",
+    "url": "https://raw.githubusercontent.com/laincat/vensrc/235e22692fa20b306113b7d285dc329388c0490c/sources/isamanhua.js",
+    "minAppVersion": "1.0.0",
+    "description": "v1.0.1 本版：上游搜索页 /search/?keywords= 已下线（404），改调同站 /api/serachcomic 并用 comic_id、comic_name、最新章节名构造列表。\n相对原来源：基于 YHQY-Dev/venera-sources 1.0.0，仅重写 search.load，详情、章节与图片逻辑未改。"
+  },
+  {
+    "name": "看漫画 · Vensrc MOD",
+    "key": "kanman",
+    "version": "2.2.8",
+    "fileName": "kanman.js",
+    "url": "https://raw.githubusercontent.com/laincat/vensrc/235e22692fa20b306113b7d285dc329388c0490c/sources/kanman.js",
+    "minAppVersion": "1.0.0",
+    "description": "v2.2.8 本版：搜索接口已不再返回封面字段，normalizeCover 拿到空串被判整条非法；改为在 cover 缺失时按 id 生成站内封面地址。\n相对原来源：基于 Junkrat9527/venera-sources 2.2.7，仅改 search.load 的封面兜底，请求、解析、分页与章节逻辑未改。"
+  },
+  {
+    "name": "无限动漫 · Vensrc MOD",
+    "key": "wuxian",
+    "version": "1.2.1",
+    "fileName": "wuxian.js",
+    "url": "https://raw.githubusercontent.com/laincat/vensrc/9fd8c26c3603d2345cf6b0ec17802867391b66dd/sources/wuxian.js",
+    "minAppVersion": "1.6.0",
+    "description": "v1.2.1 本版：站点列表与搜索结果已改成 <a class=\"cu-card\"> 卡片，旧选择器 article.cu-card / a.comicpic_col6 / .cat2_list a 全部落空，搜索与列表恒空；补上 a.cu-card 并保留旧选择器，标题、封面（data-cc-src）与集数沿用原有字段。\n相对原来源：基于 LX7kM9/venera-configs 1.2.0，仅改 parseList 的选择器，请求、分页与章节逻辑未改。"
+  },
+  {
+    "name": "Rawdevart · Vensrc MOD",
+    "key": "rawdevart",
+    "version": "1.1.3",
+    "fileName": "rawdevart.js",
+    "url": "https://raw.githubusercontent.com/laincat/vensrc/745f31873e524fb81a3bed062de22b2a046d7b21/sources/rawdevart.js",
+    "minAppVersion": "1.0.0",
+    "description": "v1.1.3 本版：idMatch 原只收 /g/ne<id> 形态网址，巡检传裸数字 id 判违约；改为两种都收；取图改走 /spa/manga/{id}/{num} 的 chapter_content HTML，不需 cookie 与点击。相对原来源：基于 yuyuyu529/venera 的 rawdevart 1.1.2 独立维护。站点会在阅读页要求先点 Continue，该门槛只是页面 cookie（read=1），章节接口不受影响；保留最新更新、题材筛选、搜索、作品详情与章节阅读。"
+  },
+  {
+    "name": "Toomics 玩漫（繁中） · Vensrc MOD",
+    "key": "toomics",
+    "version": "1.0.2",
+    "fileName": "toomics.js",
+    "url": "https://raw.githubusercontent.com/laincat/vensrc/ac3d60d6e02970cc40c644012d66ac42b3270c8e/sources/toomics.js",
+    "minAppVersion": "1.6.3",
+    "description": "v1.0.2 本版：站点把搜索结果直接内联进 /tc/webtoon/get_search_data_v2 的 searchResult.hits（不再下发 sEsQuery/sEsEndpoint/sEsIndex/sEsCredentials），改为直读并降为每页 1 个站点请求；旧「下发表单 + ES 主机」路径保留，站点回滚时仍可用。站点请求串行且每两次至少间隔 1.5 秒不变。相对原来源：基于 handahao666-boop/venera_comic_source 的 toomics 1.0.0 独立维护，保留原有发现页、分类、详情、章节与阅读流程。"
+  },
+  {
+    "name": "Lanraragi · Vensrc MOD",
+    "key": "lanraragi",
+    "version": "1.3.2",
+    "fileName": "sources/lanraragi.js",
+    "url": "https://raw.githubusercontent.com/laincat/vensrc/6fd34215a65d9c2be3912f9333b60a4e97e9289b/sources/lanraragi.js",
+    "minAppVersion": "1.4.0",
+    "description": "引用源：laincat/vensrc。基于上游 LX7kM9/venera-configs 1.3.1 的 MOD 1.3.2，只改 3 行：名称标注为 MOD、版本号、settings.api 默认值由社区演示实例 http://lrr.tvc-16.science 改为 http://127.0.0.1:3000；其余逐字节相同。默认值改成本地端口，避免装完不配置就往别人的演示实例发请求，也避免演示实例换域名或下线时看起来像源坏了；用户仍可在设置里改成自己的实例地址与 API Key。自托管：需自行填写实例地址（与 API Key），默认值仅为示例；不可达不代表源失效"
+  },
+  {
+    "name": "HentaiFox 系列 · Vensrc MOD",
+    "key": "hentaifox",
+    "version": "1.0.1",
+    "fileName": "hentaifox.js",
+    "url": "https://raw.githubusercontent.com/laincat/vensrc/ac3d60d6e02970cc40c644012d66ac42b3270c8e/sources/hentaifox.js",
+    "minAppVersion": "1.4.0",
+    "description": "v1.0.1 本版：搜索参数按当前站点选择——hentaifox.com 自 2026-12-09 起把 /search/ 的 key 改成 q（搜索表单 action=/search/?q=），同一套程序的 imhentai.xxx、hentaiera.com 等仍用 key；只改这一处，其余逻辑不变。相对原来源：基于 hgnbh/sw 的 hentaifox 1.0.0 独立维护，保留发现页、详情、章节与阅读流程。"
+  }
+]
