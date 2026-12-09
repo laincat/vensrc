@@ -147,7 +147,12 @@ def choose(key, candidates, lock, records, mod_keys, policy, community):
                 and re.fullmatch(r'https://raw\.githubusercontent\.com/' + re.escape(audit.SELF_MAINTAINED)
                                  + r'/[a-f0-9]{40}/sources/' + re.escape(key) + r'\.js', item['url'])
                 and not audit.excluded_official(item, policy, community)
-                and (audit.core(source) or (lock and lock['buildId'] == item['id'] and lock.get('readingProof')))):
+                and (audit.core(source)
+                     or (lock and lock['buildId'] == item['id'] and lock.get('readingProof'))
+                     # 自托管 MOD 的默认实例可能指向用户自己的地址（例如 127.0.0.1），
+                     # CI 里必然连不上，只能按契约级验收判定，与上游自托管源同一套判据。
+                     or (item.get('selfHosted')
+                         and audit.selfhosted_contract(item, source)[0]))):
             eligible.append(item)
     def score(item):
         return audit.subscription_score(item, records[item['id']]['source'], False, bool(

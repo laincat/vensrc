@@ -62,6 +62,49 @@ class FreezeTest(unittest.TestCase):
         self.assertIsNone(freeze.choose('jmx', [{'id': 'jmx'}], None, {}, set(), {}, set()))
         self.assertEqual(freeze.choose('jmx', [{'id': 'jmx'}], {'buildId': 'jmx'}, {}, set(), {}, set()), {'id': 'jmx'})
 
+    def test_self_hosted_mod_is_accepted_on_contract_level(self):
+        """自托管 MOD 的默认实例可能指向用户自己的地址，CI 连不上也要靠契约级验收收录。"""
+        build = dict(key='lanraragi', id='b' * 64, version='1.0.0', repository='laincat/vensrc',
+                     selfHosted=True,
+                     url=f"https://raw.githubusercontent.com/laincat/vensrc/{'a' * 40}/sources/lanraragi.js")
+        stages = [dict(path=p, status='passed') for p in
+                   ('source.load', 'settings', 'configuration.apply')]
+        stages[1]['output'] = {'keys': ['api', 'apiKey']}
+        records = {build['id']: {'source': {'status': 'selfhosted-unverified', 'stages': stages}}}
+
+        def select():
+            return freeze.choose('lanraragi', [build], None, records, {'lanraragi'}, {'versions': {}}, set())
+
+        self.assertEqual(select(), build)
+        # 演示实例（这里是 127.0.0.1）连不上不算失败，但契约级不完整就不能进 MOD。
+        stages[1]['output'] = {'keys': ['api']}
+        self.assertIsNone(select())
+        stages[1]['output'] = {'keys': ['api', 'apiKey']}
+        stages[2]['status'] = 'failed'
+        self.assertIsNone(select())
+
+    def test_non_self_hosted_mod_still_needs_reading_proof(self):
+        """普通 MOD 不能靠挂一个 selfHosted 就把阅读门槛绕过去：无 core、无凭据仍然拒。"""
+        build = dict(key='lanraragi', id='c' * 64, version='1.0.0', repository='laincat/vensrc',
+                     url=f"https://raw.githubusercontent.com/laincat/vensrc/{'a' * 40}/sources/lanraragi.js")
+        stages = [dict(path=p, status='passed') for p in
+                   ('source.load', 'settings', 'configuration.apply')]
+        stages[1]['output'] = {'keys': ['api', 'apiKey']}
+        records = {build['id']: {'source': {'status': 'failed', 'stages': stages}}}
+
+        def select(self_hosted=None):
+            candidate = dict(build)
+            if self_hosted is not None:
+                candidate['selfHosted'] = self_hosted
+            return freeze.choose('lanraragi', [candidate], None, records,
+                                 {'lanraragi'}, {'versions': {}}, set())
+
+        # 非自托管：契约级过得再干净也不能代替核心链路或同轮阅读凭据。
+        self.assertIsNone(select())
+        self.assertIsNone(select(self_hosted=False))
+        # 同一份契约级证据，声明为自托管后才能进 MOD。
+        self.assertEqual(select(self_hosted=True)['selfHosted'], True)
+
     def test_missing_lock_and_failed_login_are_different_reasons(self):
         account = {'records': [{'source': {'status': 'partial'}}]}
         candidates = [{'id': 'a' * 64}]
