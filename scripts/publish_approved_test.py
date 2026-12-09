@@ -81,6 +81,15 @@ class FrozenPublicationTest(unittest.TestCase):
         self.manifest['modGaps'] = [{'key': 'toomics', 'categories': ['timeout'], 'transient': True}]
         self.assertIn('本批 MOD 缺：toomics（timeout，瞬时）', self.load().notes)
 
+    def test_batch_notes_are_written_into_release_notes(self):
+        self.manifest['notes'] = ['「Lanraragi · Vensrc MOD」1.3.2：相对上游 1.3.1 只改默认实例地址。']
+        notes = self.load().notes
+        self.assertIn('### 本批说明', notes)
+        self.assertIn('- 「Lanraragi · Vensrc MOD」1.3.2：相对上游 1.3.1 只改默认实例地址。', notes)
+        # 没有说明时不多出一段空标题。
+        self.assertNotIn('### 本批说明', pub.note_section({}))
+        self.assertEqual(pub.note_section({'notes': ['  ', '']}), '')
+
     def test_manifest_and_snapshot_mismatches_fail_before_writes(self):
         original = self.manifest['changes']
         with patch.object(pub, 'gh', side_effect=AssertionError('Unexpected release operation')):
