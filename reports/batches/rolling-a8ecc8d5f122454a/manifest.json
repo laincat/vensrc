@@ -1,0 +1,76 @@
+{
+  "previousTag": "rolling-be7755cf1587e57e",
+  "previousCommit": "c8fb5f87606e257d9f44132a2b745e4db496038d",
+  "previousBatch": "reports/batches/rolling-be7755cf1587e57e",
+  "previousAssets": {
+    "index.json": {
+      "count": 24,
+      "sha256": "fc5755ea54c97a8846d52844affb73fd4b2c07e678bf319e97a07f6dee719a33"
+    },
+    "extended.json": {
+      "count": 67,
+      "sha256": "41fc8ddff3321bfe389d8928d410f8a8d74ecb80919e31202a89506e5721cfde"
+    },
+    "mods.json": {
+      "count": 11,
+      "sha256": "09c464ae44a9ce988ca3cc28cfeab063e8bacc7e7d729b7bb1a8026c61b0a245"
+    }
+  },
+  "assets": {
+    "index.json": {
+      "count": 24,
+      "sha256": "b473921d23f882111c15af8be21f3f8d05bf5b319f99131f9d8d15f11fe1bc78"
+    },
+    "extended.json": {
+      "count": 67,
+      "sha256": "73bb1d06b3e30019ff4fac4f782288f168b20eb8b5e26ce3e0652fc4d5a97d7a"
+    },
+    "mods.json": {
+      "count": 12,
+      "sha256": "ce75b54479767d7f11191a44fa9a5af1e1bd9ee770800ea10987a14d0ceb3463"
+    }
+  },
+  "changes": [
+    {
+      "key": "buondua",
+      "reason": "未收录 → index.json。本轮匿名阅读通过，buondua.com 连续两月热度达标"
+    },
+    {
+      "key": "dingmanhua",
+      "reason": "extended.json → 移除。本轮未收录。本轮没有该 key 的锁定记录（候选未选中）；Angus-fw/venera-configs 1.0.5：image.download（请求超时）"
+    },
+    {
+      "key": "gravuregalaxy",
+      "reason": "未收录 → extended.json。本轮匿名阅读通过，固定站点热度未达主订阅门槛"
+    },
+    {
+      "key": "guazi_manhua_v2",
+      "reason": "未收录 → extended.json。本轮匿名阅读通过，固定站点热度未达主订阅门槛"
+    },
+    {
+      "key": "lanraragi",
+      "reason": "extended.json → mods.json（更新 name、version、fileName、url、description）。本轮契约级验收通过（自托管，实例地址由用户填写），归入本仓维护的 MOD 订阅；来源仓库由 magentadots/venera-configs 换为 laincat/vensrc"
+    },
+    {
+      "key": "mycomic",
+      "reason": "未收录 → index.json。本轮匿名阅读通过，mycomic.com 连续两月热度达标"
+    },
+    {
+      "key": "v2ph",
+      "reason": "index.json → 移除。本轮未收录。本轮没有该 key 的锁定记录（候选未选中）；meaninglesslyy/venera-config 1.2.0：search.load（反爬拦截）"
+    },
+    {
+      "key": "yandere",
+      "reason": "index.json → 移除。本轮未收录。本轮没有该 key 的锁定记录（候选未选中）；Junkrat9527/venera-sources 4.9.3：search.load（请求超时）"
+    }
+  ],
+  "notes": [
+    "「Lanraragi · Vensrc MOD」1.3.2：基于上游 LX7kM9/venera-configs 1.3.1 的 MOD 1.3.2，只改 3 行：名称标注为 MOD、版本号、settings.api 默认值由社区演示实例 http://lrr.tvc-16.science 改为 http://127.0.0.1:3000；其余逐字节相同。默认值改成本地端口，避免装完不配置就往别人的演示实例发请求，也避免演示实例换域名或下线时看起来像源坏了；用户仍可在设置里改成自己的实例地址与 API Key。"
+  ],
+  "runUrl": "https://github.com/laincat/vensrc/actions/runs/48205840937",
+  "checkedAt": "2026-12-09T01:53:07.800166+00:00",
+  "runAttempt": "1",
+  "catalogSha256": "1ea35ce88192406f7a4be217e6118c8a51617d96fee69093b226c5e17f1e13b1",
+  "configCommit": "5232f51a5ccbd1b3f66c0a7ce7ee9ba5060c223e",
+  "accessRunUrl": "https://github.com/laincat/vensrc/actions/runs/48208592914"
+}

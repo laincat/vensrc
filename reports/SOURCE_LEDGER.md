@@ -41,7 +41,36 @@
 - 以上进退全部来自巡检与规则，没有手改其它 key；三附件逐地址回读过字节（freeze 的 readback），
   发布后再用带随机 query 的地址复核过 sha256。
 
+## 批次范围：rolling-be7755cf1587e57e → rolling-a8ecc8d5f122454a
+
+- **mods 11 → 12**：新增 `lanraragi`（`Lanraragi · Vensrc MOD` 1.3.2），无缺口。
+- **extended 67 → 67**：`lanraragi` 由扩展移入 MOD；`gravuregalaxy`、`guazi_manhua_v2` 本轮恢复收录，
+  `dingmanhua` 本轮仍无锁定（`image.download` 请求超时，属瞬时类）。
+- **index 24 → 24**：`buondua`、`mycomic` 本轮恢复收录；`v2ph`、`yandere` 本轮无锁定
+  （`search.load` 反爬拦截／请求超时），按规则暂不收；这两个 key 与上一批的进出互为镜像，是抽样差异。
+- 以上进退全部来自巡检与规则，没有手改其它 key；三附件逐地址回读过字节（freeze 的 readback），
+  发布后再用带随机 query 的地址复核过 sha256。
+
 ## 批次轮次记录
+
+### rolling-a8ecc8d5f122454a：采用 48205840937，比较过 48202533833
+
+两轮跑在同一份清单上（`48638db` 与 `5232f51` 的 `monitor/` 字节相同，后者只多了一句说明拼接的修正），
+差异只有三处，都在 extended：
+
+| key | 48205840937（采用） | 48202533833（未采用） |
+| --- | --- | --- |
+| baihehui | 有锁定 | 无锁定：`search.load` `auth_required` + `comic.loadEp` `stage_timeout` |
+| lcmhx | 有锁定 | 无锁定：`search.load` `auth_required`，`image.download` `http_error` |
+| photo_deck_aitoda | 有锁定 | 无锁定：`search.load` `contract_violation`，另有 `rate_limited` |
+
+判定依据：
+
+- 未采用轮的失败都掺着瞬时类（`stage_timeout`、`http_error`、`rate_limited`），采用轮同构建全部通过，
+  按「只为瞬时类换轮」采用锁定更多的一轮；`auth_required` 是这几条记录里混合出现的类别，按实记录，
+  下一轮若连续稳定出现再按 C 处理。
+- `dingmanhua` 两轮都没有锁定（`image.download` 请求超时），本批不收录，属瞬时类，恢复即自动回归。
+
 
 ### rolling-be7755cf1587e57e：采用 48198127703，比较过 48196344276
 
@@ -130,7 +159,7 @@
 | lcmhx | C（搜索地址由页内 JS 生成） | 同上；图片需 Referer 可单修，但不解决门槛 | 表单 `action="/lcsearch/-------/"` + `onSubmit="return qrsearch();"`；五种直连全 404，无 `__NUXT_DATA__` |
 | rawdevart | A（端点可直连）2026-12-08 改判 | 已入 MOD 1.1.3（仅修 `comic.idMatch`），随 `rolling-786c7b65e7c9d8c7` 上线 | `/spa/manga/{id}/{章节号}` 裸请求（无 UA／无 cookie）即回 `chapter_detail.chapter_content`（`img[data-src]` 齐全）与 `server` 主机；图片 URL 无签名／时间戳；四段 22/22（本地 `9a4d51b4`，CI 巡检 48090320714 全阶段通过）。**之前判 B 属误判，原因是用 `data-src` 计数 0 当成了需点击**：阅读页的 Continue 只是 `read=1` cookie 门槛，实际取图走章节接口 |
 | lizimh | A（新域名变体可用） | 已入 extended 1.2.5，随 `rolling-be7755cf1587e57e` 上线；旧构建不手动删 | 站点 2026-11-04 全站接口域名下线后，旧域名 `ai.xajtl.com`、`ai.qsmm.fun` 仍是 `NXDOMAIN`（DoH `Status:3`），`Walter498/Walter` 2.33.27 本轮 7 个网络阶段全是 `dns_error`；上游 `LX7kM9/venera-configs` 1.2.5 改用 `https://mh.lizimh.net`（网页 `https://www.lizimh.com`）。按源自己的签名规则（`md5(signPrefix+path+t) → lzsign`）实测 health／configv2／home/data／search.full 四个端点 200（15 B／21.7 KB／27.4 KB／9.9 KB，`data.search_full` 19 条）；巡检四段：搜索 → 详情 → 章节 78 张 → 图片下载并解码（本地诊断与 CI 巡检 48198127703 一致） |
-| lanraragi | 自托管（用户自填实例地址与 API Key） | 转 MOD：`sources/lanraragi.js` 1.3.2（只改默认实例地址），随本批统一发布；上游 1.3.1 观察期关闭 | 2026-12-09 巡检（push `8afd28b` 触发的 48196344276 轮）：两条构建契约级均通过，演示实例当时可达（CLI 1.2.1 `failed`／1.3.1 `partial`），对外均记 `selfhosted-unverified`，只进扩展。演示实例 `lrr.tvc-16.science` 只是示例，其结果不是健康结论：源码声明 `api`／`apiKey`，基址归一化（去尾斜杠、补 scheme）、`${base}/api/...` 拼接、`Authorization: Bearer`（base64 UTF-8）请求头与 `start` 分页约定都在，`source.load`／`configuration.apply`／`settings` 通过；观察期满不再作为切换依据，改为「契约级验证 + 人工拍切口」；**已定：转 MOD 1.3.2，观察期关闭（见下）** |
+| lanraragi | 自托管（用户自填实例地址与 API Key） | 转 MOD：`sources/lanraragi.js` 1.3.2（只改默认实例地址），随 `rolling-a8ecc8d5f122454a` 上线；上游 1.3.1 的 `holdBack` 已关，改为以 MOD 代替 | 2026-12-09 巡检（push `8afd28b` 触发的 48196344276 轮）：两条构建契约级均通过，演示实例当时可达（CLI 1.2.1 `failed`／1.3.1 `partial`），对外均记 `selfhosted-unverified`，只进扩展。演示实例 `lrr.tvc-16.science` 只是示例，其结果不是健康结论：源码声明 `api`／`apiKey`，基址归一化（去尾斜杠、补 scheme）、`${base}/api/...` 拼接、`Authorization: Bearer`（base64 UTF-8）请求头与 `start` 分页约定都在，`source.load`／`configuration.apply`／`settings` 通过；观察期满不再作为切换依据，改为「契约级验证 + 人工拍切口」；**已定：转 MOD 1.3.2，观察期关闭（见下）** |
 | picacg / baihehui | 需登录 | 说明末尾「需登录」 | 匿名搜索为空；无同轮账号凭据 |
 
 ### lanraragi：转 MOD 1.3.2（待随本批发布）
@@ -146,8 +175,9 @@
   构建（MOD 也走这条），1.0.0 会被发布闸门排除；按 MOD=上游+1 的既有编号取 1.3.2。
 - 验收：按自托管口径只做契约级（`source.load`、`api`／`apiKey` 声明、基址归一化、URL 拼接、请求头、分页），
   对外状态记 `selfhosted-unverified`，不拿演示实例的通与不通当证据。
-- **观察期关闭**：上游 1.3.1 的 `holdBack` 不再有意义——以 MOD 1.3.2 代替；上游 1.2.1／1.3.1 两条
-  随本批从清单移除（同 key 只留本仓维护版）。本任务不切发布，发布由栗子那批统一带出。
+- **观察期关闭**：上游 1.3.1 的 `holdBack` 已关掉——以 MOD 1.3.2 代替。清单里仍然保留上游 1.2.1／1.3.1
+  两条（不手删，让它们按规则自然不被选中），订阅里同 key 只留本仓维护版 `mods.json` 的那一行。
+  发布随本批一起出：`rolling-a8ecc8d5f122454a`，mods 11 → 12。
 - 材料：`reports/mod-candidates/20261209/`（`changes.diff`、`contract-check.mjs`、日志文案、交接清单）。
 
 ## 机制
