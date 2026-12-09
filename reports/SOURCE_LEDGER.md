@@ -4,9 +4,12 @@
 
 ## 当前线上
 
-- Release：`rolling-786c7b65e7c9d8c7`（2026-12-08T15:43:56Z）
-- 三附件：index 24 / extended 62 / mods 11
-- 冻结提交 `60e7d87e0512280a054ff44a7ee2ecf2933f5438`；巡检 run 48090320714；同轮访问 run 48092604374
+- Release：`rolling-be7755cf1587e57e`（2026-12-09T00:52:56Z）
+- 三附件：index 24 / extended 67 / mods 11
+- 冻结提交 `c8fb5f87606e257d9f44132a2b745e4db496038d`；巡检 run 48198127703；同轮访问 run 48199443788
+- 回读：三个固定下载地址带随机 query 重新拉取，sha256 与当批 `SHA256SUMS` 逐字节一致
+  （index `fc5755ea…`、extended `41fc8ddf…`、mods `09c464ae…`）；首次回读遇 CDN 旧缓存，
+  同一批准重新派发后通过，旧 Release 已按流程删除
 
 ## 批次范围：rolling-1384fc4b775b899b → rolling-1f265566e03a4b95
 
