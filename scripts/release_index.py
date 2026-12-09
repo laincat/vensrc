@@ -121,11 +121,16 @@ def validate(root, check_latest=False):
                         <= audit.subscription_score(item, record["source"], False, True)), "已有更优的匿名构建"
             else:
                 if self_hosted:
-                    # 自托管源只做契约级验收；演示实例不可达时不判失败，但必须强进扩展。
+                    # 自托管源只做契约级验收；演示实例不可达时不判失败。
                     ok, missing = audit.selfhosted_contract(item, record["source"])
                     contract_ok = ok or audit.core(record["source"])
                     assert contract_ok, "自托管源未通过契约级验收：" + "、".join(missing)
-                    assert channel == "extended", "自托管源只能进扩展订阅"
+                    if channel == "mods":
+                        # 自托管的本仓维护版仍独占 MOD，但同样不靠演示实例判通过。
+                        assert (item["key"] in subscription_lanes.MOD_KEYS
+                                or item["repository"].casefold() == audit.SELF_MAINTAINED)
+                    else:
+                        assert channel == "extended", "自托管源只能进扩展订阅"
                 else:
                     assert channel in ("main", "extended", "mods") and audit.core(record["source"])
                     if channel == "mods":

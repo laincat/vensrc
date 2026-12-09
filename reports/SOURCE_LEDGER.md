@@ -130,8 +130,25 @@
 | lcmhx | C（搜索地址由页内 JS 生成） | 同上；图片需 Referer 可单修，但不解决门槛 | 表单 `action="/lcsearch/-------/"` + `onSubmit="return qrsearch();"`；五种直连全 404，无 `__NUXT_DATA__` |
 | rawdevart | A（端点可直连）2026-12-08 改判 | 已入 MOD 1.1.3（仅修 `comic.idMatch`），随 `rolling-786c7b65e7c9d8c7` 上线 | `/spa/manga/{id}/{章节号}` 裸请求（无 UA／无 cookie）即回 `chapter_detail.chapter_content`（`img[data-src]` 齐全）与 `server` 主机；图片 URL 无签名／时间戳；四段 22/22（本地 `9a4d51b4`，CI 巡检 48090320714 全阶段通过）。**之前判 B 属误判，原因是用 `data-src` 计数 0 当成了需点击**：阅读页的 Continue 只是 `read=1` cookie 门槛，实际取图走章节接口 |
 | lizimh | A（新域名变体可用） | 已入 extended 1.2.5，随 `rolling-be7755cf1587e57e` 上线；旧构建不手动删 | 站点 2026-11-04 全站接口域名下线后，旧域名 `ai.xajtl.com`、`ai.qsmm.fun` 仍是 `NXDOMAIN`（DoH `Status:3`），`Walter498/Walter` 2.33.27 本轮 7 个网络阶段全是 `dns_error`；上游 `LX7kM9/venera-configs` 1.2.5 改用 `https://mh.lizimh.net`（网页 `https://www.lizimh.com`）。按源自己的签名规则（`md5(signPrefix+path+t) → lzsign`）实测 health／configv2／home/data／search.full 四个端点 200（15 B／21.7 KB／27.4 KB／9.9 KB，`data.search_full` 19 条）；巡检四段：搜索 → 详情 → 章节 78 张 → 图片下载并解码（本地诊断与 CI 巡检 48198127703 一致） |
-| lanraragi | 自托管（用户自填实例地址与 API Key） | 线上仍为 1.2.1；1.3.1 已过契约级验证，`holdBack` 等人工拍板 | 2026-12-09 巡检（push `8afd28b` 触发的 48196344276 轮）：两条构建契约级均通过，演示实例当时可达（CLI 1.2.1 `failed`／1.3.1 `partial`），对外均记 `selfhosted-unverified`，只进扩展。演示实例 `lrr.tvc-16.science` 只是示例，其结果不是健康结论：源码声明 `api`／`apiKey`，基址归一化（去尾斜杠、补 scheme）、`${base}/api/...` 拼接、`Authorization: Bearer`（base64 UTF-8）请求头与 `start` 分页约定都在，`source.load`／`configuration.apply`／`settings` 通过；观察期满不再作为切换依据，改为「契约级验证 + 人工拍切口」 |
+| lanraragi | 自托管（用户自填实例地址与 API Key） | 转 MOD：`sources/lanraragi.js` 1.3.2（只改默认实例地址），随本批统一发布；上游 1.3.1 观察期关闭 | 2026-12-09 巡检（push `8afd28b` 触发的 48196344276 轮）：两条构建契约级均通过，演示实例当时可达（CLI 1.2.1 `failed`／1.3.1 `partial`），对外均记 `selfhosted-unverified`，只进扩展。演示实例 `lrr.tvc-16.science` 只是示例，其结果不是健康结论：源码声明 `api`／`apiKey`，基址归一化（去尾斜杠、补 scheme）、`${base}/api/...` 拼接、`Authorization: Bearer`（base64 UTF-8）请求头与 `start` 分页约定都在，`source.load`／`configuration.apply`／`settings` 通过；观察期满不再作为切换依据，改为「契约级验证 + 人工拍切口」；**已定：转 MOD 1.3.2，观察期关闭（见下）** |
 | picacg / baihehui | 需登录 | 说明末尾「需登录」 | 匿名搜索为空；无同轮账号凭据 |
+
+### lanraragi：转 MOD 1.3.2（待随本批发布）
+
+- 原因：默认 `settings.api` 指向别人的社区演示实例 `http://lrr.tvc-16.science`，默认把用户流量送给第三方
+  既不稳当也不礼貌；改成 LRR 自己的默认端口 `http://127.0.0.1:3000`。改了字节，按规则归本仓维护的 MOD。
+- 上游：`LX7kM9/venera-configs@f45875e9…` 的 `lanraragi.js` 1.3.1，字节 sha256 `8ba7bc81…`。
+- 本仓：`sources/lanraragi.js` 1.3.2，36987 B，sha256 `0430c6574690ce69df7bcf859d9612a313cbef2d1dca1127526bcca90962ae26`，
+  固定于 `laincat/vensrc@6fd3421`；清单条目与 `MOD_KEYS`（11 → 12）在 `34c3fad`。
+  相对上游只有 3 行：`name`／`version`（含行尾注释）两行元数据 + `settings.api.default` 一行行为改动；
+  反向替换后与应用上游逐字节相同。`url` 仍指上游 jsDelivr，与其他 MOD 不同，改它需要新版本 + 新批次。
+- 版本为什么不是 1.0.0：官方基线里 `lanraragi` 是 1.1.0，`excluded_official` 会拒收版本 ≤ 官方基线的同 key
+  构建（MOD 也走这条），1.0.0 会被发布闸门排除；按 MOD=上游+1 的既有编号取 1.3.2。
+- 验收：按自托管口径只做契约级（`source.load`、`api`／`apiKey` 声明、基址归一化、URL 拼接、请求头、分页），
+  对外状态记 `selfhosted-unverified`，不拿演示实例的通与不通当证据。
+- **观察期关闭**：上游 1.3.1 的 `holdBack` 不再有意义——以 MOD 1.3.2 代替；上游 1.2.1／1.3.1 两条
+  随本批从清单移除（同 key 只留本仓维护版）。本任务不切发布，发布由栗子那批统一带出。
+- 材料：`reports/mod-candidates/20261209/`（`changes.diff`、`contract-check.mjs`、日志文案、交接清单）。
 
 ## 机制
 
