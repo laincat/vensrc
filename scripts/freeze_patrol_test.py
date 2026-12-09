@@ -262,5 +262,24 @@ class FreezeTest(unittest.TestCase):
             with self.subTest(rows=rows), self.assertRaises(ValueError):
                 freeze.check_optional_fields({**files, 'mods.json': freeze.encoded(rows)}, items)
 
+    def test_optional_marker_is_dropped_when_this_round_says_it_is_not(self):
+        """上一批带标记、这一批不带了：旧标记不能留在发布字节里（脏数据）。"""
+        url = 'https://raw.githubusercontent.com/community/source/' + 'a' * 40 + '/sources/k.js'
+        prior = {'name': 'K', 'key': 'k', 'version': '1.0.0', 'fileName': 'k.js', 'url': url,
+                 'minAppVersion': '1.0.0', 'description': '引用源：community/source',
+                 'selfHosted': True}
+        row = {k: v for k, v in prior.items() if k != 'selfHosted'}
+        previous = {'index.json': b'[]', 'extended.json': freeze.encoded([prior]), 'mods.json': b'[]'}
+        files, changes = freeze.assemble(
+            previous, {'k': ('extended.json', row)},
+            {'k': {'hourlyBuildId': None, 'hourlyChannel': None, 'reason': '本轮不再是自托管'}})
+        self.assertEqual(json.loads(files['extended.json']), [row])
+        self.assertNotIn('selfHosted', json.loads(files['extended.json'])[0])
+        self.assertEqual(len(changes), 1)
+        self.assertIn('selfHosted', changes[0]['reason'])
+        # carried_row 只沿用上一批真实存在的可选键，不会凭空造一个 false。
+        self.assertIs(freeze.carried_row(prior)['selfHosted'], True)
+        self.assertNotIn('selfHosted', freeze.carried_row(row))
+
 if __name__ == '__main__':
     unittest.main()
