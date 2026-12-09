@@ -78,5 +78,23 @@ class ModKeySetTests(unittest.TestCase):
             self.assertRegex(key, r'^[a-z0-9_]+$')
 
 
+    def test_docs_count_the_same_mod_set(self):
+        """文档里的 MOD 数量与清单必须对得上。
+
+        2026-12-09 加 `hentaifox` 时，两处文档各剩一句「12 个」，而 `MOD_KEYS` 已是 13：
+        规则文字说 12、代码按 13 校验，下一个改代码的人会以为该删掉一个。数字和清单一并核。
+        """
+        root = Path(__file__).resolve().parent.parent
+        patrol = (root / 'docs/巡检与自动化.md').read_text(encoding='utf-8')
+        rule = (root / 'docs/订阅与版本规则.md').read_text(encoding='utf-8')
+        count = re.search(r'MOD_KEYS` 为准，当前 (\d+) 个', patrol)
+        self.assertIsNotNone(count, '巡检文档里找不到“以 MOD_KEYS 为准，当前 N 个”的说法')
+        self.assertEqual(int(count.group(1)), len(subscription_lanes.MOD_KEYS),
+                         '巡检文档里的 MOD 数量与 MOD_KEYS 不一致')
+        listed = set(re.findall(r'`([a-z0-9_]+)`', rule.split('固定构建', 1)[0].rsplit('仅归 MOD：', 1)[-1]))
+        self.assertEqual(listed, set(subscription_lanes.MOD_KEYS),
+                         '规则文档列出的 MOD key 与 MOD_KEYS 不一致')
+
+
 if __name__ == '__main__':
     unittest.main()
