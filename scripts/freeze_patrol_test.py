@@ -105,6 +105,20 @@ class FreezeTest(unittest.TestCase):
         # 同一份契约级证据，声明为自托管后才能进 MOD。
         self.assertEqual(select(self_hosted=True)['selfHosted'], True)
 
+    def test_self_hosted_mod_note_goes_to_the_release_log(self):
+        """自托管 MOD 的「相对上游改了什么」要跟着更新日志发，且不重复订阅说明里的引用源前缀。"""
+        builds = {
+            'lanraragi': dict(key='lanraragi', id='d' * 64, name='Lanraragi · Vensrc MOD',
+                              version='1.3.2', selfHosted=True),
+            'plain': dict(key='plain', id='e' * 64, name='普通源', version='1.0.0'),
+        }
+        notes = {'d' * 64: '引用源：laincat/vensrc。相对上游 1.3.1 只改默认实例地址。',
+                 'e' * 64: '引用源：other/repo。普通源说明。'}
+        self.assertEqual(freeze.mod_notes(builds, {'lanraragi', 'plain'}, notes),
+                         ['「Lanraragi · Vensrc MOD」1.3.2：相对上游 1.3.1 只改默认实例地址。'])
+        # 非自托管的 MOD 不走这条：它靠阅读证据进 mods，日志里写的是巡检结论。
+        self.assertEqual(freeze.mod_notes(builds, set(), notes), [])
+
     def test_missing_lock_and_failed_login_are_different_reasons(self):
         account = {'records': [{'source': {'status': 'partial'}}]}
         candidates = [{'id': 'a' * 64}]

@@ -179,6 +179,20 @@ def readback(item, source, fetch):
     return {'url': item['url'], 'sha256': digest, 'declared': fields}
 
 
+def mod_notes(builds, mod_keys, notes_by_id):
+    """自托管 MOD 的说明跟着更新日志一起发：只写「相对上游改了什么」。
+
+    订阅说明里那一份带「引用源：…」前缀，日志里重复它没有意义，所以去掉。
+    """
+    notes = []
+    for key in sorted(builds):
+        item = builds[key]
+        if key in mod_keys and audit.is_self_hosted(item) and item['id'] in notes_by_id:
+            notes.append(f"「{item['name']}」{item['version']}：" +
+                         re.sub(r'^引用源：[^。]+。', '', notes_by_id[item['id']]))
+    return notes
+
+
 def assemble(previous, selected, decisions):
     old = {name: json.loads(data) for name, data in previous.items()}
     before = {r['key']: (name, r) for name, rows in old.items() for r in rows}
@@ -283,7 +297,7 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
     locks = {r['key']: r for r in audit.load(root / 'data/sources.lock.json')}
     records = {r['id']: r for r in clients['records']}
     login_sites = {site['key']: site for site in account.get('sites', []) if site.get('records')}
-    notes = audit.load(root / 'monitor/source-notes.json')['notes']
+    notes_by_id = audit.load(root / 'monitor/source-notes.json')['notes']
     prior_rows = {r['key']: r for data in previous.values() for r in json.loads(data)}
     decisions, selected, builds = {}, {}, {}
     for key in sorted(prior_rows.keys() | grouped.keys()):
@@ -324,7 +338,7 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
             self_hosted=audit.is_self_hosted(item))
         if not same_lock:
             reason += '；据同轮巡检记录择优选取维护版'
-        description = lock['description'] if same_lock else audit.source_annotation(item, notes)
+        description = lock['description'] if same_lock else audit.source_annotation(item, notes_by_id)
         prior = prior_rows.get(key)
         if prior and audit.pinned_repository(prior['url']) != audit.pinned_repository(item['url']):
             # 换库会替换客户端脚本并清除源内登录及数据，更新日志必须写明。
@@ -371,8 +385,10 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
     assets, sums, tag = identity(files)
     provenance = {k: state[k] for k in ('runUrl', 'checkedAt', 'runAttempt', 'catalogSha256')}
     provenance.update(configCommit=config, accessRunUrl=access['diagnosticRunUrl'])
+    notes = mod_notes(builds, mod_keys, notes_by_id)
     manifest = dict(previousTag=prior_tag, previousCommit=previous_commit, previousBatch=previous_batch,
-                    previousAssets=prior_assets, assets=assets, changes=changes, **provenance)
+                    previousAssets=prior_assets, assets=assets, changes=changes,
+                    **({'notes': notes} if notes else {}), **provenance)
     evidence = dict(**provenance, heatCommit=HEAT_COMMIT, cliCommit=state['cli']['commit'], keys=decisions)
     record_mod_gaps(manifest, evidence, gaps)
     return {**files, 'manifest.json': encoded(manifest), 'evidence.json': encoded(evidence),

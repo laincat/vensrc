@@ -102,6 +102,15 @@ def mod_gap_note(manifest):
     return '本批 MOD 缺：' + '；'.join(parts) + '\n'
 
 
+def note_section(manifest):
+    """本批说明：MOD 自己的说明（相对上游改了什么）跟着更新日志一起发出去。"""
+    notes = [note.strip() for note in (manifest.get('notes') or [])
+             if isinstance(note, str) and note.strip()]
+    if not notes:
+        return ''
+    return '\n### 本批说明\n\n' + ''.join(f'- {note}\n' for note in notes)
+
+
 def changelog(previous, current, *, previous_tag=PREVIOUS, tag=TAG, assets=ASSETS, reasons=None):
     def entries(files):
         return {row['key']: (name, row) for name, data in files.items() for row in json.loads(data)}
@@ -271,6 +280,7 @@ class FrozenBatch:
         datetime.fromisoformat(checked.replace('Z', '+00:00'))
         notes = changelog(previous, files, previous_tag=previous_tag, tag=tag, assets=assets, reasons=reasons)
         notes += mod_gap_note(manifest)
+        notes += note_section(manifest)
         notes += (f'\n核验时间：{checked} · [巡检记录]({run}) · [访问记录]({access})\n'
                   f'\n批准快照：[{commit}](https://github.com/{REPO}/tree/{commit}/{batch})\n')
         return cls(previous_tag, previous_assets, previous, assets, files, notes)
