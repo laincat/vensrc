@@ -346,7 +346,8 @@ def item_annotation(item, description):
     """说明末尾的固定标注：自托管、需登录、站内无搜索。
 
     三者都是人工批准的标注，与已有标注幂等。自托管注记排在最前，因此需要登录的
-    构建说明仍以 `；需登录` 结尾，订阅表据此加标记；`selfHosted` 另由 `is_self_hosted` 识别。
+    构建说明仍以 `需登录` 结尾，订阅表据此加标记；`selfHosted` 另由 `is_self_hosted` 识别。
+    说明本身已经以句号／分号／换行结尾时不再补「；」，避免出现「。；自托管」这种拼接。
     """
     suffixes = []
     if item.get("selfHosted") and "自托管" not in description:
@@ -355,7 +356,8 @@ def item_annotation(item, description):
         suffixes.append("需登录")
     if item.get("searchUnavailable") and "站内无搜索" not in description:
         suffixes.append("站内无搜索，仅支持分类浏览")
-    return description + "".join("；" + suffix for suffix in suffixes)
+    separator = "" if description.rstrip().endswith(("。", "；", "\n")) else "；"
+    return description + "".join(separator + suffix for suffix in suffixes)
 
 
 def is_self_hosted(item):

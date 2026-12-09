@@ -188,7 +188,7 @@ def subscription_table(title, entries, sources):
         assert (entry["name"], entry["version"], entry["url"]) == (
             item["name"], item["version"], item["url"])
         lines.append("| " + " | ".join(audit.text(value) for value in (
-            entry["name"] + ("（需登录）" if entry.get("description", "").endswith("；需登录")
+            entry["name"] + ("（需登录）" if entry.get("description", "").endswith("需登录")
                              else "（自托管）" if item.get("selfHosted") else ""),
             entry["version"], item["repository"])) + " |")
     if not entries:
