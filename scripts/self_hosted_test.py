@@ -93,6 +93,11 @@ class SelfHostedTests(unittest.TestCase):
                                     set(), self_hosted=True)[0], 'extended.json')
         self.assertEqual(lanes.lane('selfhosted_demo', False, True, HEAT, set(),
                                     self_hosted=True)[0], 'extended.json')
+        # 演示实例能读通也不改成通过：整次状态不是契约级结论的一部分。
+        reachable = {'status': 'failed', 'stages': [*contract_stages(), *core_stages()]}
+        self.assertTrue(audit.core(reachable))
+        self.assertEqual(audit.published_status(hosted, reachable), audit.SELF_HOSTED_UNVERIFIED)
+        self.assertEqual(audit.published_status({**hosted, 'selfHosted': False}, reachable), 'failed')
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.round(root, [hosted], {'selfhosted_demo': ('failed', contract_stages())})
