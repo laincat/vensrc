@@ -87,7 +87,8 @@ def validate(root, check_latest=False):
                 assert locked["officialVersion"] == exclusions["versions"][item["key"]]
             assert not audit.excluded_jm(item), "jm 只允许指定作者的固定源码"
             author_jm = audit.author_jm(item)
-            description = audit.login_annotation(
+            self_hosted = audit.is_self_hosted(item)
+            description = audit.item_annotation(
                 item, audit.source_annotation(item, note_config["notes"], jm_evidence))
             if author_jm:
                 assert locked["repository"] == audit.JM_REPO
@@ -100,7 +101,7 @@ def validate(root, check_latest=False):
             assert locked["sha256"] == item["sha256"] == record["source"]["sourceSha256"]
             assert locked["checkedAt"] == state["checkedAt"]
             assert locked["cliCommit"] == state["cli"]["commit"]
-            assert locked["status"] == record["source"]["status"]
+            assert locked["status"] == audit.published_status(item, record["source"])
             if "readingProof" in locked:
                 assert clients.get("checkedAt") == state["checkedAt"] and clients.get("runAttempt") == state.get("runAttempt")
                 proof = account_evidence.proof(root, catalog, state, account, item, record)
@@ -108,7 +109,7 @@ def validate(root, check_latest=False):
                 assert not audit.core(record["source"])
                 assert locked["sample"] == item["sample"]
                 if not author_jm:
-                    description = audit.login_annotation(
+                    description = audit.item_annotation(
                         item, account_evidence.description(root, item, note_config["notes"], channel))
                 for candidate in items.values():
                     if (candidate["key"] != item["key"] or candidate["id"] == item["id"]
@@ -119,15 +120,22 @@ def validate(root, check_latest=False):
                         candidate, latest_exclusions, community), False)
                         <= audit.subscription_score(item, record["source"], False, True)), "已有更优的匿名构建"
             else:
-                assert channel in ("main", "extended", "mods") and audit.core(record["source"])
-                if channel == "mods":
-                    # 本仓维护／合并的 key 独占 MOD，内容与版本由冻结批次单独审批。
-                    assert (item["key"] in subscription_lanes.MOD_KEYS
-                            or item["repository"].casefold() == audit.SELF_MAINTAINED)
+                if self_hosted:
+                    # 自托管源只做契约级验收；演示实例不可达时不判失败，但必须强进扩展。
+                    ok, missing = audit.selfhosted_contract(item, record["source"])
+                    contract_ok = ok or audit.core(record["source"])
+                    assert contract_ok, "自托管源未通过契约级验收：" + "、".join(missing)
+                    assert channel == "extended", "自托管源只能进扩展订阅"
                 else:
-                    # 主／扩按已批准的热度分层，而不是某一轮的整次状态。
-                    assert (channel == "main") == bool(
-                        locked.get("heatQualified") or audit.author_jm(item))
+                    assert channel in ("main", "extended", "mods") and audit.core(record["source"])
+                    if channel == "mods":
+                        # 本仓维护／合并的 key 独占 MOD，内容与版本由冻结批次单独审批。
+                        assert (item["key"] in subscription_lanes.MOD_KEYS
+                                or item["repository"].casefold() == audit.SELF_MAINTAINED)
+                    else:
+                        # 主／扩按已批准的热度分层，而不是某一轮的整次状态。
+                        assert (channel == "main") == bool(
+                            locked.get("heatQualified") or audit.author_jm(item))
             assert entry["description"] == description
             for key, value in entry.items():
                 assert locked[key] == value
@@ -175,7 +183,8 @@ def subscription_table(title, entries, sources):
         assert (entry["name"], entry["version"], entry["url"]) == (
             item["name"], item["version"], item["url"])
         lines.append("| " + " | ".join(audit.text(value) for value in (
-            entry["name"] + ("（需登录）" if entry.get("description", "").endswith("；需登录") else ""),
+            entry["name"] + ("（需登录）" if entry.get("description", "").endswith("；需登录")
+                             else "（自托管）" if item.get("selfHosted") else ""),
             entry["version"], item["repository"])) + " |")
     if not entries:
         lines.append("| 暂无符合条件的源 | — | — |")

@@ -105,11 +105,16 @@ def baseline(root, commit='HEAD'):
     return tag, pinned, f'reports/batches/{tag}'
 
 
-def lane(key, proof, author, heat, mod_keys):
-    """Lane and human-readable reason for one selected build, per the approved rules."""
+def lane(key, proof, author, heat, mod_keys, self_hosted=False):
+    """Lane and human-readable reason for one selected build, per the approved rules.
+
+    自托管源强制进扩展：热度对私有实例无意义，也不能因为演示实例恰好可达就进主订阅。
+    """
     site = heat.get(key)
     if key in mod_keys:
         return 'mods.json', '本轮阅读通过，归入本仓维护的 MOD 订阅'
+    if self_hosted:
+        return 'extended.json', '自托管源强制归入扩展订阅，热度对私有实例无意义'
     if proof:
         return 'extended.json', '本轮仅凭同次登录阅读凭据进入扩展订阅'
     if author:

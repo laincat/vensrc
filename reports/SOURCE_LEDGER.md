@@ -90,7 +90,7 @@
 | gamersky | C（站点无搜索） | 保留订阅，说明加「站内无搜索，仅支持分类浏览」；不摘 | 列表页 200/26 KB/56 个 manhua 链接可用；`/search` 404、`so.gamersky.com` 只回 7 KB JS 外壳 |
 | lcmhx | C（搜索地址由页内 JS 生成） | 同上；图片需 Referer 可单修，但不解决门槛 | 表单 `action="/lcsearch/-------/"` + `onSubmit="return qrsearch();"`；五种直连全 404，无 `__NUXT_DATA__` |
 | rawdevart | A（端点可直连）2026-12-08 改判 | 已入 MOD 1.1.3（仅修 `comic.idMatch`），随 `rolling-786c7b65e7c9d8c7` 上线 | `/spa/manga/{id}/{章节号}` 裸请求（无 UA／无 cookie）即回 `chapter_detail.chapter_content`（`img[data-src]` 齐全）与 `server` 主机；图片 URL 无签名／时间戳；四段 22/22（本地 `9a4d51b4`，CI 巡检 48090320714 全阶段通过）。**之前判 B 属误判，原因是用 `data-src` 计数 0 当成了需点击**：阅读页的 Continue 只是 `read=1` cookie 门槛，实际取图走章节接口 |
-| lanraragi | 升级观察中 | 继续用 1.2.1；1.3.1 标 `holdBack` | 1.3.1 修掉搜索 400；观察期满后清掉 `holdBack` 即可切换 |
+| lanraragi | 自托管（用户自填实例地址与 API Key） | 线上仍为 1.2.1；1.3.1 已过契约级验证，`holdBack` 等人工拍板 | 演示实例 `lrr.tvc-16.science` 只是示例，其结果不是健康结论：源码声明 `api`／`apiKey`，基址归一化（去尾斜杠、补 scheme）、`${base}/api/...` 拼接、`Authorization: Bearer`（base64 UTF-8）请求头与 `start` 分页约定都在，`source.load`／`configuration.apply`／`settings` 通过；观察期满不再作为切换依据，改为「契约级验证 + 人工拍切口」 |
 | picacg / baihehui | 需登录 | 说明末尾「需登录」 | 匿名搜索为空；无同轮账号凭据 |
 
 ## 机制
@@ -99,6 +99,10 @@
   本机留档 `local-reports/upstream-dom-check/ENDPOINTS.md`（未随仓发布）；MOD 审核材料在仓内
   [`reports/mod-candidates/20261208/`](mod-candidates/20261208/README.md)。
 - `loginRequired`：说明末尾加「需登录」。
+- `selfHosted`：自托管源只做契约级验收（`source.load`、`api`／`apiKey` 设置项声明、`configuration.apply`，
+  加上源码里的基址归一化、URL 拼接、请求头与分页约定），演示实例不可达或返回空记
+  `selfhosted-unverified`，不计通过也不计失败；强制进扩展订阅，不参与自动收录与自动摘除。
+  说明末尾自动加「自托管：需自行填写实例地址（与 API Key），默认值仅为示例；不可达不代表源失效」。
 - `searchUnavailable`：说明末尾加「站内无搜索，仅支持分类浏览」；两者可同时生效。
 - `holdBack`：照常巡检与出报告，但不参与本轮选择，已发布版本继续生效。
 - `verify-sources`：巡检前与发布前逐个 GET 固定地址，要求 200 且字节 sha256 等于锁定值。

@@ -129,7 +129,16 @@ def bind(state, clients, account, access):
 
 def choose(key, candidates, lock, records, mod_keys, policy, community):
     if key not in mod_keys:
-        return next((i for i in candidates if lock and i['id'] == lock['buildId']), None)
+        for item in candidates:
+            if not lock or item['id'] != lock['buildId']:
+                continue
+            if item.get('selfHosted'):
+                # 自托管源只做契约级验收：演示实例能不能搜到东西不决定去留。
+                if audit.selfhosted_contract(item, records[item['id']]['source'])[0]:
+                    return item
+                continue
+            return item
+        return None
     eligible = []
     for item in candidates:
         source = records[item['id']]['source']
@@ -156,6 +165,12 @@ def readback(item, source, fetch):
         require(fields.get(field) == source[field], f"{item['key']} declaration differs: {field}")
     require(all(fields.get(k) == item[k] for k in ('key', 'version')) and
             fields.get('minAppVersion', '1.0.0') == item['minAppVersion'], 'Catalog declarations differ: ' + item['key'])
+    if item.get('selfHosted'):
+        # 自托管源的契约级验收：静态声明与请求约定必须在固定字节里能核到。
+        code = raw.decode('utf-8-sig')
+        require(audit.self_hosted_declaration(code), 'Self-hosted settings missing: ' + item['key'])
+        missing = audit.selfhosted_conventions(code)
+        require(not missing, 'Self-hosted conventions missing: ' + item['key'] + '（' + '、'.join(missing) + '）')
     return {'url': item['url'], 'sha256': digest, 'declared': fields}
 
 
@@ -211,6 +226,25 @@ def validated_round(root, config):
         return release_index.validate(view)
 
 
+def self_hosted_fallback(key, candidates, prior_rows, decision):
+    """自托管源不参与自动摘除：本轮没选到构建时保留上一批已批准的行。
+
+    演示实例不可达、源码变更未过契约级都算“待人工处理”，不得把已批准的构建从
+    订阅里静默移除；返回 (通道, 行) 交给 assemble 直接沿用，或 None。
+    """
+    builds = [item for item in candidates if item.get('selfHosted')]
+    prior = prior_rows.get(key)
+    if not builds or prior is None:
+        return None
+    decision.update(
+        asset='extended.json', selfHosted=True,
+        buildId=next((item['id'] for item in builds if item['url'] == prior['url']), None),
+        status=audit.SELF_HOSTED_UNVERIFIED, eligibility='contract',
+        reason='自托管源不参与自动摘除：本轮未取得契约级验证或演示实例不可达，'
+               '保留上一批已批准的版本，待人工处理。')
+    return 'extended.json', {field: prior[field] for field in (*PUBLIC, 'description')}
+
+
 def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
              previous_batch=PREVIOUS_BATCH, previous_tag=PREVIOUS_TAG, allow_missing_mods=()):
     require(__debug__, 'Validator requires Python assertions')
@@ -253,6 +287,10 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
         decision = decisions[key] = {'hourlyBuildId': lock['buildId'] if lock else None,
                                      'hourlyChannel': lock['channel'] if lock else None}
         if not item:
+            kept = self_hosted_fallback(key, candidates, prior_rows, decision)
+            if kept:
+                selected[key] = kept
+                continue
             details = []
             decision['records'] = []
             # “没有锁定记录”和“有记录但凭据不合格”是两件事，不能都写成登录没过。
@@ -277,7 +315,8 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
         same_lock = lock and lock['buildId'] == item['id']
         proof = lock.get('readingProof') if same_lock else None
         name, reason = subscription_lanes.lane(
-            key, proof is not None, audit.author_jm(item), heat, mod_keys)
+            key, proof is not None, audit.author_jm(item), heat, mod_keys,
+            self_hosted=audit.is_self_hosted(item))
         if not same_lock:
             reason += '；据同轮巡检记录择优选取维护版'
         description = lock['description'] if same_lock else audit.source_annotation(item, notes)
@@ -291,13 +330,18 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
             description = prior['description']
         if proof and not description.endswith('需登录'):
             description += '；需登录'
-        description = audit.login_annotation(item, description)
+        description = audit.item_annotation(item, description)
         row = {field: item[field] for field in PUBLIC}
         row['description'] = description
         selected[key] = (name, row)
         builds[key] = item
-        decision.update(asset=name, reason=reason, buildId=item['id'], status=records[item['id']]['source']['status'],
-                        eligibility='authenticated' if proof else 'anonymous-core', heat=heat.get(key))
+        decision.update(asset=name, reason=reason, buildId=item['id'],
+                        status=audit.published_status(item, records[item['id']]['source']),
+                        eligibility='authenticated' if proof else (
+                            'contract' if audit.is_self_hosted(item) else 'anonymous-core'),
+                        heat=heat.get(key))
+        if audit.is_self_hosted(item):
+            decision['selfHosted'] = True
         if proof:
             decision['readingProof'] = proof
         if same_lock and 'authorNotesSha256' in lock:
