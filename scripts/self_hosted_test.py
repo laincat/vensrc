@@ -85,6 +85,16 @@ class SelfHostedTests(unittest.TestCase):
             return [row['key'] for row in audit.load(path)] if path.is_file() else []
         return {name: rows(name) for name in lanes.ASSETS}
 
+    def release_ready(self, root):
+        """把 fixture 里与清单哈希/运行身份绑定的账号与访问证据对齐本轮产物，便于跑发布闸门。"""
+        catalog_sha = audit.sha((root / 'monitor/catalog.json').read_bytes())
+        for name in ('account-results.json', 'access-results.json'):
+            value = audit.load(root / f'data/{name}')
+            value.update(catalogSha256=catalog_sha,
+                         **({'runUrl': '', 'patrolRunUrl': ''} if name == 'account-results.json'
+                            else {'patrolRunUrl': ''}))
+            audit.save(root / f'data/{name}', value)
+
     def test_self_hosted_never_enters_main_subscription(self):
         hosted = build('selfhosted_demo', 'community/source', 'e', '1.3.1', selfHosted=True)
         # 热度达标也不能进主订阅：自托管强制扩展，热度对私有实例没有意义。
@@ -109,14 +119,8 @@ class SelfHostedTests(unittest.TestCase):
             self.assertTrue(lock['selfHosted'])
             # 契约级通过即可进扩展，并且能过发布闸门。
             state = audit.load(root / 'data/audit-status.json')
-            catalog_sha = audit.sha((root / 'monitor/catalog.json').read_bytes())
-            for name in ('account-results.json', 'access-results.json'):
-                value = audit.load(root / f'data/{name}')
-                value.update(catalogSha256=catalog_sha,
-                             **({'runUrl': '', 'patrolRunUrl': ''} if name == 'account-results.json'
-                                else {'patrolRunUrl': ''}))
-                audit.save(root / f'data/{name}', value)
             self.assertEqual(state['selfHostedUnverified'], 1)
+            self.release_ready(root)
             with patch.object(audit, 'refresh_official_policy', return_value=audit.load(
                     root / 'data/official-exclusions.json')):
                 release.validate(root)
@@ -131,6 +135,29 @@ class SelfHostedTests(unittest.TestCase):
                            {**state, 'main': 1, 'extended': 0})
                 with self.assertRaisesRegex(AssertionError, '自托管源只能进扩展订阅'):
                     release.validate(root)
+
+    def test_self_hosted_mod_takes_mods_lane_on_contract_evidence(self):
+        mod = build('lanraragi', audit.SELF_MAINTAINED, 'f', '1.3.2', selfHosted=True)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.round(root, [mod], {'lanraragi': ('failed', contract_stages())})
+            # 本仓维护的自托管源仍归 mods，不会因为自托管被挤回 extended。
+            self.assertEqual(self.channels(root), {'index.json': [], 'extended.json': [],
+                                                   'mods.json': ['lanraragi']})
+            lock, = audit.load(root / 'data/sources.lock.json')
+            self.assertEqual((lock['channel'], lock['status'], lock['selfHosted']),
+                             ('mods', audit.SELF_HOSTED_UNVERIFIED, True))
+            # 版本必须高于官方基线（lanraragi 1.1.0），否则发布闸门会整条排除。
+            policy = audit.load(root / 'data/official-exclusions.json')
+            self.assertTrue(audit.excluded_official({**mod, 'version': '1.0.0'}, policy, {'lanraragi'}))
+            self.assertFalse(audit.excluded_official(mod, policy, {'lanraragi'}))
+            # 冻结侧：MOD 分支同样认契约级，不要求演示实例跑通。
+            records = {mod['id']: {'source': {'status': 'failed', 'stages': contract_stages()}}}
+            self.assertEqual(freeze.choose('lanraragi', [mod], {'buildId': mod['id']}, records,
+                                           {'lanraragi'}, {'versions': {}}, {'lanraragi'}), mod)
+            self.release_ready(root)
+            with patch.object(audit, 'refresh_official_policy', return_value=policy):
+                release.validate(root)
 
     def test_unreachable_demo_instance_does_not_remove_the_build(self):
         hosted = build('selfhosted_demo', 'community/source', 'e', '1.3.1', selfHosted=True)

@@ -1185,8 +1185,8 @@ def publish(payload, destination, account=None, heat=None):
         channel = subscription_lanes.LANES[asset]
         if proof:
             channel = proof["channel"]
-        if self_hosted:
-            # 热度对私有实例无意义，自托管源强制进扩展订阅。
+        if self_hosted and channel != "mods":
+            # 热度对私有实例无意义，自托管的普通源强制进扩展；本仓维护的 MOD 仍归 mods。
             channel = "extended"
         {"main": main, "extended": extended, "mods": mods}[channel].append(entry)
         locks.append({
