@@ -18,7 +18,7 @@ HEAT_COMMIT = '8a9cf179c6d62ceb3f98f70560157362e99735c8'
 # 发布脚本核对旧快照时用它，不要拿现在的 MOD_KEYS 去套旧附件。
 MOD_KEYS = frozenset({
     'comick', 'guixiu_pic', 'hachiraw', 'hot_manga', 'isamanhua', 'kanman',
-    'private_myhl', 'rawdevart', 'toomics', 'wnacg', 'wuxian',
+    'lanraragi', 'private_myhl', 'rawdevart', 'toomics', 'wnacg', 'wuxian',
 })
 LEGACY_MOD_KEYS = frozenset({'hot_manga', 'wnacg', 'private_myhl', 'hachiraw'})
 ASSETS = ('index.json', 'extended.json', 'mods.json')
@@ -112,6 +112,9 @@ def lane(key, proof, author, heat, mod_keys, self_hosted=False):
     """
     site = heat.get(key)
     if key in mod_keys:
+        if self_hosted:
+            # 自托管 MOD 的默认实例是用户自己的地址，本轮只能做契约级验收。
+            return 'mods.json', '本轮契约级验收通过（自托管，实例地址由用户填写），归入本仓维护的 MOD 订阅'
         return 'mods.json', '本轮阅读通过，归入本仓维护的 MOD 订阅'
     if self_hosted:
         return 'extended.json', '自托管源强制归入扩展订阅，热度对私有实例无意义'
