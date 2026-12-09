@@ -4,12 +4,13 @@
 
 ## 当前线上
 
-- Release：`rolling-a8ecc8d5f122454a`（2026-12-09T01:57:38Z）
-- 三附件：index 24 / extended 67 / mods 12
-- 冻结提交 `b50fdcad9751ab2eb7a435bde9494ff066f06f92`；巡检 run 48205840937；同轮访问 run 48208592914
+- Release：`rolling-2bdd7842f79e1430`（2026-12-09T08:43:29Z）
+- 三附件：index 22 / extended 65 / mods 13
+- 冻结提交 `532cc572f910dbf0c5a2f1fb11a7af2edbf78646`；巡检 run 48260979500；同轮访问 run 48262763339
 - 回读：三个固定下载地址带随机 query 重新拉取，sha256 与当批 `SHA256SUMS` 逐字节一致
-  （index `b473921d…`、extended `73bb1d06…`、mods `ce75b544…`）；`lanraragi` 那条固定地址
-  另拉一次：200、36987 B、sha256 `0430c657…`，与清单一致；旧 Release 已按流程删除
+  （index `01807cd2c52ff115…`、extended `74fb76975124f6da…`、mods `96f5e90697821de2…`）；
+  `hentaifox` 1.0.1 与 `toomics` 1.0.2 两条固定地址另拉一次：200，10106 B / 13476 B，
+  sha256 `1357da63…` / `55cf85b4…`，与清单一致；旧 Release `rolling-a8ecc8d5f122454a` 已按流程删除
 
 ## 批次范围：rolling-1384fc4b775b899b → rolling-1f265566e03a4b95
 
@@ -51,7 +52,31 @@
 - 以上进退全部来自巡检与规则，没有手改其它 key；三附件逐地址回读过字节（freeze 的 readback），
   发布后再用带随机 query 的地址复核过 sha256。
 
+## 批次范围：rolling-a8ecc8d5f122454a → rolling-2bdd7842f79e1430
+
+- **mods 12 → 13**：`hentaifox` 1.0.0（上游 `hgnbh/sw`）改为本仓维护的 `HentaiFox 系列 · Vensrc MOD` 1.0.1，
+  由 index 移入 MOD：只改搜索参数选择（`hentaifox.com` 用 `q`，`imhentai.xxx`／`hentaiera.com` 仍用 `key`），
+  其余字节与上游 1.0.0 相同；`toomics` MOD 1.0.1 → 1.0.2：站点把 ES 结果内联进 `searchResult.hits`，
+  改为直读并降为每页 1 个请求，旧 ES 路径保留作回退，串行与 `minGapMs=1.5s` 不变。
+- **index 24 → 22**：`hentaifox` 移入 MOD；`copy_manga_multi_accounts` 本轮无锁定（`comic.loadEp` 网络错误）。
+- **extended 67 → 65**：`hentaifox` 移入 MOD；`damotu`、`dongmanmanhua`、`lcmhx` 本轮无锁定
+  （`image.download` 请求超时／`comic.loadEp` 需要登录），`dingmanhua` 恢复收录。
+- 以上除两条 MOD 外全部来自巡检与规则，没有手改其它 key；三附件逐地址回读过字节（freeze 的 readback），
+  发布后再用带随机 query 的地址复核过 sha256。
+
 ## 批次轮次记录
+
+### rolling-2bdd7842f79e1430：采用 48260979500（单轮，无换轮）
+
+本批是人工批准的 MOD 版本更新，清单提交 `680fbaa`（`hentaifox` 1.0.1、`toomics` 1.0.2 与新的
+`MOD_KEYS` 13），巡检 run 48260979500、同轮访问 run 48262763339。两个 MOD 构建同轮核心链路通过：
+`hentaifox` 搜索 20 条／章节 30 张／图片 168462 B 解码通过；`toomics` 搜索 20 条／章节 214 张／图片解码通过。
+
+**瞬时软限流记录（本地四段证据阶段，不当作改版证据）**：`toomics` 1.0.2 的第一次单源试跑里，
+`search.load` 拿到 140 B 的 `text/html`（HTTP 200，4.1 s）并抛「Toomics 搜尋端點已變化。」；
+间隔 30 s 重跑同一候选，18/18 阶段通过，搜索返回 20 条、`maxPage=2`。该现象是站点对短时间密集探测的
+软限流空响应，既不构成接口改版的证据，也不影响改版结论；它证明的是「串行 + 每次至少 1.5 s 间隔」确实必要
+（改版后搜索从每页 2 个请求降到 1 个，频率更低）。原始记录：`local-reports/quality-audit-20261209/pack/reports/e492272d-…`。
 
 ### rolling-a8ecc8d5f122454a：采用 48205840937，比较过 48202533833
 
