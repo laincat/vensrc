@@ -12,4 +12,4 @@
 
 ## 依赖维护
 
-Dependabot 每天检查 Actions，patch/minor 合成一个 PR。本仓与另外五仓不同：Dependabot PR 会先跑验证作业，绿后自动合并（`dependabot-auto-merge.yml` + `scripts/dependabot_merge.py`）；只有 patch/minor、且被合并的那个提交本身跑过 CI 才合，major 与无法确认的元数据一律不动，留给人工。
+Dependabot 每天检查 Actions，patch/minor 合成一个 PR。**本仓的 Dependabot PR 由 validated-merge 在 validation 绿后自动合**（`dependabot-auto-merge.yml` + `scripts/dependabot_merge.py`）：只有 patch/minor、且被合并的那个提交本身跑过 CI 才合，major 与无法确认的元数据一律不动，留给人工。这条路与 VeneraCat 家族（Core / Sources / Nekophage / Nekularity / nsgo-pilot）不同 —— 那五个仓一律人工合并。
