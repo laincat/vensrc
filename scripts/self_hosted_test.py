@@ -196,6 +196,12 @@ class SelfHostedTests(unittest.TestCase):
         both = audit.item_annotation({**hosted, 'loginRequired': True}, '引用源：community/source')
         self.assertTrue(both.endswith('；需登录'))
         self.assertIn(audit.SELF_HOSTED_NOTE, both)
+        # 说明本身以句号结尾（MOD 的源备注就是这样）时不再拼出「。；」，需登录标记仍留在末尾。
+        sentence = audit.item_annotation(hosted, '引用源：laincat/vensrc。')
+        self.assertNotIn('。；', sentence)
+        self.assertTrue(sentence.endswith(audit.SELF_HOSTED_NOTE))
+        self.assertTrue(audit.item_annotation({**hosted, 'loginRequired': True},
+                                              '引用源：laincat/vensrc。').endswith('需登录'))
         self.assertNotIn('自托管', audit.item_annotation(
             {**hosted, 'selfHosted': False}, '引用源：community/source'))
         # 清单里的 lanraragi 构建都标成自托管，且不是靠登录标注混过去。
