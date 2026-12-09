@@ -1,13 +1,18 @@
 import json
 from pathlib import Path
+import re
 import unittest
 
+import cloud_audit as audit
 import subscription_lanes
 import publish_approved
 
 
 ROOT = Path(__file__).resolve().parents[1]
 BATCHES = ROOT / 'reports/batches'
+# 清单里“本仓自维护的 MOD 意向条目”：固定到本仓某次提交、文件在 sources/ 下的构建。
+MOD_INTENT = re.compile(r'https://raw\.githubusercontent\.com/' + re.escape(audit.SELF_MAINTAINED)
+                        + r'/[a-f0-9]{40}/sources/(?P<key>[a-z0-9_]+)\.js')
 
 
 def batches():
@@ -25,12 +30,29 @@ def mod_keys(path):
     return {row['key'] for row in json.loads((path / 'mods.json').read_text(encoding='utf-8'))}
 
 
+def catalog_mod_keys():
+    items = json.loads((ROOT / 'monitor/catalog.json').read_text(encoding='utf-8'))['sources']
+    return {item['key'] for item in items
+            if item['repository'].casefold() == audit.SELF_MAINTAINED
+            and MOD_INTENT.fullmatch(item['url'])}
+
+
 class ModKeySetTests(unittest.TestCase):
-    def test_latest_batch_mods_match_declared_keys_exactly(self):
-        """当前批次的 mods.json 必须与 MOD_KEYS 严格相等；漏加一个新 MOD 会直接红。"""
+    def test_latest_batch_mods_are_a_subset_of_declared_keys(self):
+        """批次里出现的 MOD 必须在 MOD_KEYS 里：声明漏一个，就会在冻结/发布时被静默丢掉。
+
+        「批次必须与 MOD_KEYS 完全相等」由冻结期的 `check_mod_set`／`require_mod_set` 把关，
+        不在这里跟“最新已提交批次”硬比：新 MOD 的批次还没产生时它必然先红。
+        """
         latest = batches()[-1]
-        self.assertEqual(mod_keys(latest), set(subscription_lanes.MOD_KEYS),
-                         f'{latest.name} 的 mods 与 subscription_lanes.MOD_KEYS 不一致')
+        self.assertLessEqual(mod_keys(latest), set(subscription_lanes.MOD_KEYS),
+                             f'{latest.name} 的 mods 出现了 MOD_KEYS 之外的 key')
+
+    def test_declared_keys_match_catalog_mod_intent(self):
+        """MOD_KEYS 与清单里的自维护 MOD 条目一一对应：加 MOD 就是两边一起改，没有魔数。"""
+        self.assertEqual(set(subscription_lanes.MOD_KEYS), catalog_mod_keys(),
+                         'MOD_KEYS 与 monitor/catalog.json 里的自维护 MOD 条目不一致')
+        self.assertEqual(len(subscription_lanes.MOD_KEYS), len(catalog_mod_keys()))
 
     def test_require_mod_set_rejects_missing_and_extra_keys(self):
         subscription_lanes.require_mod_set(subscription_lanes.MOD_KEYS)
@@ -50,7 +72,8 @@ class ModKeySetTests(unittest.TestCase):
         self.assertEqual(set(publish_approved.LEGACY_MOD_KEYS), set(subscription_lanes.LEGACY_MOD_KEYS))
 
     def test_declared_keys_are_plain_unique_names(self):
-        self.assertEqual(len(subscription_lanes.MOD_KEYS), 11)
+        self.assertEqual(len(set(subscription_lanes.MOD_KEYS)), len(subscription_lanes.MOD_KEYS))
+        self.assertEqual(set(subscription_lanes.MOD_KEYS), catalog_mod_keys())
         for key in subscription_lanes.MOD_KEYS:
             self.assertRegex(key, r'^[a-z0-9_]+$')
 
