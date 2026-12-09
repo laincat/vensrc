@@ -171,10 +171,10 @@ class SelfHostedTests(unittest.TestCase):
         self.assertIn(audit.SELF_HOSTED_NOTE, both)
         self.assertNotIn('自托管', audit.item_annotation(
             {**hosted, 'selfHosted': False}, '引用源：community/source'))
-        # 清单里的两条 lanraragi 都标成自托管，且不是靠登录标注混过去。
+        # 清单里的 lanraragi 构建都标成自托管，且不是靠登录标注混过去。
         catalog = audit.load(Path(__file__).resolve().parents[1] / 'monitor/catalog.json')
         hosted_entries = [item for item in catalog['sources'] if item['key'] == 'lanraragi']
-        self.assertEqual({item['version'] for item in hosted_entries}, {'1.2.1', '1.3.1'})
+        self.assertEqual({item['version'] for item in hosted_entries}, {'1.2.1', '1.3.1', '1.3.2'})
         self.assertTrue(all(item['selfHosted'] is True for item in hosted_entries))
         self.assertFalse(any(item.get('loginRequired') for item in hosted_entries))
         # 静态契约：声明了 api／apiKey，且基址归一化、URL 拼接、请求头、分页都在。

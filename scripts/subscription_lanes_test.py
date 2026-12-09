@@ -18,6 +18,8 @@ class LaneRuleTests(unittest.TestCase):
     def test_approved_lanes_ignore_whole_run_status(self):
         self.assertEqual(lanes.lane('m', False, False, self.heat, {'m'}),
                          ('mods.json', '本轮阅读通过，归入本仓维护的 MOD 订阅'))
+        self.assertEqual(lanes.lane('m', False, False, self.heat, {'m'}, self_hosted=True),
+                         ('mods.json', '本轮契约级验收通过（自托管，实例地址由用户填写），归入本仓维护的 MOD 订阅'))
         self.assertEqual(lanes.lane('hot', True, False, self.heat, set())[0], 'extended.json')
         self.assertEqual(lanes.lane('hot', False, True, self.heat, set()),
                          ('index.json', '本轮匿名阅读通过，依照已批准的 BB-CHICKEN 原版主订阅归属'))
