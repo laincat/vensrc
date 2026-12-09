@@ -1,0 +1,48 @@
+{
+  "previousTag": "rolling-2bdd7842f79e1430",
+  "previousCommit": "532cc572f910dbf0c5a2f1fb11a7af2edbf78646",
+  "previousBatch": "reports/batches/rolling-2bdd7842f79e1430",
+  "previousAssets": {
+    "index.json": {
+      "count": 22,
+      "sha256": "01807cd2c52ff1159f3e7973d9dcbe05ba296ed2d6b653ad1a0b45f3bc85c448"
+    },
+    "extended.json": {
+      "count": 65,
+      "sha256": "74fb76975124f6daf5c51cb4ba44cabf735fde74ddba64b1357358b4ea3ec865"
+    },
+    "mods.json": {
+      "count": 13,
+      "sha256": "96f5e90697821de26793932b079e49bb24f53f2d0148dc924115f3ed4558099b"
+    }
+  },
+  "assets": {
+    "index.json": {
+      "count": 22,
+      "sha256": "01807cd2c52ff1159f3e7973d9dcbe05ba296ed2d6b653ad1a0b45f3bc85c448"
+    },
+    "extended.json": {
+      "count": 65,
+      "sha256": "74fb76975124f6daf5c51cb4ba44cabf735fde74ddba64b1357358b4ea3ec865"
+    },
+    "mods.json": {
+      "count": 13,
+      "sha256": "a1ab6506ba40fd0a36bebaea7044c03fae4bed119d5f6b859f9cf79db226949e"
+    }
+  },
+  "changes": [
+    {
+      "key": "lanraragi",
+      "reason": "mods.json → mods.json（更新 selfHosted）。本轮契约级验收通过（自托管，实例地址由用户填写），归入本仓维护的 MOD 订阅"
+    }
+  ],
+  "notes": [
+    "「Lanraragi · Vensrc MOD」1.3.2：基于上游 LX7kM9/venera-configs 1.3.1 的 MOD 1.3.2，只改 3 行：名称标注为 MOD、版本号、settings.api 默认值由社区演示实例 http://lrr.tvc-16.science 改为 http://127.0.0.1:3000；其余逐字节相同。默认值改成本地端口，避免装完不配置就往别人的演示实例发请求，也避免演示实例换域名或下线时看起来像源坏了；用户仍可在设置里改成自己的实例地址与 API Key。"
+  ],
+  "runUrl": "https://github.com/laincat/vensrc/actions/runs/48260979500",
+  "checkedAt": "2026-12-09T08:38:06.828014+00:00",
+  "runAttempt": "1",
+  "catalogSha256": "3a1956de801cfa6758c070ff8a319a27c408c68a8fcefa7d7743e87345556a1d",
+  "configCommit": "680fbaa2225efe149bbec79448189e9261f80fb8",
+  "accessRunUrl": "https://github.com/laincat/vensrc/actions/runs/48262763339"
+}

@@ -14,6 +14,7 @@ import cloud_audit as audit
 import freeze_patrol as freeze
 import release_index as release
 import release_index_test
+import stage_account_delta
 import subscription_lanes as lanes
 
 HEAT = {'hot': {'site': 'hot.example', 'qualified': True}, 'needlogin': {'site': 'login.example', 'qualified': False}}
@@ -184,6 +185,67 @@ class SelfHostedTests(unittest.TestCase):
         self.assertEqual(json.loads(files['extended.json']), [prior])
         # 没有已批准版本时才允许空发布，不能凭空留下一个构建。
         self.assertIsNone(freeze.self_hosted_fallback('selfhosted_demo', [hosted], {}, {}))
+
+    def test_published_entries_carry_self_hosted_only_when_true(self):
+        """客户端靠这个字段决定「自托管、别自动装」：为真才写，普通条目一个键都不多。"""
+        hosted = build('selfhosted_demo', 'community/source', 'e', '1.3.1', selfHosted=True)
+        plain = build('opendemo', 'community/source', 'a', '1.2.0')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.round(root, [plain, hosted], {
+                'opendemo': ('passed', core_stages()),
+                'selfhosted_demo': ('failed', contract_stages()),
+            })
+            channels = [name for name in lanes.ASSETS
+                        if (root / f'subscriptions/{name}').is_file()]
+            entries = {row['key']: row for name in channels
+                       for row in audit.load(root / f'subscriptions/{name}')}
+            self.assertIs(entries['selfhosted_demo'].get('selfHosted'), True)
+            # 缺失即 false：普通条目不能写个 false 顶上去。
+            self.assertNotIn('selfHosted', entries['opendemo'])
+            self.assertEqual(set(entries['opendemo']),
+                             {*audit.SUBSCRIPTION_FIELDS, 'description'})
+            self.assertEqual(set(entries['selfhosted_demo']),
+                             {*audit.SUBSCRIPTION_FIELDS, 'description', 'selfHosted'})
+            # 冻结端按同一份契约出条目，与巡检候选逐键一致。
+            self.assertEqual(set(freeze.public_row(hosted)) | {'description'},
+                             set(entries['selfhosted_demo']))
+            self.assertEqual(set(freeze.public_row(plain)) | {'description'},
+                             set(entries['opendemo']))
+            # 整条发布闸门也得放行：白名单漏字段会在这里报「公开订阅含白名单以外字段」。
+            self.release_ready(root)
+            policy = audit.load(root / 'data/official-exclusions.json')
+            with patch.object(audit, 'refresh_official_policy', return_value=policy):
+                release.validate(root)
+
+    def test_subscription_contract_fields_are_shared_by_every_producer(self):
+        """巡检、冻结、账号增量与发布白名单读同一份契约：谁再手写一份字段表，这里就红。"""
+        self.assertEqual(freeze.PUBLIC, audit.SUBSCRIPTION_FIELDS)
+        self.assertEqual(freeze.PUBLIC_OPTIONAL, audit.SUBSCRIPTION_OPTIONAL_FIELDS)
+        self.assertEqual(stage_account_delta.SUBSCRIPTION_FIELDS, audit.SUBSCRIPTION_FIELDS)
+        self.assertEqual(stage_account_delta.SUBSCRIPTION_OPTIONAL_FIELDS,
+                         audit.SUBSCRIPTION_OPTIONAL_FIELDS)
+        hosted = build('selfhosted_demo', 'community/source', 'e', '1.3.1', selfHosted=True)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.round(root, [hosted], {'selfhosted_demo': ('failed', contract_stages())})
+            self.release_ready(root)
+            policy = audit.load(root / 'data/official-exclusions.json')
+            extended = audit.load(root / 'subscriptions/extended.json')
+            # 白名单多收一个字段、或把可选标记写成 false，都是契约被改坏了。
+            cases = (
+                (lambda row: row.update(unexpected=True), '公开订阅含白名单以外字段'),
+                (lambda row: row.update(selfHosted=False), 'selfHosted 只能写成 true'),
+            )
+            for mutate, message in cases:
+                broken = json.loads(json.dumps(extended))
+                mutate(broken[0])
+                audit.save(root / 'subscriptions/extended.json', broken)
+                with self.subTest(message=message), patch.object(
+                        audit, 'refresh_official_policy', return_value=policy):
+                    with self.assertRaisesRegex(AssertionError, message):
+                        release.validate(root)
+                audit.save(root / 'subscriptions/extended.json', extended)
 
     def test_self_hosted_description_carries_the_placeholder_note(self):
         hosted = build('selfhosted_demo', 'community/source', 'e', '1.3.1', selfHosted=True)

@@ -27,6 +27,8 @@ PREVIOUS_BATCH = None
 PREVIOUS_TAG = None
 ASSETS = subscription_lanes.ASSETS
 PUBLIC = ('name', 'key', 'version', 'fileName', 'url', 'minAppVersion')
+# 可选字段：只在确实为真时写进条目，缺失即 false（契约见 audit.subscription_row）。
+PUBLIC_OPTIONAL = audit.SUBSCRIPTION_OPTIONAL_FIELDS
 RUN_URL = r'https://github\.com/[\w.-]+/[\w.-]+/actions/runs/[1-9][0-9]*'
 
 
@@ -179,6 +181,43 @@ def readback(item, source, fetch):
     return {'url': item['url'], 'sha256': digest, 'declared': fields}
 
 
+def public_row(item):
+    """待发布条目：基础字段 + 仅在为真时出现的可选标记（与巡检候选同一份实现）。"""
+    return audit.subscription_row(item)
+
+
+def carried_row(prior):
+    """沿用上一批已批准的条目字节，包括它当时带的可选标记。"""
+    return {field: prior[field] for field in (*PUBLIC, 'description', *PUBLIC_OPTIONAL)
+            if field in prior}
+
+
+def merged_row(prior, row):
+    """本轮选中行叠在上一批行上；可选标记以本轮为准，取消自托管时也要能把旧标记丢掉。"""
+    merged = {**prior, **row}
+    for field in PUBLIC_OPTIONAL:
+        if field not in row:
+            merged.pop(field, None)
+    return merged
+
+
+def check_optional_fields(files, items):
+    """发布出去的可选标记必须与清单一致：自托管带 `true`，其余条目一个键都不多。
+
+    白名单不再卡“必须有这个字段”是因为候选可能是契约补齐前的旧产物；客户端看不到这个标记
+    就当成非自托管去自动装。所以把口径卡在真正发出去的字节上：缺失即 false，多写也是错。
+    """
+    by_url = {item['url']: item for item in items}
+    for name in ASSETS:
+        for row in json.loads(files[name]):
+            item = by_url.get(row['url'])
+            require(item is not None and item['key'] == row['key'], 'Unknown build: ' + row['key'])
+            expected = {'selfHosted': True} if audit.is_self_hosted(item) else {}
+            actual = {field: row[field] for field in PUBLIC_OPTIONAL if field in row}
+            require(actual == expected, '可选字段与清单不一致: ' + row['key'])
+    return files
+
+
 def mod_notes(builds, mod_keys, notes_by_id):
     """自托管 MOD 的说明跟着更新日志一起发：只写「相对上游改了什么」。
 
@@ -200,17 +239,21 @@ def assemble(previous, selected, decisions):
     for name, prior in old.items():
         order = [r['key'] for r in prior]
         keys = {k for k, (channel, _) in selected.items() if channel == name}
-        rows = [{**r, **selected[r['key']][1]} for r in prior if r['key'] in keys]
+        rows = [merged_row(r, selected[r['key']][1]) for r in prior if r['key'] in keys]
         rows.extend(selected[k][1] for k in sorted(keys.difference(order)))
         files[name] = previous[name] if rows == prior else encoded(rows)
     changes = []
     for key in sorted(before.keys() | selected.keys()):
         prior, now = before.get(key), selected.get(key)
+        if prior and now and prior[0] == now[0]:
+            # 同一通道内实际发布的是「上一批行 + 本轮行」，可选标记也按这个合并结果比。
+            now = (now[0], merged_row(prior[1], now[1]))
         if prior == now:
             continue
         detail = f"{prior[0] if prior else '未收录'} → {now[0] if now else '移除'}"
         if prior and now:
-            fields = [k for k in now[1] if prior[1][k] != now[1][k]]
+            fields = [k for k in sorted(prior[1].keys() | now[1].keys())
+                      if prior[1].get(k) != now[1].get(k)]
             if fields:
                 detail += '（更新 ' + '、'.join(fields) + '）'
         changes.append({'key': key, 'reason': detail + '。' + decisions[key]['reason']})
@@ -261,7 +304,7 @@ def self_hosted_fallback(key, candidates, prior_rows, decision):
         status=audit.SELF_HOSTED_UNVERIFIED, eligibility='contract',
         reason='自托管源不参与自动摘除：本轮未取得契约级验证或演示实例不可达，'
                '保留上一批已批准的版本，待人工处理。')
-    return 'extended.json', {field: prior[field] for field in (*PUBLIC, 'description')}
+    return 'extended.json', carried_row(prior)
 
 
 def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
@@ -350,7 +393,7 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
         if proof and not description.endswith('需登录'):
             description += '；需登录'
         description = audit.item_annotation(item, description)
-        row = {field: item[field] for field in PUBLIC}
+        row = public_row(item)
         row['description'] = description
         selected[key] = (name, row)
         builds[key] = item
@@ -379,6 +422,7 @@ def generate(root, fetch=audit.request, *, previous_commit=PREVIOUS_COMMIT,
         for key, receipt in zip(builds, pool.map(verify, builds), strict=True):
             decisions[key]['readback'] = receipt
     files, changes = assemble(previous, selected, decisions)
+    check_optional_fields(files, items)
     # 本批 mods 默认必须与 MOD_KEYS 完全相等；只有显式 --allow-missing-mod 时才允许缺口，
     # 且缺口清单会写进 manifest/evidence 与 Release 说明，不静默。
     gaps = check_mod_set((row['key'] for row in json.loads(files['mods.json'])), records, allow_missing_mods)

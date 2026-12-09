@@ -247,5 +247,20 @@ class FreezeTest(unittest.TestCase):
         self.assertEqual(gap['categories'], ['contract_violation'])
         self.assertFalse(gap['transient'])
 
+    def test_release_rows_carry_the_self_hosted_marker_only_when_true(self):
+        """发布出去的字节必须带对可选标记：客户端看不到它就会把自托管源当成普通源自动装。"""
+        url = 'https://raw.githubusercontent.com/community/source/' + 'a' * 40 + '/sources/k.js'
+        hosted = {'key': 'k', 'url': url, 'selfHosted': True}
+        plain = {'key': 'k', 'url': url}
+        files = {'index.json': b'[]', 'extended.json': b'[]',
+                 'mods.json': freeze.encoded([{'key': 'k', 'url': url, 'selfHosted': True}])}
+        self.assertEqual(freeze.check_optional_fields(files, [hosted]), files)
+        # 自托管条目漏了标记、普通条目多了标记或多写了 false，都是契约被改坏。
+        for rows, items in (([{'key': 'k', 'url': url}], [hosted]),
+                            ([{'key': 'k', 'url': url, 'selfHosted': True}], [plain]),
+                            ([{'key': 'k', 'url': url, 'selfHosted': False}], [plain])):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                freeze.check_optional_fields({**files, 'mods.json': freeze.encoded(rows)}, items)
+
 if __name__ == '__main__':
     unittest.main()
