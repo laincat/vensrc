@@ -388,8 +388,8 @@ def selfhosted_contract(item, source):
 
 
 def published_status(item, source):
-    """对外状态：自托管源契约级通过而演示实例不可达或为空时，不判通过也不判失败。"""
-    if not is_self_hosted(item) or core(source):
+    """对外状态：自托管源只按契约级结论记，演示实例能读通不改成 passed，读不通也不判 failed。"""
+    if not is_self_hosted(item):
         return source["status"]
     return SELF_HOSTED_UNVERIFIED if selfhosted_contract(item, source)[0] else source["status"]
 
@@ -1256,7 +1256,7 @@ def publish(payload, destination, account=None, heat=None):
         "固定漫画及章节、源码字节哈希和 CLI 提交均保留。主索引必须同次通过入口、详情、章节、图片下载与解码，且整次报告为 passed；"
         "扩展索引要求相同核心链路通过，其他能力可有失败或跳过。旧成功结果不代替新失败。"
         "自托管源的验收另有区分：只核契约级（能否加载、设置项声明、配置可应用），"
-        "演示实例不可达或为空时记为 selfhosted-unverified，不计通过也不计失败。", "",
+        "契约级通过的对外状态统一记 selfhosted-unverified，不用演示实例的读取结果当通过或失败证据。", "",
         *(["标注「需登录」的构建通过同轮授权账号阅读验证。匿名结果保留在下表和客户端报告中。", ""] if proofs else []),
         "正式发布须以批准的主订阅、扩展订阅和 MOD 订阅三件套为基线；中文报告与完整证据保存在巡检产物的 reports/、data/。", "",
         "GitHub 托管 runner 的网络与用户设备不同；未在用户设备验证导入或阅读。"
@@ -1272,16 +1272,17 @@ def publish(payload, destination, account=None, heat=None):
     lines += ["", "## 自托管源（契约级验证）", "",
               "这类源的真实形态是「用户填自己的实例地址 + API Key」，清单里的默认地址只是示例。"
               "因此不用演示实例能不能搜到东西当健康结论：只核契约级（source.load、设置项声明、配置可应用），"
-              "契约级通过而演示实例不可达或为空时记为 `selfhosted-unverified`：不计通过、不计失败、不触发移除。"
+              "契约级通过就对外记 `selfhosted-unverified`：演示实例能读通也不改成 passed，读不通也不判 failed，不触发移除。"
               "自托管源强制进扩展订阅（热度对私有实例无意义），不参与自动收录与自动摘除，新增或替换须人工批准。",
-              "", "| 名称 | key | 版本 | 契约级 | 演示实例本轮 | 对外状态 |",
+              "", "| 名称 | key | 版本 | 契约级 | 演示实例本轮（仅参考） | 对外状态 |",
               "| --- | --- | --- | --- | --- | --- |"]
     for item, source, success in self_hosted_rows:
         contract_ok, missing = selfhosted_contract(item, source)
         lines.append("| " + " | ".join(text(v) for v in (
             item["name"], item["key"], item["version"],
             "通过" if contract_ok else "未通过（" + "、".join(missing) + "）",
-            "核心链路通过" if success else "不可达或为空（不计通过／失败）",
+            ("核心链路通过" if success else "不可达或为空")
+            + "（CLI " + LABELS[source["status"]] + "）",
             published_status(item, source))) + " |")
     excluded_rows = [(item, source) for _, item, source, _ in selected.values()
                      if excluded(item)]
@@ -1324,9 +1325,8 @@ def publish(payload, destination, account=None, heat=None):
             disposition = "排除：jm 只允许指定作者的固定源码"
         elif is_self_hosted(item):
             contract_ok, missing = selfhosted_contract(item, source)
-            disposition = ("自托管；契约级验证通过，演示实例不可达或为空，记为 selfhosted-unverified"
-                           if contract_ok and not success else
-                           "自托管；契约级验证通过，演示实例本轮可达" if contract_ok else
+            disposition = ("自托管；契约级验证通过，对外记 selfhosted-unverified（演示实例结果仅参考）"
+                           if contract_ok else
                            "自托管；契约级验证未通过：" + "、".join(missing))
         elif item["id"] in proofs:
             disposition = "需登录；同轮账号阅读链路已验证（" + proofs[item["id"]]["channel"] + "）"
