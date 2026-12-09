@@ -26,7 +26,43 @@
 - 以上进退全部来自巡检与规则，没有手改其它 key；三附件逐地址回读过字节（freeze 的 readback），
   发布后再用带随机 query 的地址复核过 sha256。
 
+## 批次范围：rolling-786c7b65e7c9d8c7 → rolling-be7755cf1587e57e
+
+- **mods 11 → 11**：集合不变，无缺口。
+- **index 24 → 24**：`buondua`、`mycomic` 本轮没有合格锁定记录，未收录（`contract_violation`／`anti_bot`／版本门槛）；
+  `v2ph`、`yandere` 本轮匿名阅读通过且热度达标，进主订阅。
+- **extended 62 → 67**：进 `baihehui`、`ciyuandao`、`damotu`、`dingmanhua`、`dongmanmanhua`、`lizimh`、`mh1234_fixed`；
+  退 `gravuregalaxy`、`guazi_manhua_v2`（本轮 `search.load` `auth_required`，见轮次记录）；`lanraragi` 仅说明变更。
+- `lizimh` 这条是本次要办的：站点 2026-11-04 全站接口下线后，上游出现改用新域名的变体（1.2.5），
+  旧变体仍指向已 `NXDOMAIN` 的域名。旧构建没有手动删除，靠巡检按规则掉出。
+- 以上进退全部来自巡检与规则，没有手改其它 key；三附件逐地址回读过字节（freeze 的 readback），
+  发布后再用带随机 query 的地址复核过 sha256。
+
 ## 批次轮次记录
+
+### rolling-be7755cf1587e57e：采用 48198127703，比较过 48196344276
+
+两轮跑在同一份清单上（`147535b` 与 `8afd28b` 的 `monitor/` 字节相同，只有脚本与文档不同），
+差异如下（类别取自 stage 的 `category`）：
+
+| key | 48198127703（采用） | 48196344276（未采用） |
+| --- | --- | --- |
+| fourkhd | 有锁定（passed） | 无锁定：`search.load` `stage_timeout`（20 秒后 worker 被终止），后续阶段 `dependency_failed` |
+| fourkhd_cosplay | 有锁定：`search.load` `http_error`，核心阶段之后 `image.download` 走 `recovered` | 无锁定：`timeout`／`source_timeout` 贯穿全阶段 |
+| buondua | 无锁定：`search.load` `contract_violation`（另有 `anti_bot`） | 无锁定：`search.load` `contract_violation` |
+| mycomic | 无锁定：三个构建全是 `anti_bot`／`credentials_missing` | 1.2.0 有锁定（`partial`，同样是 `credentials_missing`） |
+| gravuregalaxy | 无锁定：`search.load` `auth_required` | 有锁定（`rate_limited`，失败在非核心阶段） |
+| guazi_manhua_v2 | 无锁定：`search.load` `auth_required` | 有锁定（passed） |
+
+判定依据：
+
+- 采用轮的差异主要在 `fourkhd`：未采用轮是纯 `stage_timeout`／`source_timeout`，属瞬时类，而它是主订阅 key。
+  按「只为瞬时类换轮」采用锁定更多的那一轮。
+- `buondua`、`mycomic` 两轮都是稳定类（`contract_violation`、`anti_bot`、版本门槛），采用轮未收录与换轮无关。
+- `gravuregalaxy`、`guazi_manhua_v2` 在采用轮是 `auth_required`（稳定类），未采用轮分别是限流与通过。
+  按规则不拿另一轮掩盖，本批按实不收录；下一轮复核，若连续 3 轮仍是 `auth_required` 就按 C 记录（需登录），
+  不再等恢复。
+- 其余 key 两轮一致。
 
 ### rolling-786c7b65e7c9d8c7：采用 48090320714，比较过 48093701942
 
@@ -90,6 +126,7 @@
 | gamersky | C（站点无搜索） | 保留订阅，说明加「站内无搜索，仅支持分类浏览」；不摘 | 列表页 200/26 KB/56 个 manhua 链接可用；`/search` 404、`so.gamersky.com` 只回 7 KB JS 外壳 |
 | lcmhx | C（搜索地址由页内 JS 生成） | 同上；图片需 Referer 可单修，但不解决门槛 | 表单 `action="/lcsearch/-------/"` + `onSubmit="return qrsearch();"`；五种直连全 404，无 `__NUXT_DATA__` |
 | rawdevart | A（端点可直连）2026-12-08 改判 | 已入 MOD 1.1.3（仅修 `comic.idMatch`），随 `rolling-786c7b65e7c9d8c7` 上线 | `/spa/manga/{id}/{章节号}` 裸请求（无 UA／无 cookie）即回 `chapter_detail.chapter_content`（`img[data-src]` 齐全）与 `server` 主机；图片 URL 无签名／时间戳；四段 22/22（本地 `9a4d51b4`，CI 巡检 48090320714 全阶段通过）。**之前判 B 属误判，原因是用 `data-src` 计数 0 当成了需点击**：阅读页的 Continue 只是 `read=1` cookie 门槛，实际取图走章节接口 |
+| lizimh | A（新域名变体可用） | 已入 extended 1.2.5，随 `rolling-be7755cf1587e57e` 上线；旧构建不手动删 | 站点 2026-11-04 全站接口域名下线后，旧域名 `ai.xajtl.com`、`ai.qsmm.fun` 仍是 `NXDOMAIN`（DoH `Status:3`），`Walter498/Walter` 2.33.27 本轮 7 个网络阶段全是 `dns_error`；上游 `LX7kM9/venera-configs` 1.2.5 改用 `https://mh.lizimh.net`（网页 `https://www.lizimh.com`）。按源自己的签名规则（`md5(signPrefix+path+t) → lzsign`）实测 health／configv2／home/data／search.full 四个端点 200（15 B／21.7 KB／27.4 KB／9.9 KB，`data.search_full` 19 条）；巡检四段：搜索 → 详情 → 章节 78 张 → 图片下载并解码（本地诊断与 CI 巡检 48198127703 一致） |
 | lanraragi | 自托管（用户自填实例地址与 API Key） | 线上仍为 1.2.1；1.3.1 已过契约级验证，`holdBack` 等人工拍板 | 2026-12-09 巡检（push `8afd28b` 触发的 48196344276 轮）：两条构建契约级均通过，演示实例当时可达（CLI 1.2.1 `failed`／1.3.1 `partial`），对外均记 `selfhosted-unverified`，只进扩展。演示实例 `lrr.tvc-16.science` 只是示例，其结果不是健康结论：源码声明 `api`／`apiKey`，基址归一化（去尾斜杠、补 scheme）、`${base}/api/...` 拼接、`Authorization: Bearer`（base64 UTF-8）请求头与 `start` 分页约定都在，`source.load`／`configuration.apply`／`settings` 通过；观察期满不再作为切换依据，改为「契约级验证 + 人工拍切口」 |
 | picacg / baihehui | 需登录 | 说明末尾「需登录」 | 匿名搜索为空；无同轮账号凭据 |
 
