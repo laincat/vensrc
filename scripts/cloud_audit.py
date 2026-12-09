@@ -28,6 +28,21 @@ JM_FILE = "recode-jm.js"
 JM_RAW = f"https://raw.githubusercontent.com/{JM_REPO}/"
 JM_LATEST = f"https://github.com/{JM_REPO}/releases/latest/download/{JM_FILE}"
 JM_DOCUMENTS = ("index.json", "version.json")
+# 自托管源：地址与 API Key 由用户填写，清单里的默认值只是示例，因此既不按演示实例的
+# 搜索结果判通过／失败，也不参与热度分档与自动收录／摘除。
+SELF_HOSTED_UNVERIFIED = "selfhosted-unverified"
+SELF_HOSTED_SETTINGS = ("api", "apiKey")
+SELF_HOSTED_NOTE = "自托管：需自行填写实例地址（与 API Key），默认值仅为示例；不可达不代表源失效"
+SELF_HOSTED_SETTING_NAMES = frozenset({
+    "api", "apiurl", "api_url", "apikey", "api_key", "baseurl", "base_url",
+    "server", "host", "hostname", "domain", "endpoint", "instance", "site",
+})
+SELF_HOSTED_CONVENTIONS = (
+    ("基址归一化", r"(?i)base_?url[\s\S]{0,400}?replace\(\s*/\\/\$\s*/"),
+    ("URL 拼接", r"\$\{[^}\r\n]*\}/api/"),
+    ("请求头", r"Network\.(?:get|post|put|delete)\([^)\r\n]*headers"),
+    ("分页", r"['\"]start['\"]|\bstart\s*="),
+)
 # 上游线索检索：社区仓库的命名并不统一，单一关键词会漏掉大量在维护的源仓库。
 SEARCH_QUERIES = (
     "venera in:name,description",
@@ -43,7 +58,7 @@ POLICY = {
     "maxRequests": 60, "maxResponseBytes": 20971520, "maxTraceEvents": 1600,
 }
 LABELS = {"passed": "通过", "recovered": "恢复后通过", "partial": "部分通过", "failed": "失败",
-          "skipped": "跳过", "listed": "仅加载"}
+          "skipped": "跳过", "listed": "仅加载", SELF_HOSTED_UNVERIFIED: "自托管未验证（契约级通过）"}
 CATEGORIES = {
     "auth_required": "需要登录", "credentials_missing": "未提供账号凭据",
     "contract_violation": "返回结构或样本不满足契约", "anti_bot": "反爬拦截",
@@ -327,18 +342,91 @@ def source_annotation(item, notes, jm_evidence=None):
     return f"引用源：{repository}" if repository else "引用源：未知仓库"
 
 
-def login_annotation(item, description):
-    """匿名也需要登录才能用的构建，在说明末尾统一标「需登录」。
+def item_annotation(item, description):
+    """说明末尾的固定标注：自托管、需登录、站内无搜索。
 
-    没有同轮账号阅读凭据时无法靠 proof 自动加注；`loginRequired` 让人工批准的
-    标注进入说明，且与已有 `；需登录` 幂等。
+    三者都是人工批准的标注，与已有标注幂等。自托管注记排在最前，因此需要登录的
+    构建说明仍以 `；需登录` 结尾，订阅表据此加标记；`selfHosted` 另由 `is_self_hosted` 识别。
     """
     suffixes = []
+    if item.get("selfHosted") and "自托管" not in description:
+        suffixes.append(SELF_HOSTED_NOTE)
     if item.get("loginRequired") and "需登录" not in description:
         suffixes.append("需登录")
     if item.get("searchUnavailable") and "站内无搜索" not in description:
         suffixes.append("站内无搜索，仅支持分类浏览")
     return description + "".join("；" + suffix for suffix in suffixes)
+
+
+def is_self_hosted(item):
+    """自托管源：地址与凭据由用户填写，清单里的默认值只是示例。"""
+    return item.get("selfHosted") is True
+
+
+def selfhosted_contract(item, source):
+    """自托管源的契约级验收：只看源自身能否加载、声明了必需设置项、配置能应用。
+
+    演示实例的搜索结果不参与判定，所以这里不要求核心阅读链路通过；返回
+    `(是否通过, 缺失项)`，缺失项直接进报告。
+    """
+    stages = {stage["path"]: stage for stage in source.get("stages", [])}
+
+    def passed(path):
+        stage = stages.get(path)
+        return bool(stage) and stage["status"] in ("passed", "recovered")
+
+    missing = []
+    if not passed("source.load"):
+        missing.append("source.load")
+    settings = stages.get("settings") or {}
+    declared = set((settings.get("output") or {}).get("keys") or ())
+    if not passed("settings") or not set(SELF_HOSTED_SETTINGS) <= declared:
+        missing.append("settings 声明：" + "、".join(SELF_HOSTED_SETTINGS))
+    if not passed("configuration.apply"):
+        missing.append("configuration.apply")
+    return not missing, missing
+
+
+def published_status(item, source):
+    """对外状态：自托管源契约级通过而演示实例不可达或为空时，不判通过也不判失败。"""
+    if not is_self_hosted(item) or core(source):
+        return source["status"]
+    return SELF_HOSTED_UNVERIFIED if selfhosted_contract(item, source)[0] else source["status"]
+
+
+def declared_settings(code):
+    """源码 `settings = {...}` 顶层的设置项名字；只读文本，不加载、不执行。"""
+    match = re.search(r"(?m)^[ \t]*(?:static[ \t]+)?settings[ \t]*=[ \t]*\{", code)
+    if not match:
+        return []
+    names, depth, index = [], 0, match.end() - 1
+    while index < len(code):
+        char = code[index]
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                break
+        elif depth == 1:
+            field = re.match(r"[ \t]*(?:[\"']?)([A-Za-z_$][\w$]*)[\"']?[ \t]*:[ \t]*\{", code[index:])
+            if field:
+                names.append(field.group(1))
+                depth += 1
+                index += field.end()
+                continue
+        index += 1
+    return names
+
+
+def self_hosted_declaration(code):
+    """声明了自填实例地址／凭据设置项的源按自托管处理，静态命中即转入人工批准。"""
+    return bool({name.casefold() for name in declared_settings(code)} & SELF_HOSTED_SETTING_NAMES)
+
+
+def selfhosted_conventions(code):
+    """自托管源自带的约定：基址归一化、URL 拼接、请求头、分页；返回缺失项。"""
+    return [label for label, pattern in SELF_HOSTED_CONVENTIONS if not re.search(pattern, code)]
 
 
 def validate_catalog(catalog):
@@ -365,6 +453,7 @@ def validate_catalog(catalog):
         assert not item.get("allowMutations")
         assert isinstance(item.get("loginRequired", False), bool)
         assert isinstance(item.get("holdBack", False), bool), "holdBack 必须是布尔值"
+        assert isinstance(item.get("selfHosted", False), bool), "selfHosted 必须是布尔值"
         assert isinstance(item.get("searchUnavailable", False), bool), "searchUnavailable 必须是布尔值"
         assert isinstance(item.get("settings", {}), dict)
         execution_policy(item)
@@ -666,6 +755,7 @@ def discover(work):
                         "minAppVersion": entry.get("minAppVersion", "1.0.0"),
                         "sample": samples.get(actual_key, {"keyword": "火影"}),
                         "trackedBy": [repo], "priority": 20 if repo in config["priorityRepositories"] else 0,
+                        **({"selfHosted": True} if self_hosted_declaration(code) else {}),
                         **author_fields, "state": "上游变更待审阅；未加载、未执行、不进入可用索引",
                     })
                 except Exception as error:
@@ -1052,7 +1142,7 @@ def publish(payload, destination, account=None, heat=None):
         # 本仓维护的 key 只收本仓构建，同 key 的上游版本不参与主／扩归属。
         if item["key"] in mod_keys and item["repository"].casefold() != SELF_MAINTAINED:
             continue
-        if same_attempt and not success and eligible(item):
+        if same_attempt and not success and eligible(item) and not is_self_hosted(item):
             proof = account_evidence.proof(ROOT, catalog, payload, account, item, record)
             if proof:
                 proofs[item["id"]] = proof
@@ -1063,7 +1153,7 @@ def publish(payload, destination, account=None, heat=None):
         if item["key"] not in selected or score > selected[item["key"]][0]:
             selected[item["key"]] = (score, item, source, record.get("sample", item["sample"]))
     current_core = sum(core(source) or item["id"] in proofs for _, item, source, _ in selected.values()
-                       if eligible(item))
+                       if eligible(item) and not is_self_hosted(item))
     previous = patrol_state()
     if previous.get("hadSelections") and current_core == 0:
         raise ValueError("全批核心链路失败；保留上次订阅，本次运行不得发布为成功")
@@ -1071,14 +1161,17 @@ def publish(payload, destination, account=None, heat=None):
     checked = payload["checkedAt"]
     for _, item, source, sample in selected.values():
         proof = proofs.get(item["id"])
-        if not eligible(item) or not (core(source) or proof):
+        self_hosted = is_self_hosted(item)
+        # 自托管源契约级通过即可收录，不需要演示实例的核心阅读链路。
+        contract_ok, contract_missing = selfhosted_contract(item, source) if self_hosted else (False, [])
+        if not eligible(item) or not (core(source) or proof or contract_ok):
             continue
         assert pinned(item["url"])
-        status = source["status"]
+        status = published_status(item, source)
         if author_jm(item):
             description = source_annotation(item, annotations, jm_evidence)
         else:
-            description = login_annotation(
+            description = item_annotation(
                 item, account_evidence.description(
                     ROOT, item, annotations, proof["channel"] if proof else None))
         entry = {
@@ -1087,10 +1180,14 @@ def publish(payload, destination, account=None, heat=None):
             "minAppVersion": item["minAppVersion"], "description": description,
         }
         asset, _lane = subscription_lanes.lane(
-            item["key"], proof is not None, author_jm(item), heat, mod_keys)
+            item["key"], proof is not None, author_jm(item), heat, mod_keys,
+            self_hosted=self_hosted)
         channel = subscription_lanes.LANES[asset]
         if proof:
             channel = proof["channel"]
+        if self_hosted:
+            # 热度对私有实例无意义，自托管源强制进扩展订阅。
+            channel = "extended"
         {"main": main, "extended": extended, "mods": mods}[channel].append(entry)
         locks.append({
             **entry, "sha256": item["sha256"], "minAppVersion": item["minAppVersion"],
@@ -1103,6 +1200,8 @@ def publish(payload, destination, account=None, heat=None):
             "officialKey": item.get("officialKey", False),
             "officialOriginal": is_official_item(item),
             **({"readingProof": proof} if proof else {}),
+            **({"selfHosted": True, "contractMissing": contract_missing}
+              if self_hosted else {}),
             "status": status, "channel": channel,
             "sample": item["sample"] if proof else sample, "checkedAt": checked, "buildId": item["id"],
             "trackedBy": item.get("trackedBy", []), "cliCommit": payload["cli"]["commit"],
@@ -1155,7 +1254,9 @@ def publish(payload, destination, account=None, heat=None):
         "按三段数字比较版本；后续检测追加 key 并提高官方版本基线，不降低历史基线，"
         "清单见 ../data/official-exclusions.json。", "",
         "固定漫画及章节、源码字节哈希和 CLI 提交均保留。主索引必须同次通过入口、详情、章节、图片下载与解码，且整次报告为 passed；"
-        "扩展索引要求相同核心链路通过，其他能力可有失败或跳过。旧成功结果不代替新失败。", "",
+        "扩展索引要求相同核心链路通过，其他能力可有失败或跳过。旧成功结果不代替新失败。"
+        "自托管源的验收另有区分：只核契约级（能否加载、设置项声明、配置可应用），"
+        "演示实例不可达或为空时记为 selfhosted-unverified，不计通过也不计失败。", "",
         *(["标注「需登录」的构建通过同轮授权账号阅读验证。匿名结果保留在下表和客户端报告中。", ""] if proofs else []),
         "正式发布须以批准的主订阅、扩展订阅和 MOD 订阅三件套为基线；中文报告与完整证据保存在巡检产物的 reports/、data/。", "",
         "GitHub 托管 runner 的网络与用户设备不同；未在用户设备验证导入或阅读。"
@@ -1166,6 +1267,22 @@ def publish(payload, destination, account=None, heat=None):
     for repo in catalog["priorityRepositories"]:
         group = [(i, s, ok) for i, s, ok in rows if repo in i.get("trackedBy", [])]
         lines.append(f"- `{repo}`：已审阅构建 {len(group)} 个，核心链路通过 {sum(ok for _, _, ok in group)} 个。")
+    self_hosted_rows = [(item, source, success) for item, source, success in rows
+                        if is_self_hosted(item)]
+    lines += ["", "## 自托管源（契约级验证）", "",
+              "这类源的真实形态是「用户填自己的实例地址 + API Key」，清单里的默认地址只是示例。"
+              "因此不用演示实例能不能搜到东西当健康结论：只核契约级（source.load、设置项声明、配置可应用），"
+              "契约级通过而演示实例不可达或为空时记为 `selfhosted-unverified`：不计通过、不计失败、不触发移除。"
+              "自托管源强制进扩展订阅（热度对私有实例无意义），不参与自动收录与自动摘除，新增或替换须人工批准。",
+              "", "| 名称 | key | 版本 | 契约级 | 演示实例本轮 | 对外状态 |",
+              "| --- | --- | --- | --- | --- | --- |"]
+    for item, source, success in self_hosted_rows:
+        contract_ok, missing = selfhosted_contract(item, source)
+        lines.append("| " + " | ".join(text(v) for v in (
+            item["name"], item["key"], item["version"],
+            "通过" if contract_ok else "未通过（" + "、".join(missing) + "）",
+            "核心链路通过" if success else "不可达或为空（不计通过／失败）",
+            published_status(item, source))) + " |")
     excluded_rows = [(item, source) for _, item, source, _ in selected.values()
                      if excluded(item)]
     upgrades = [item for item in locks
@@ -1205,6 +1322,12 @@ def publish(payload, destination, account=None, heat=None):
                            else "排除：未高于官方版本基线")
         elif excluded_jm(item):
             disposition = "排除：jm 只允许指定作者的固定源码"
+        elif is_self_hosted(item):
+            contract_ok, missing = selfhosted_contract(item, source)
+            disposition = ("自托管；契约级验证通过，演示实例不可达或为空，记为 selfhosted-unverified"
+                           if contract_ok and not success else
+                           "自托管；契约级验证通过，演示实例本轮可达" if contract_ok else
+                           "自托管；契约级验证未通过：" + "、".join(missing))
         elif item["id"] in proofs:
             disposition = "需登录；同轮账号阅读链路已验证（" + proofs[item["id"]]["channel"] + "）"
         elif is_official_item(item):
@@ -1213,15 +1336,17 @@ def publish(payload, destination, account=None, heat=None):
             disposition = f"高于官方 {exclusions['versions'][item['key']]}；按原收录标准审核"
         else:
             disposition = "按原有收录标准审核"
+        status_label = LABELS[published_status(item, source)] if is_self_hosted(item) else \
+            LABELS[source["status"]]
         lines.append("| " + " | ".join(text(v) for v in (
             item["name"], item["key"], item["repository"], item["version"],
             item["runtimeProfile"],
-            "通过" if success else "未完整通过", LABELS[source["status"]], problem, disposition)) + " |")
+            "通过" if success else "未完整通过", status_label, problem, disposition)) + " |")
         sample = item["sample"]
         csv_rows.append([item["name"], item["key"], item["repository"], item["version"],
-                         "通过" if success else "未完整通过", LABELS[source["status"]],
-                        sample.get("comicId", ""), sample.get("epId", ""), sample.get("keyword", ""),
-                        first.get("path", ""), category, reason_zh(first.get("reason", "")),
+                         "通过" if success else "未完整通过", status_label,
+                         sample.get("comicId", ""), sample.get("epId", ""), sample.get("keyword", ""),
+                         first.get("path", ""), category, reason_zh(first.get("reason", "")),
                         item["sha256"], item["url"], item["runtimeProfile"],
                         disposition, source_annotation(item, annotations, jm_evidence)])
     lines += ["", "## 主索引", "", "、".join(i["name"] for i in main) or "本次没有符合主索引标准的源。",
@@ -1237,6 +1362,9 @@ def publish(payload, destination, account=None, heat=None):
         **({"schemaVersion": payload["schemaVersion"], "runAttempt": payload["runAttempt"], "ref": payload.get("ref")}
            if payload.get("runAttempt") else {}),
         **({"mods": len(mods)} if mods else {}),
+        **({"selfHosted": sum(1 for i, _, _ in rows if is_self_hosted(i)),
+           "selfHostedUnverified": sum(1 for lock in locks if lock["status"] == SELF_HOSTED_UNVERIFIED)}
+          if any(is_self_hosted(i) for i, _, _ in rows) else {}),
         "builds": len(rows), "main": len(main), "extended": len(extended),
         "runUrl": os.environ.get("AUDIT_RUN_URL", ""),
         "clientExecutions": len(payload["records"]),
@@ -1350,12 +1478,14 @@ def publish_discovery(discovery, destination):
         "发现阶段只下载计算哈希、读取声明字段和主机名，不通过 list、init 或巡检执行。待审构建分三条通道：", "",
         f"- **自动收录**（{lanes.count('auto')} 个）：已登记仓库的新 key 或已有 key 的严格升级；"
         "复核来源、排除规则、重复源和 VeneraX 匿名阅读后写入清单。",
-        f"- **试跑但不收录**（{lanes.count('trial')} 个）：新增目的地、凭据能力或重复来源等情况照常隔离试跑，"
+        f"- **试跑但不收录**（{lanes.count('trial')} 个）：新增目的地、凭据能力、自托管源或重复来源等情况照常隔离试跑，"
         "结果见 [候选试跑短名单](CANDIDATES.md)，收录仍需人工审阅。",
         f"- **不执行**（{len(discovery['unregistered'])} 个文件）：未登记仓库只列出，不下载、不执行。", "",
         f"每轮最多试跑 {TRIAL_LIMIT} 个候选，自动收录通道优先；本轮安排 "
         f"{sum(bool(item.get('trial')) for item in discovery['updates'])} 个。", "",
-        "候选排除官方原版、转引，以及未严格高于官方版本的社区同 key 源。", "",
+        "候选排除官方原版、转引，以及未严格高于官方版本的社区同 key 源。"
+        "自托管源（源码里声明 api／apiKey 这类由用户自填的实例地址与凭据）不进自动收录，"
+        "新增与升级都须人工批准，与 MOD 首版同级。", "",
         "## 源码变动", "", "| 名称 | key | 版本 | 仓库 | 最低应用版本 | 通道 | 说明 | SHA-256 |",
         "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
@@ -1407,6 +1537,7 @@ LANE_LABELS = {"auto": "自动收录", "trial": "试跑但不收录", "listed": 
 REASON_LABELS = {
     "auto": "满足自动收录条件", "credentials": "新增凭据能力", "new_hosts": "新增主机名", "hosts_unknown": "主机名无法核对",
     "new_key": "清单里没有的新 key", "self_maintained": "本仓库自建维护的源",
+    "self_hosted": "自托管源，需人工批准",
     "version": "版本未严格高于清单现有版本", "superseded": "同 key 有更高版本的候选",
     "ambiguous": "同 key 同版本有多个不同构建", "unregistered": "仓库未登记",
     "excluded": "命中官方排除或绅士漫画规则",
@@ -1570,6 +1701,9 @@ def candidate_gate(candidate, catalog, registered, exclusions, hosts_of):
         if any(item["name"].strip().casefold() == candidate["name"].strip().casefold()
                or item["key"] == aliases.get(candidate["key"]) for item in catalog["sources"]):
             return verdict("trial", "ambiguous", "与清单现有源重名或属于已合并的 key")
+        if candidate.get("selfHosted"):
+            return verdict("trial", "self_hosted",
+                           "自托管源需人工批准后才会收录（与 MOD 首版同级）", hosts=sorted(hosts))
         if permissions:
             return verdict("trial", "credentials", "新 key 涉及凭据能力：" + "、".join(sorted(permissions)))
         if sites:
@@ -1580,6 +1714,8 @@ def candidate_gate(candidate, catalog, registered, exclusions, hosts_of):
                 return verdict("trial", "hosts_unknown", f"同站去重未完成：{text(error)}")
         return verdict("auto", "new_key", "登记仓库的新 key，使用匿名样本", hosts=sorted(hosts))
     baseline = baseline_build(builds)
+    if any(item.get("selfHosted") for item in builds):
+        return verdict("trial", "self_hosted", "自托管源的更新需人工批准，不自动替换", baseline)
     if any(item.get("repository") == SELF_MAINTAINED for item in builds):
         return verdict("trial", "self_maintained", "本仓库自建维护的源，不自动替换", baseline)
     version = candidate.get("version")
@@ -1985,6 +2121,8 @@ def verify_auto_inclusion(candidate, pair, cli, catalog, registered, exclusions,
         # 旧版自动收录队列不存最低应用版本，从已校验源码中恢复。
         fetch_jm_record({"minAppVersion": fields.get("minAppVersion"), **candidate}, data)
     candidate = {**candidate, **fields}
+    if self_hosted_declaration(code):
+        candidate["selfHosted"] = True
     verdict = candidate_gate(candidate, catalog, registered, exclusions, hosts_of)
     assert verdict["lane"] == "auto", "不满足自动收录条件：" + verdict["detail"]
     baseline = next((item for item in catalog["sources"] if verdict["baseline"] and

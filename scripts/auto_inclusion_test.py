@@ -238,6 +238,27 @@ class LaneTests(unittest.TestCase):
         verdict = self.space.gate(self.space.candidate())
         self.assertEqual((verdict["lane"], verdict["reason"]), ("trial", "self_maintained"))
 
+    def test_self_hosted_sources_are_never_auto_included(self):
+        settings = ('settings = { api: { title: "API", type: "input" },'
+                    ' apiKey: { title: "APIKEY", type: "input" } }')
+        upgrade_bytes = source("1.0.1", body=settings)
+        # 发现阶段就是靠这段静态声明给候选打上自托管标记的。
+        self.assertTrue(audit.self_hosted_declaration(upgrade_bytes.decode()))
+        upgrade = {**self.space.serve(build(upgrade_bytes, commit="e"), upgrade_bytes),
+                   "selfHosted": True}
+        # 已有同 key 自托管构建：升级只能人工拍板（契约级验证 + 人工切口）。
+        self.space.catalog([{**self.space.old, "selfHosted": True}])
+        verdict = self.space.gate(upgrade)
+        self.assertEqual((verdict["lane"], verdict["reason"]), ("trial", "self_hosted"))
+        # 新 key 的自托管源同样不进自动收录。
+        data = source("1.0.0", key="hosted_new", body=settings)
+        fresh = {**self.space.serve(build(data, commit="f", file="hosted.js"), data),
+                 "selfHosted": audit.self_hosted_declaration(data.decode())}
+        self.space.catalog([self.space.old])
+        verdict = self.space.gate(fresh)
+        self.assertEqual((verdict["lane"], verdict["reason"]), ("trial", "self_hosted"))
+        self.assertIn("人工批准", verdict["detail"])
+
     def test_only_one_candidate_per_key_enters_the_auto_lane(self):
         low, high = self.space.candidate("1.0.1"), self.space.candidate("1.0.2")
         fork = self.space.candidate("1.0.2", repository="other/source",
