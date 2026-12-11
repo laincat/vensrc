@@ -24,6 +24,18 @@ LEGACY_MOD_KEYS = frozenset({'hot_manga', 'wnacg', 'private_myhl', 'hachiraw'})
 ASSETS = ('index.json', 'extended.json', 'mods.json')
 LANES = {'index.json': 'main', 'extended.json': 'extended', 'mods.json': 'mods'}
 CHANNELS = {channel: name for name, channel in LANES.items()}
+TRANSIENT_CATEGORIES = frozenset({'timeout', 'source_timeout', 'http_error', 'connection_reset', 'rate_limited'})
+
+def validate_transient_mod_gap(gap):
+    """A reviewed exception may cover only a MOD gap with known transient evidence."""
+    require(isinstance(gap, dict), 'Invalid MOD gap entry')
+    key, categories = gap.get('key'), gap.get('categories')
+    require(isinstance(key, str) and key in MOD_KEYS, 'Unknown MOD gap key')
+    require(gap.get('transient') is True and isinstance(categories, list) and bool(categories)
+            and all(isinstance(c, str) and c in TRANSIENT_CATEGORIES for c in categories),
+            f'{key}: MOD 缺口没有可放行的瞬时证据（{categories!r}）')
+    return key
+
 
 
 def require_mod_set(keys):

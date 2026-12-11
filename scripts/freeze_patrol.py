@@ -33,7 +33,7 @@ RUN_URL = r'https://github\.com/[\w.-]+/[\w.-]+/actions/runs/[1-9][0-9]*'
 
 
 # 视为瞬时的失败类别：只有这些类别造成的 MOD 缺口才允许用 --allow-missing-mod 放行。
-TRANSIENT_CATEGORIES = frozenset({'timeout', 'source_timeout', 'http_error', 'connection_reset', 'rate_limited'})
+TRANSIENT_CATEGORIES = subscription_lanes.TRANSIENT_CATEGORIES
 
 
 def mod_gap_report(mods_keys, records):
@@ -76,6 +76,8 @@ def check_mod_set(mods_keys, records, allowed=()):
     if missing != allowed:
         raise ValueError('本批 MOD 缺口与 --allow-missing-mod 不一致（实际缺：{}；参数：{}）'.format(
             ', '.join(sorted(missing)) or '无', ', '.join(sorted(allowed)) or '无'))
+    for gap in gaps:
+        subscription_lanes.validate_transient_mod_gap(gap)
     if not missing:
         subscription_lanes.require_mod_set(mods_keys)
     return gaps
@@ -494,7 +496,7 @@ if __name__ == '__main__':
     parser.add_argument('--previous-batch', default=PREVIOUS_BATCH)
     parser.add_argument('--previous-tag', default=PREVIOUS_TAG)
     parser.add_argument('--allow-missing-mod', default='',
-                        help='显式允许本批缺失的 MOD key（逗号分隔）；缺口与原因会写进批次与 Release 说明')
+                        help='显式允许本批因瞬时故障而缺失的 MOD key（逗号分隔）；缺口与原因会写进批次与 Release 说明')
     args = parser.parse_args()
     allowed = tuple(sorted({key.strip() for key in args.allow_missing_mod.split(',') if key.strip()}))
     unknown = set(allowed) - set(subscription_lanes.MOD_KEYS)

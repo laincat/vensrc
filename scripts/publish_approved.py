@@ -90,6 +90,18 @@ def verify_delta(files):
     return previous
 
 
+def verify_mod_gaps(manifest, before, after):
+    """Reject newly removed maintained MOD keys without a valid pinned exception."""
+    entries = manifest.get('modGaps', [])
+    require(isinstance(entries, list), 'Expected MOD gap list')
+    declared = [subscription_lanes.validate_transient_mod_gap(gap) for gap in entries]
+    require(len(set(declared)) == len(declared) and not set(declared) & after.keys(),
+            'Duplicate MOD gap or declared key still present')
+    removed = {key for key in MOD_KEYS & before.keys() - after.keys()
+               if before[key][0] == 'mods.json'}
+    require(removed <= set(declared), 'Undeclared MOD removal: ' + ', '.join(sorted(removed - set(declared))))
+
+
 def mod_gap_note(manifest):
     """本批显式放行的 MOD 缺口：写进 Release 说明，谁缺席、什么类别、是否瞬时。"""
     gaps = manifest.get('modGaps') or []
@@ -262,6 +274,7 @@ class FrozenBatch:
         files = {name: pinned_file(commit, batch, name) for name in NAMES}
         before = frozen_rows(previous, previous_assets, previous_tag)
         after = frozen_rows(files, assets, tag, check_lanes=True)
+        verify_mod_gaps(manifest, before, after)
         for key, (name, _) in before.items():
             if name == 'mods.json' and key in after:
                 require(after[key][0] == 'mods.json', 'Maintained key outside MOD lane: ' + key)

@@ -241,11 +241,11 @@ class FreezeTest(unittest.TestCase):
                 freeze.check_mod_set(mods, records, allowed)
         self.assertEqual(freeze.check_mod_set(mods, records, set()), [])
 
-    def test_gap_categories_mark_non_transient_failures(self):
-        _, without, records = self.gap_fixture(('contract_violation',))
-        gap, = freeze.check_mod_set(without, records, {'toomics'})
-        self.assertEqual(gap['categories'], ['contract_violation'])
-        self.assertFalse(gap['transient'])
+    def test_non_transient_or_unrecorded_mod_failures_cannot_be_waived(self):
+        for categories in (('contract_violation',), ('timeout', 'contract_violation'), ()):
+            _, without, records = self.gap_fixture(categories)
+            with self.subTest(categories=categories), self.assertRaisesRegex(ValueError, 'toomics.*瞬时证据'):
+                freeze.check_mod_set(without, records, {'toomics'})
 
     def test_release_rows_carry_the_self_hosted_marker_only_when_true(self):
         """发布出去的字节必须带对可选标记：客户端看不到它就会把自托管源当成普通源自动装。"""
