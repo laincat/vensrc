@@ -570,6 +570,13 @@ CLI_PATCHES = (
         "requires": "      if (typeof input().keyword !== \"string\" || !input().keyword)",
         "provides": "三态搜索判定",
     },
+    {
+        # MangaDex 的匿名 API 会以 403 纯文本返回站点挑战，不能当作需登录。
+        "file": "patches/venera-patrol-cli-mangadex-challenge.patch",
+        "target": "src/observer.js",
+        "requires": 'export function httpCategory(status, sample = "")',
+        "provides": "Bot challenge not passed, refresh this page.",
+    },
 )
 
 
