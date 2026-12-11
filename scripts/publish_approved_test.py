@@ -28,6 +28,7 @@ class FrozenPublicationTest(unittest.TestCase):
         self.previous, previous_assets, self.previous_tag = snapshot(old)
         self.current, assets, self.tag = snapshot(new)
         self.manifest = dict(previousTag=self.previous_tag, previousCommit=self.parent,
+                             modGaps=[dict(key='wnacg', categories=['timeout'], transient=True)],
                              previousBatch='reports/batches/old', assets=assets, previousAssets=previous_assets,
                              changes=[dict(key='upstream', reason='近期访问量上升'), dict(key='wnacg', reason='未通过巡检')],
                              checkedAt='2026-06-01T02:00:00Z', runUrl=f'https://github.com/{pub.REPO}/actions/runs/11',
@@ -78,8 +79,17 @@ class FrozenPublicationTest(unittest.TestCase):
             ['git', 'merge-base', '--is-ancestor', self.parent, self.commit]])
 
     def test_declared_mod_gap_is_written_into_release_notes(self):
-        self.manifest['modGaps'] = [{'key': 'toomics', 'categories': ['timeout'], 'transient': True}]
-        self.assertIn('本批 MOD 缺：toomics（timeout，瞬时）', self.load().notes)
+        self.assertIn('本批 MOD 缺：wnacg（timeout，瞬时）', self.load().notes)
+
+    def test_undeclared_or_non_transient_mod_removal_fails_before_release(self):
+        for gaps in ([], [dict(key='wnacg', categories=['contract_violation'], transient=False)],
+                     [dict(key='wnacg', categories=['timeout', 'contract_violation'], transient=True)],
+                     [dict(key='wnacg', categories=[], transient=True)],
+                     [dict(key='toomics', categories=['timeout'], transient=True)]):
+            with self.subTest(gaps=gaps), patch.dict(self.manifest, modGaps=gaps), \
+                    patch.object(pub, 'gh', side_effect=AssertionError('Unexpected release operation')), \
+                    self.assertRaises(ValueError):
+                pub.publish()
 
     def test_batch_notes_are_written_into_release_notes(self):
         self.manifest['notes'] = ['「Lanraragi · Vensrc MOD」1.3.2：相对上游 1.3.1 只改默认实例地址。']
