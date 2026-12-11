@@ -1,0 +1,22 @@
+diff --git a/src/observer.js b/src/observer.js
+index 2536ec6..9d72d61 100644
+--- a/src/observer.js
++++ b/src/observer.js
+@@ -6,6 +6,8 @@
+-export function httpCategory(status, sample = "") {
++export function httpCategory(status, sample = "", url = "") {
+   if (status === 429) return "rate_limited";
+   if (status === 451) return "region_restricted";
++  if (status === 403 && /^https:\/\/api\.mangadex\.org\//i.test(url) &&
++      sample === "Bot challenge not passed, refresh this page.") return "anti_bot";
+   if (/cf-chl-|challenge-platform|Just a moment|captcha/i.test(sample))
+     return "anti_bot";
+   if (status === 401 || status === 403) return "auth_required";
+@@ -126,6 +128,7 @@ export function installObserver(policy, emit, getStage) {
+         const category = httpCategory(
+           response.status,
+           body.subarray(0, 8192).toString(),
++          url,
+         );
+         const event = {
+           event: "http.response",
