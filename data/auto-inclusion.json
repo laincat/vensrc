@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-11T20:55:56.905609+00:00",
+  "updatedAt": "2026-12-12T11:11:10.716780+00:00",
   "policy": {
     "trialProfiles": [
       "venerax"
@@ -10,7 +10,191 @@
     "stableDays": 7,
     "stablePasses": 24
   },
-  "pending": [],
+  "pending": [
+    {
+      "candidate": {
+        "id": "d1047ea595ea628a9427647d38902ec068a8b585fc6013f26ee5afdf6599d873",
+        "key": "mangaforfree",
+        "name": "MangaForFree",
+        "version": "1.0.0",
+        "fileName": "mangaforfree.js",
+        "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/2e5cebaf0431fcb2bdeeed0fdbcd40e2e0cbfc00/raw_comic/mangaforfree.js",
+        "sha256": "d1047ea595ea628a9427647d38902ec068a8b585fc6013f26ee5afdf6599d873",
+        "repository": "meaninglesslyy/venera-config",
+        "trackedBy": [
+          "meaninglesslyy/venera-config"
+        ],
+        "priority": 0
+      },
+      "replaces": "617657b4235f2ba5d0b100eef5d577dfb8611d06a965642990b3c32ee41f5621",
+      "replacesVersion": "0.7.4",
+      "baselineCapabilities": {
+        "617657b4235f2ba5d0b100eef5d577dfb8611d06a965642990b3c32ee41f5621": {}
+      },
+      "records": {
+        "venerax": {
+          "id": "d1047ea595ea628a9427647d38902ec068a8b585fc6013f26ee5afdf6599d873",
+          "runtimeProfile": "venerax",
+          "inputs": {
+            "comicId": "the-idol-managers-diary",
+            "epId": "chapter-1",
+            "keyword": "one"
+          },
+          "trialRun": "https://github.com/laincat/vensrc/actions/runs/48966088565",
+          "networkHosts": [
+            "mangaforfree.net"
+          ],
+          "accountCapabilities": [],
+          "readSample": {
+            "comicId": "the-idol-managers-diary",
+            "epId": "chapter-1"
+          },
+          "readingSites": [
+            "mangaforfree.net"
+          ],
+          "policy": {
+            "concurrency": 4,
+            "pages": 1,
+            "imageSamples": 1,
+            "retries": 0,
+            "requestTimeoutMs": 10000,
+            "stageTimeoutMs": 20000,
+            "sourceTimeoutMs": 90000,
+            "minRequestIntervalMs": 300,
+            "maxRequests": 60,
+            "maxResponseBytes": 20971520,
+            "maxTraceEvents": 1600
+          },
+          "source": {
+            "key": "mangaforfree",
+            "name": "MangaForFree",
+            "version": "1.0.0",
+            "sourceSha256": "d1047ea595ea628a9427647d38902ec068a8b585fc6013f26ee5afdf6599d873",
+            "status": "partial",
+            "startedAt": "2026-12-12T11:10:34.867Z",
+            "stages": [
+              {
+                "path": "runtime.load",
+                "status": "passed",
+                "output": {
+                  "type": "string",
+                  "value": "{\"name\":\"venerax\",\"repository\":\"Kyosee/VeneraX\",\"commit\":\"a4e20b9f14061fd333e89ca31c6458571e7a7e00\",\"version\":\"2.3.6\",\"bootstrapSha256\":\"bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+                }
+              },
+              {
+                "path": "source.load",
+                "status": "passed"
+              },
+              {
+                "path": "configuration.apply",
+                "status": "passed"
+              },
+              {
+                "path": "configuration.capabilities",
+                "status": "passed"
+              },
+              {
+                "path": "category",
+                "status": "passed"
+              },
+              {
+                "path": "settings",
+                "status": "passed"
+              },
+              {
+                "path": "search.load",
+                "status": "passed"
+              },
+              {
+                "path": "explore[0].load",
+                "status": "passed"
+              },
+              {
+                "path": "categoryComics.load",
+                "status": "passed"
+              },
+              {
+                "path": "favorites.loadFolders",
+                "status": "skipped",
+                "category": "credentials_missing",
+                "reason": "Favorites require authenticated account data"
+              },
+              {
+                "path": "favorites.loadComics",
+                "status": "skipped",
+                "category": "credentials_missing",
+                "reason": "Favorites require authenticated account data"
+              },
+              {
+                "path": "comic.loadInfo",
+                "status": "passed"
+              },
+              {
+                "path": "comic.loadEp",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onImageLoad",
+                "status": "passed"
+              },
+              {
+                "path": "image.download",
+                "status": "passed"
+              },
+              {
+                "path": "image.decode",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onThumbnailLoad",
+                "status": "passed"
+              },
+              {
+                "path": "thumbnail.download",
+                "status": "passed"
+              },
+              {
+                "path": "thumbnail.decode",
+                "status": "passed"
+              },
+              {
+                "path": "settings.clear_cache.callback",
+                "status": "skipped",
+                "category": "mutation_disabled",
+                "reason": "Requires allowMutations:true and an explicit case"
+              }
+            ]
+          }
+        }
+      },
+      "cli": {
+        "commit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
+        "clientProfiles": {
+          "venerax": {
+            "repository": "Kyosee/VeneraX",
+            "commit": "a4e20b9f14061fd333e89ca31c6458571e7a7e00",
+            "version": "2.3.6",
+            "files": {
+              "assets/init.js": "bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a",
+              "pubspec.yaml": "4e72d6c7ac25d10554d5e73c765b66eb6aae54c032002efd99b2f08b302d8384",
+              "lib/foundation/js_engine.dart": "62b03d9ec7c8d10316e50c8c681df546caed1ec14aeda90119a56d386193b08d",
+              "lib/foundation/comic_source/parser.dart": "7a1c37a365f747ba324f8fcb4c550813abfb2e0ef44cc53a7dc380e75003427a",
+              "lib/network/cloudflare.dart": "7823ac8a2d7d063ffc0edf7fbfc7ee38ec3b5eea821b3f7a90a9e1d983c9aa40"
+            },
+            "scope": "全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟"
+          }
+        },
+        "adapterSha256": {
+          "scripts/client_bridge.mjs": "a3d1949b3a8f783d0d0633de5e72a6f393b40e846ca6210e68b15bc0827e4466",
+          "scripts/prepare_client.py": "fa7899c9605ecaab44fd788db47cc89c00f8e9c7747b2279ecf320b1cc0b6ea6",
+          "scripts/patrol-worker.c": "a86a0d7bf0b199e94c52c46de47841eb6db2e71ab1d7dd376eead845dae5a75f",
+          "monitor/clients.json": "2919f1853afa8f4e44922224c07587e8a38d2c50c2f6f4eb092400971e0b08d4"
+        }
+      },
+      "checkedAt": "2026-12-12T11:11:10.716780+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/48966088565"
+    }
+  ],
   "builds": {
     "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74": {
       "key": "jm",
@@ -22,7 +206,7 @@
       "passes": 0,
       "since": null,
       "selected": false,
-      "lastCheckedAt": "2026-12-11T20:55:56.905609+00:00",
+      "lastCheckedAt": "2026-12-12T11:11:10.716780+00:00",
       "stable": false
     },
     "930d26974a5cfe42108b8634157c6a6425edaf3bbe20c73aca73469030db7abe": {
@@ -35,7 +219,7 @@
       "passes": 0,
       "since": null,
       "selected": false,
-      "lastCheckedAt": "2026-12-11T20:55:56.905609+00:00",
+      "lastCheckedAt": "2026-12-12T11:11:10.716780+00:00",
       "stable": false
     },
     "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584": {
@@ -45,10 +229,10 @@
       "replacesVersion": "1.9.3",
       "includedAt": "2026-12-03T03:01:57.405462+00:00",
       "runUrl": "https://github.com/laincat/vensrc/actions/runs/47020658019",
-      "passes": 15,
+      "passes": 16,
       "since": "2026-12-08T20:28:44.226813+00:00",
       "selected": true,
-      "lastCheckedAt": "2026-12-11T20:55:56.905609+00:00",
+      "lastCheckedAt": "2026-12-12T11:11:10.716780+00:00",
       "stable": false
     },
     "722ee52a2d8d57ce945355f1bc0477475205ee717b4225b1fb118de3fb9ea0b9": {
@@ -58,10 +242,10 @@
       "replacesVersion": "1.1.1",
       "includedAt": "2026-12-06T17:00:31.684954+00:00",
       "runUrl": "https://github.com/laincat/vensrc/actions/runs/47622327404",
-      "passes": 35,
+      "passes": 36,
       "since": "2026-12-06T17:14:06.299522+00:00",
       "selected": true,
-      "lastCheckedAt": "2026-12-11T20:55:56.905609+00:00",
+      "lastCheckedAt": "2026-12-12T11:11:10.716780+00:00",
       "stable": false
     },
     "ff5914a97cef0c3c413ab6831b42a7e454ea1b40ea6469ceb67683fac23e63b5": {
@@ -71,10 +255,10 @@
       "replacesVersion": "1.2.0",
       "includedAt": "2026-12-06T17:00:31.684954+00:00",
       "runUrl": "https://github.com/laincat/vensrc/actions/runs/47622327404",
-      "passes": 3,
+      "passes": 4,
       "since": "2026-12-11T03:32:27.253613+00:00",
       "selected": true,
-      "lastCheckedAt": "2026-12-11T20:55:56.905609+00:00",
+      "lastCheckedAt": "2026-12-12T11:11:10.716780+00:00",
       "stable": false
     }
   },
