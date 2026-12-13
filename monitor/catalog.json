@@ -2696,7 +2696,8 @@
       "sha256": "617657b4235f2ba5d0b100eef5d577dfb8611d06a965642990b3c32ee41f5621",
       "runtimeProfile": "venerax",
       "verifyProfiles": [],
-      "settings": {}
+      "settings": {},
+      "rollbackFor": "d1047ea595ea628a9427647d38902ec068a8b585fc6013f26ee5afdf6599d873"
     },
     {
       "url": "https://raw.githubusercontent.com/zakkida/venera-sources/a5d8118da700c44f4823e82494d4ca816054afaf/mangapill.js",
@@ -6705,6 +6706,37 @@
         "replaces": null,
         "replacesVersion": null,
         "runUrl": "https://github.com/laincat/vensrc/actions/runs/48871984754",
+        "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda"
+      }
+    },
+    {
+      "url": "https://raw.githubusercontent.com/meaninglesslyy/venera-config/2e5cebaf0431fcb2bdeeed0fdbcd40e2e0cbfc00/raw_comic/mangaforfree.js",
+      "key": "mangaforfree",
+      "name": "MangaForFree",
+      "version": "1.0.0",
+      "minAppVersion": "1.6.0",
+      "repository": "meaninglesslyy/venera-config",
+      "fileName": "mangaforfree.js",
+      "sample": {
+        "comicId": "the-idol-managers-diary",
+        "epId": "chapter-1",
+        "keyword": "one"
+      },
+      "officialKey": false,
+      "priority": 0,
+      "trackedBy": [
+        "meaninglesslyy/venera-config"
+      ],
+      "id": "d1047ea595ea628a9427647d38902ec068a8b585fc6013f26ee5afdf6599d873",
+      "sha256": "d1047ea595ea628a9427647d38902ec068a8b585fc6013f26ee5afdf6599d873",
+      "runtimeProfile": "venerax",
+      "verifyProfiles": [],
+      "settings": {},
+      "autoIncluded": {
+        "at": "2026-12-13T02:47:25.819548+00:00",
+        "replaces": "617657b4235f2ba5d0b100eef5d577dfb8611d06a965642990b3c32ee41f5621",
+        "replacesVersion": "0.7.4",
+        "runUrl": "https://github.com/laincat/vensrc/actions/runs/48966088565",
         "cliCommit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda"
       }
     }
