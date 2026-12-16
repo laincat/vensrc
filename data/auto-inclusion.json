@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16T01:25:46.226112+00:00",
+  "updatedAt": "2026-12-16T12:30:34.438781+00:00",
   "policy": {
     "trialProfiles": [
       "venerax"
@@ -10,7 +10,264 @@
     "stableDays": 7,
     "stablePasses": 24
   },
-  "pending": [],
+  "pending": [
+    {
+      "candidate": {
+        "id": "33b4399f682d3e894cd6ce7c4b606ad19e6c8b387e8619a4c2b9168b9316a46b",
+        "key": "photo_deck_geinou_nude",
+        "name": "Geinou Nude",
+        "version": "0.1.8",
+        "fileName": "geinou_nude.js",
+        "url": "https://raw.githubusercontent.com/tide23333-max/venera-photo-sources/50b9ce384cbdd64ecc0005fa56460b19f12de752/scripts/geinou_nude.js",
+        "sha256": "33b4399f682d3e894cd6ce7c4b606ad19e6c8b387e8619a4c2b9168b9316a46b",
+        "repository": "tide23333-max/venera-photo-sources",
+        "trackedBy": [
+          "tide23333-max/venera-photo-sources"
+        ],
+        "priority": 0
+      },
+      "replaces": "31a921d2b0f983b894cf0a85d6c657031ed0e876f1bf0d65cf97df811cf2da49",
+      "replacesVersion": "0.1.4",
+      "baselineCapabilities": {
+        "31a921d2b0f983b894cf0a85d6c657031ed0e876f1bf0d65cf97df811cf2da49": {}
+      },
+      "records": {
+        "venerax": {
+          "id": "33b4399f682d3e894cd6ce7c4b606ad19e6c8b387e8619a4c2b9168b9316a46b",
+          "runtimeProfile": "venerax",
+          "inputs": {
+            "keyword": "写真",
+            "comicId": "2021-0120-7",
+            "epId": "main",
+            "keywords": [
+              "写真",
+              "画像",
+              "エロ"
+            ]
+          },
+          "trialRun": "https://github.com/laincat/vensrc/actions/runs/49794875174",
+          "networkHosts": [
+            "geinou-nude.com"
+          ],
+          "accountCapabilities": [],
+          "readSample": {
+            "comicId": "2021-0120-7",
+            "epId": "main"
+          },
+          "readingSites": [
+            "geinou-nude.com"
+          ],
+          "policy": {
+            "concurrency": 4,
+            "pages": 1,
+            "imageSamples": 1,
+            "retries": 0,
+            "requestTimeoutMs": 10000,
+            "stageTimeoutMs": 20000,
+            "sourceTimeoutMs": 90000,
+            "minRequestIntervalMs": 300,
+            "maxRequests": 60,
+            "maxResponseBytes": 20971520,
+            "maxTraceEvents": 1600
+          },
+          "source": {
+            "key": "photo_deck_geinou_nude",
+            "name": "Geinou Nude",
+            "version": "0.1.8",
+            "sourceSha256": "33b4399f682d3e894cd6ce7c4b606ad19e6c8b387e8619a4c2b9168b9316a46b",
+            "status": "partial",
+            "startedAt": "2026-12-16T12:30:15.226Z",
+            "stages": [
+              {
+                "path": "runtime.load",
+                "status": "passed",
+                "output": {
+                  "type": "string",
+                  "value": "{\"name\":\"venerax\",\"repository\":\"Kyosee/VeneraX\",\"commit\":\"a4e20b9f14061fd333e89ca31c6458571e7a7e00\",\"version\":\"2.3.6\",\"bootstrapSha256\":\"bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a\",\"scope\":\"全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟\"}"
+                }
+              },
+              {
+                "path": "source.load",
+                "status": "passed"
+              },
+              {
+                "path": "configuration.apply",
+                "status": "passed"
+              },
+              {
+                "path": "init",
+                "status": "passed"
+              },
+              {
+                "path": "configuration.capabilities",
+                "status": "passed"
+              },
+              {
+                "path": "category",
+                "status": "passed"
+              },
+              {
+                "path": "category.parts[0].loader",
+                "status": "passed"
+              },
+              {
+                "path": "category.parts[1].loader",
+                "status": "passed"
+              },
+              {
+                "path": "settings",
+                "status": "passed"
+              },
+              {
+                "path": "search.load",
+                "status": "passed"
+              },
+              {
+                "path": "explore[0].load",
+                "status": "passed"
+              },
+              {
+                "path": "categoryComics.load",
+                "status": "passed"
+              },
+              {
+                "path": "comic.loadInfo",
+                "status": "passed"
+              },
+              {
+                "path": "comic.loadEp",
+                "status": "passed"
+              },
+              {
+                "path": "comic.link.linkToId",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onClickTag",
+                "status": "passed"
+              },
+              {
+                "path": "comic.idMatch",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onImageLoad",
+                "status": "passed"
+              },
+              {
+                "path": "image.download",
+                "status": "passed"
+              },
+              {
+                "path": "image.decode",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onImageLoad.onLoadFailed",
+                "status": "skipped",
+                "category": "not_triggered",
+                "reason": "Image succeeded; failure recovery was not invoked"
+              },
+              {
+                "path": "comic.onThumbnailLoad",
+                "status": "passed"
+              },
+              {
+                "path": "comic.onThumbnailLoad.onLoadFailed",
+                "status": "skipped",
+                "category": "unsupported_thumbnail",
+                "reason": "Venera does not apply onLoadFailed to thumbnails"
+              },
+              {
+                "path": "thumbnail.download",
+                "status": "passed"
+              },
+              {
+                "path": "thumbnail.decode",
+                "status": "passed"
+              },
+              {
+                "path": "settings.refreshCatalog.callback",
+                "status": "skipped",
+                "category": "mutation_disabled",
+                "reason": "Requires allowMutations:true and an explicit case"
+              },
+              {
+                "path": "settings.catalogStatus.callback",
+                "status": "skipped",
+                "category": "mutation_disabled",
+                "reason": "Requires allowMutations:true and an explicit case"
+              },
+              {
+                "path": "settings.clearCatalog.callback",
+                "status": "skipped",
+                "category": "mutation_disabled",
+                "reason": "Requires allowMutations:true and an explicit case"
+              },
+              {
+                "path": "settings.directorySearch.callback",
+                "status": "skipped",
+                "category": "mutation_disabled",
+                "reason": "Requires allowMutations:true and an explicit case"
+              },
+              {
+                "path": "settings.directoryPrevious.callback",
+                "status": "skipped",
+                "category": "mutation_disabled",
+                "reason": "Requires allowMutations:true and an explicit case"
+              },
+              {
+                "path": "settings.directoryNext.callback",
+                "status": "skipped",
+                "category": "mutation_disabled",
+                "reason": "Requires allowMutations:true and an explicit case"
+              },
+              {
+                "path": "settings.directoryDisplayStatus.callback",
+                "status": "skipped",
+                "category": "mutation_disabled",
+                "reason": "Requires allowMutations:true and an explicit case"
+              }
+            ]
+          }
+        }
+      },
+      "cli": {
+        "commit": "dd6ded39844e56902d3880b1fc1c201a6d1d1fda",
+        "clientProfiles": {
+          "venerax": {
+            "repository": "Kyosee/VeneraX",
+            "commit": "a4e20b9f14061fd333e89ca31c6458571e7a7e00",
+            "version": "2.3.6",
+            "files": {
+              "assets/init.js": "bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a",
+              "pubspec.yaml": "4e72d6c7ac25d10554d5e73c765b66eb6aae54c032002efd99b2f08b302d8384",
+              "lib/foundation/js_engine.dart": "62b03d9ec7c8d10316e50c8c681df546caed1ec14aeda90119a56d386193b08d",
+              "lib/foundation/comic_source/parser.dart": "7a1c37a365f747ba324f8fcb4c550813abfb2e0ef44cc53a7dc380e75003427a",
+              "lib/network/cloudflare.dart": "7823ac8a2d7d063ffc0edf7fbfc7ee38ec3b5eea821b3f7a90a9e1d983c9aa40"
+            },
+            "scope": "全部已审阅源的有限样本接口巡检；不是完整 Flutter 客户端模拟"
+          }
+        },
+        "adapterSha256": {
+          "scripts/client_bridge.mjs": "a3d1949b3a8f783d0d0633de5e72a6f393b40e846ca6210e68b15bc0827e4466",
+          "scripts/prepare_client.py": "fa7899c9605ecaab44fd788db47cc89c00f8e9c7747b2279ecf320b1cc0b6ea6",
+          "scripts/patrol-worker.c": "a86a0d7bf0b199e94c52c46de47841eb6db2e71ab1d7dd376eead845dae5a75f",
+          "monitor/clients.json": "2919f1853afa8f4e44922224c07587e8a38d2c50c2f6f4eb092400971e0b08d4"
+        }
+      },
+      "checkedAt": "2026-12-16T12:30:34.438781+00:00",
+      "runUrl": "https://github.com/laincat/vensrc/actions/runs/49794875174"
+    }
+  ],
   "builds": {
     "9c19985db94d3653290e0b45f9cef5b4022535dd03fdce3ea53098f22214bf74": {
       "key": "jm",
@@ -22,7 +279,7 @@
       "passes": 0,
       "since": null,
       "selected": false,
-      "lastCheckedAt": "2026-12-16T01:25:46.226112+00:00",
+      "lastCheckedAt": "2026-12-16T12:30:34.438781+00:00",
       "stable": false
     },
     "930d26974a5cfe42108b8634157c6a6425edaf3bbe20c73aca73469030db7abe": {
@@ -35,7 +292,7 @@
       "passes": 0,
       "since": null,
       "selected": false,
-      "lastCheckedAt": "2026-12-16T01:25:46.226112+00:00",
+      "lastCheckedAt": "2026-12-16T12:30:34.438781+00:00",
       "stable": false
     },
     "fc26300c3e48c82eabb670c1a425d02a3e63c98b3ca8c6366a1b0dae5f6ca584": {
@@ -45,10 +302,10 @@
       "replacesVersion": "1.9.3",
       "includedAt": "2026-12-03T03:01:57.405462+00:00",
       "runUrl": "https://github.com/laincat/vensrc/actions/runs/47020658019",
-      "passes": 4,
+      "passes": 5,
       "since": "2026-12-13T17:43:39.974274+00:00",
       "selected": true,
-      "lastCheckedAt": "2026-12-16T01:25:46.226112+00:00",
+      "lastCheckedAt": "2026-12-16T12:30:34.438781+00:00",
       "stable": false
     },
     "ff5914a97cef0c3c413ab6831b42a7e454ea1b40ea6469ceb67683fac23e63b5": {
@@ -58,10 +315,10 @@
       "replacesVersion": "1.2.0",
       "includedAt": "2026-12-06T17:00:31.684954+00:00",
       "runUrl": "https://github.com/laincat/vensrc/actions/runs/47622327404",
-      "passes": 9,
+      "passes": 10,
       "since": "2026-12-11T03:32:27.253613+00:00",
       "selected": true,
-      "lastCheckedAt": "2026-12-16T01:25:46.226112+00:00",
+      "lastCheckedAt": "2026-12-16T12:30:34.438781+00:00",
       "stable": false
     },
     "d1047ea595ea628a9427647d38902ec068a8b585fc6013f26ee5afdf6599d873": {
@@ -71,10 +328,10 @@
       "replacesVersion": "0.7.4",
       "includedAt": "2026-12-13T02:47:25.819548+00:00",
       "runUrl": "https://github.com/laincat/vensrc/actions/runs/48966088565",
-      "passes": 5,
+      "passes": 6,
       "since": "2026-12-13T02:59:16.983194+00:00",
       "selected": true,
-      "lastCheckedAt": "2026-12-16T01:25:46.226112+00:00",
+      "lastCheckedAt": "2026-12-16T12:30:34.438781+00:00",
       "stable": false
     }
   },
