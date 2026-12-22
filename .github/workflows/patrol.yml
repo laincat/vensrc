@@ -47,7 +47,7 @@ jobs:
       validated_sha: ${{ steps.validate.outputs.sha }}
     steps:
       - name: 读取受信任的脚本和上一轮发布阶段排好的队列
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # main
         with:
           # main 上的运行取最新提交，才能读到上一轮刚排好的队列；其他分支只演练、不写入。
           ref: ${{ github.ref == 'refs/heads/main' && 'refs/heads/main' || github.sha }}
@@ -94,7 +94,7 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: 读取订阅仓库
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # main
         with:
           ref: ${{ needs.promote.outputs.sha || github.sha }}
           persist-credentials: false
@@ -143,7 +143,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: 读取已审阅账号白名单
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # main
         with:
           ref: ${{ needs.promote.outputs.sha || github.sha }}
           persist-credentials: false
@@ -182,7 +182,7 @@ jobs:
       AUDIT_RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: 读取本次 main 提交的审阅清单和诊断代码
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # main
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -214,7 +214,7 @@ jobs:
       contents: write
     steps:
       - name: 读取受信任的生成脚本
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # main
         with:
           ref: ${{ needs.promote.outputs.sha || github.sha }}
           persist-credentials: false

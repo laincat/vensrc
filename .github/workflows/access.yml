@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: 读取受信任的诊断脚本
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # main
         with:
           persist-credentials: false
       - name: 选择已完成的真实巡检证据
@@ -73,7 +73,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: 读取受信任的报告生成器
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # main
         with:
           persist-credentials: false
       - name: 下载不含页面原文的诊断状态

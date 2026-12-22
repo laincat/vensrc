@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: 读取待验证提交，不保存凭据
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # main
         with:
           persist-credentials: false
       - name: 测试固定样本、跳过项和发布保护
