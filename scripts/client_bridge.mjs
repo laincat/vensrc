@@ -207,9 +207,12 @@ return { Convert, Network, fetch, Comic, ComicDetails, Comment, ImageLoadingConf
   const parser = await readFile(new URL(`${name}/${parserPath}`, base));
   if (createHash("sha256").update(parser).digest("hex") !== profile.files[parserPath])
     throw new Error("Client parser hash mismatch");
-  const keyPattern = parser.toString().match(
-    /\n\s*(?:void )?_checkKeyValidation\(\)\s*\{[\s\S]*?RegExp\(r"([^"]+)"\)/)?.[1];
-  if (!keyPattern) throw new Error("Client source key validation is unavailable");
+  // Require the pinned parser to use this pattern for the source key.
+  const parserText = parser.toString();
+  const keyPattern = parserText.match(
+    /static final _keyPattern = RegExp\(r'([^']+)'\);\s*static bool isValidKey\(String key\) => _keyPattern\.hasMatch\(key\);/)?.[1];
+  if (!keyPattern || !/_checkKeyValidation\(\)\s*\{\s*if \(!isValidKey\(_key!\)\)\s*\{\s*throw ComicSourceParseException/.test(parserText))
+    throw new Error("Client source key validation is unavailable");
   const validateKey = new RegExp(keyPattern);
   const sourceHook = parser.toString().match(
     /\/\/ Fix broken isAppVersionAfter[\s\S]*?JsEngine\(\)\.runCode\("""([\s\S]*?)"""\);/)?.[1];

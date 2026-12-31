@@ -201,9 +201,9 @@ def patrol(work, phase=None):
     assert set(metadata['clientProfiles']) == {'venerax'}
     if phase:
         profile = metadata['clientProfiles']['venerax']
-        assert metadata['commit'] == DIAGNOSTIC_CLI and profile['version'] == '2.3.6'
-        assert profile['commit'] == 'a4e20b9f14061fd333e89ca31c6458571e7a7e00'
-        assert profile['files']['assets/init.js'] == 'bd9066a761b8aa0d7fa156c69917138072166c80667f7505d09fd26464bedc3a'
+        assert metadata['commit'] == DIAGNOSTIC_CLI and profile['version'] == '3.0.8-beta.1'
+        assert profile['commit'] == '786f1d8538d1a481f918ade9a548f80c7e92c508'
+        assert profile['files']['assets/init.js'] == 'c1dd57f319b77ca2e32cd12a7b18b4acf1f460859a9dc15117ebf211f298b438'
     engine = work / 'account-engine.js'
     engine.write_text(evidence.instrument((work / 'latest-cli/src/engine.js').read_text(encoding='utf-8')),
                       encoding='utf-8', newline='\n')

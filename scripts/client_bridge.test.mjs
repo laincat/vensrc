@@ -190,7 +190,7 @@ describe("venerax", () => {
       return { status: 200, headers: {}, body: "response" };
     }};
     await installClientProfile(globals, runtime, runtimeImages);
-    assert.equal(globals.APP.version, "2.3.6");
+    assert.equal(globals.APP.version, "3.0.8-beta.1");
     assert.equal(runtime.APP.version, "1.6.3");
     const sourceCode = `class Fixture extends ComicSource {
       name="fixture"; key="fixture"; version="1.0.0"; minAppVersion="1.16.0";
@@ -201,6 +201,8 @@ describe("venerax", () => {
     globals.__clientSourceLoaded?.(source);
     assert.equal(source.isAppVersionAfter("1.16.0"), true);
     assert.equal(source.isAppVersionAfter("99.0.0"), false);
+    for (const key of ["", "bad-key", "key.with.dot", "a b"])
+      assert.throws(() => globals.__clientSourceLoaded({ key }), /is invalid/);
     const numericKey = runtime.loadVeneraConfigBySourceCode(
       sourceCode.replace('key="fixture"', 'key="18fixture"'), globals, false);
     assert.throws(() => globals.__clientSourceLoaded(numericKey), SyntaxError);
