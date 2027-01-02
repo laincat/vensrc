@@ -1,0 +1,13 @@
+diff --git a/src/engine.js b/src/engine.js
+index 193bde2..7d096c9 100644
+--- a/src/engine.js
++++ b/src/engine.js
+@@ -210,7 +210,7 @@ export async function inspectSource(job, send) {
+       // A cursor source with no next cursor or a known final page is complete.
+       if (
+         (token && !next) ||
+-        (first.maxPage !== undefined && page > first.maxPage) ||
++        (first.maxPage != null && page > first.maxPage) ||
+         previous.length === 0
+       )
+         break;

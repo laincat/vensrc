@@ -562,6 +562,14 @@ CLI_PATCHES = (
         "provides": "if (result?.maxPage != null)",
     },
     {
+        # 与 maxPage 校验独立：null 表示未知上限，不能在第 2 页时按数字 0 提前停止。
+        # 上游可能只修复 validate.js，因此分别跟踪两个修复点。
+        "file": "patches/venera-patrol-cli-maxpage-pagination.patch",
+        "target": "src/engine.js",
+        "requires": "(first.maxPage !== undefined && page > first.maxPage)",
+        "provides": "(first.maxPage != null && page > first.maxPage)",
+    },
+    {
         # 搜索判定要能区分「站点没有这个词的结果」和「源/接口坏了」：
         # 主关键词拿到空列表时按 inputs.keywords 顺序试备选样本词，
         # 任一备选词有结果就让正式阶段用它跑通，并在阶段上记 sampleKeyword。

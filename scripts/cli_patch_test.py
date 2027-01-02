@@ -35,6 +35,19 @@ RELAXED = STRICT.replace(
 PATCH = "patches/venera-patrol-cli-maxpage-null.patch"
 
 
+PAGINATION_PATCH = "patches/venera-patrol-cli-maxpage-pagination.patch"
+PAGINATION_STRICT = '''      // A cursor source with no next cursor or a known final page is complete.
+      if (
+        (token && !next) ||
+        (first.maxPage !== undefined && page > first.maxPage) ||
+        previous.length === 0
+      )
+        break;
+'''
+PAGINATION_RELAXED = PAGINATION_STRICT.replace(
+    "first.maxPage !== undefined", "first.maxPage != null")
+
+
 class CliPatchTests(unittest.TestCase):
     def fixture(self, code):
         directory = Path(tempfile.mkdtemp(prefix="cli-patch-"))
@@ -78,6 +91,34 @@ class CliPatchTests(unittest.TestCase):
         max_page = tuple(e for e in audit.CLI_PATCHES if e["target"] == "src/validate.js")
         with patch.object(audit, "ROOT", directory), \
                 patch.object(audit, "CLI_PATCHES", max_page):
+            with self.assertRaisesRegex(ValueError, "需要人工复核"):
+                audit.apply_cli_patches(directory)
+
+    def test_null_pagination_has_an_independent_upstream_guard(self):
+        # The validator and the loop may be fixed independently by upstream.
+        entries = tuple(e for e in audit.CLI_PATCHES if e["file"] in (PATCH, PAGINATION_PATCH))
+        self.assertEqual(len(entries), 2)
+        for validator, loop, expected in (
+                (STRICT, PAGINATION_STRICT, ["applied", "applied"]),
+                (RELAXED, PAGINATION_STRICT, ["upstream", "applied"]),
+                (STRICT, PAGINATION_RELAXED, ["applied", "upstream"]),
+                (RELAXED, PAGINATION_RELAXED, ["upstream", "upstream"])):
+            with self.subTest(expected=expected):
+                directory = self.fixture(validator)
+                (directory / "src/engine.js").write_text(loop, encoding="utf-8")
+                shutil.copyfile(audit.ROOT / PAGINATION_PATCH, directory / PAGINATION_PATCH)
+                with patch.object(audit, "ROOT", directory), patch.object(audit, "CLI_PATCHES", entries):
+                    records = audit.apply_cli_patches(directory)
+                self.assertEqual([r["status"] for r in records], expected)
+                self.assertIn("if (result?.maxPage != null)", (directory / "src/validate.js").read_text())
+                self.assertEqual((directory / "src/engine.js").read_text(), PAGINATION_RELAXED)
+
+    def test_unknown_pagination_loop_fails_closed(self):
+        directory = self.fixture(RELAXED)
+        (directory / "src/engine.js").write_text("export function unrelated() {}\n", encoding="utf-8")
+        shutil.copyfile(audit.ROOT / PAGINATION_PATCH, directory / PAGINATION_PATCH)
+        entries = tuple(e for e in audit.CLI_PATCHES if e["file"] == PAGINATION_PATCH)
+        with patch.object(audit, "ROOT", directory), patch.object(audit, "CLI_PATCHES", entries):
             with self.assertRaisesRegex(ValueError, "需要人工复核"):
                 audit.apply_cli_patches(directory)
 

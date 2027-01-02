@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -12,6 +12,54 @@ const { installClientProfile } = await import("./client_bridge.mjs");
 describe("venerax", () => {
   process.env.VENERA_CLIENT_PROFILE = "venerax";
 
+  test("巡检页数上限为 null 或省略时仍按预算分页，已知上限与游标不变", async (t) => {
+    const { readConfig } = await import("./src/config.js");
+    const { runPatrol } = await import("./src/runner.js");
+    const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAC0lEQVQImWNgQAcAABIAAW/6Y7cAAAAASUVORK5CYII=";
+    // 真实巡检入口、固定客户端 profile，完全本地构造数据；不访问网站或账号。
+    const cases = [
+      ["null 上限", "load", '{comics:[this.card(page)],maxPage:null}', ["passed", "passed", "passed"]],
+      ["省略上限", "load", '{comics:[this.card(page)]}', ["passed", "passed", "passed"]],
+      ["数字上限 1", "load", '{comics:[this.card(page)],maxPage:1}', ["passed"]],
+      ["数字上限 2", "load", '{comics:[this.card(page)],maxPage:2}', ["passed", "passed"]],
+      ["无更多结果", "load", '{comics:page===1?[this.card(page)]:[],maxPage:null}', ["passed", "passed"]],
+      ["重复页", "load", '{comics:[this.card(1)],maxPage:null}', ["passed", "failed"]],
+      ["非法上限", "load", '{comics:[this.card(page)],maxPage:"2"}', ["failed"]],
+      ["游标终止", "loadNext", '{comics:[this.card(page??"first")],maxPage:null,next:page?null:"second"}', ["passed", "passed"]],
+    ];
+    for (const [name, method, expression, expected] of cases) {
+      await t.test(name, async () => {
+        const dir = await mkdtemp(path.join(tmpdir(), "pagination-fixture-"));
+        try {
+          const code = `class PaginationFixture extends ComicSource {
+            name="Pagination fixture"; key="pagination_fixture"; version="1.0.0"; minAppVersion="1.0.0";
+            card(id) { return {id:String(id),title:"Fixture",cover:${JSON.stringify(png)}}; }
+            search={${method}:async (keyword, options, page)=>(${expression})};
+          }`;
+          const source = path.join(dir, "fixture.js");
+          const config = path.join(dir, "patrol.json");
+          await writeFile(source, code);
+          await writeFile(config, JSON.stringify({
+            version: 1, configPaths: [source], output: "reports",
+            defaults: { pages: 3, minRequestIntervalMs: 0, stageTimeoutMs: 10000 },
+            sources: { pagination_fixture: { inputs: { keyword: "fixture" } } },
+          }));
+          const { report } = await runPatrol(await readConfig(config));
+          const stages = report.sources[0].stages;
+          assert.equal(stages.find(s => s.path === "runtime.load")?.status, "passed");
+          assert.equal(stages.find(s => s.path === "source.load")?.status, "passed", JSON.stringify(stages));
+          const prefix = `search.${method}`;
+          const search = stages.filter(s => s.path === prefix || s.path.startsWith(`${prefix}.page[`));
+          assert.deepEqual(search.map(s => s.path), expected.map((_, i) => i === 0 ? prefix : `${prefix}.page[${i+1}]`));
+          assert.deepEqual(search.map(s => s.status), expected, JSON.stringify(search));
+          if (name === "重复页") assert.match(search[1].reason, /repeated the previous page/);
+          if (name === "非法上限") assert.match(search[0].reason, /maxPage must be a nonnegative integer/);
+        } finally {
+          await rm(dir, { recursive: true, force: true });
+        }
+      });
+    }
+  });
   test("绅士漫画导入顺序及真实 bootstrap 的字节正文转换", async () => {
     const globals = runtime.createVeneraRuntime();
     const requests = [];
